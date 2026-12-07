@@ -14,7 +14,7 @@ service cloud.firestore {
       allow read: if signedIn() && (request.auth.uid == uid || admin(resource.data.firm));
       // Majiteľ Equilibri si účet založí sám (jediný, napevno).
       allow create: if signedIn() && request.auth.uid == uid && (
-        (request.auth.token.email == 'brano.durica@gmail.com' && request.resource.data.firm == 'equilibri' && request.resource.data.role == 'owner')
+        (request.auth.token.email == 'brano.durica@gmail.com' && request.auth.token.email_verified == true && request.resource.data.firm == 'equilibri' && request.resource.data.role == 'owner')
         // Pracovník / kolega s platnou, ešte nepoužitou pozvánkou.
         || (exists(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod))
             && get(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod)).data.firm == request.resource.data.firm

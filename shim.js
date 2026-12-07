@@ -2,6 +2,7 @@
 (function(){
   const CFG={apiKey:"AIzaSyD7CZABtQwwPCnJoZ4m7v7DfzcnF0FUf_8",authDomain:"subby-6fcde.firebaseapp.com",projectId:"subby-6fcde",storageBucket:"subby-6fcde.firebasestorage.app",messagingSenderId:"234761841346",appId:"1:234761841346:web:9da66620178ca98cb2295b"};
   const APP=document.currentScript&&document.currentScript.dataset.app||'subby'; // 'subby' = vedenie, 'hodiny' = pracovníci
+  if(/(^|\.)subby\.eu$|\.vercel\.app$/.test(location.hostname))CFG.authDomain=location.hostname;
   firebase.initializeApp(CFG);
   const auth=firebase.auth(),fs=firebase.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}
