@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Zostaví subby.eu z pôvodných artifactov: /app (vedenie) a /hodiny (pracovníci)."""
+import re,sys,os
+D=os.path.dirname(os.path.abspath(__file__))
+V='10.12.2'
+FB=''.join(f'<script src="https://www.gstatic.com/firebasejs/{V}/firebase-{m}-compat.js"></script>' for m in ['app','auth','firestore'])
+def head(app,extra=''):
+  return f'{FB}<script src="/shim.js" data-app="{app}"></script>{extra}'
+def R(s,a,b,n=1):
+  c=s.count(a)
+  if c!=n: sys.exit(f'BUILD: "{a[:70]}" nájdené {c}x (čakal som {n})')
+  return s.replace(a,b)
+
+# ---- SUBBY (vedenie) ----
+s=open(sys.argv[1]).read()
+s=R(s,'<head>','<head>'+head('subby','<link rel="manifest" href="/app/manifest.json"><meta name="theme-color" content="#5a31f4">'))
+s=R(s,"['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia']",
+      "['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy']")
+s=R(s,"r==='historia'?vHistoria():","r==='historia'?vHistoria():r==='pristupy'?vPristupy():")
+s=R(s,"['Systém',[['historia','História a záloha']]]","['Systém',[['pristupy','Prístupy'],['historia','História a záloha']]]")
+s=R(s,"historia:'","pristupy:'<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M17 8h5M19.5 5.5v5\"/>',historia:'")
+s=R(s,'</body>','<script src="/pristupy.js"></script><script src="/sync.js"></script></body>')
+os.makedirs(D+'/app',exist_ok=True);open(D+'/app/index.html','w').write(s)
+
+# ---- Výkaz hodín (pracovníci) ----
+w=open(sys.argv[2]).read()
+w=R(w,'<head>','<head>'+head('hodiny','<link rel="manifest" href="/hodiny/manifest.json"><meta name="theme-color" content="#5a31f4"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">'))
+w=R(w,'</body>','<div style="text-align:center;margin:24px 0 40px"><button onclick="subbyLogout()" style="background:none;border:0;color:#6e6c85;font:600 14px system-ui;cursor:pointer">Odhlásiť sa</button></div><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})</script></body>')
+os.makedirs(D+'/hodiny',exist_ok=True);open(D+'/hodiny/index.html','w').write(w)
+print('OK')

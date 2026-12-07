@@ -1,0 +1,23 @@
+{
+ "name": "SUBBY – Výkaz hodín",
+ "short_name": "SUBBY hodiny",
+ "start_url": "/hodiny/",
+ "scope": "/hodiny/",
+ "display": "standalone",
+ "background_color": "#f4f3fa",
+ "theme_color": "#5a31f4",
+ "lang": "sk",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

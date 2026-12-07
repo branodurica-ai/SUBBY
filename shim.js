@@ -1,0 +1,94 @@
+/* SUBBY runtime: nahrádza claude.use(...) z artifactov – Firebase (prihlásenie + databáza). */
+(function(){
+  const CFG={apiKey:"AIzaSyD7CZABtQwwPCnJoZ4m7v7DfzcnF0FUf_8",authDomain:"subby-6fcde.firebaseapp.com",projectId:"subby-6fcde",storageBucket:"subby-6fcde.firebasestorage.app",messagingSenderId:"234761841346",appId:"1:234761841346:web:9da66620178ca98cb2295b"};
+  const APP=document.currentScript&&document.currentScript.dataset.app||'subby'; // 'subby' = vedenie, 'hodiny' = pracovníci
+  firebase.initializeApp(CFG);
+  const auth=firebase.auth(),fs=firebase.firestore();
+  try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}
+  const qs=new URLSearchParams(location.search);
+  if(qs.get('pozvanka'))try{localStorage.setItem('subby_pozvanka',qs.get('pozvanka'))}catch(_){}
+  let resolveReady;const ready=new Promise(r=>resolveReady=r);
+  const S=window.SUBBY={app:APP,firm:null,role:null,wid:null,user:null,fs,auth};
+
+  /* ---------- prihlasovacia obrazovka ---------- */
+  const css=`#sbL{position:fixed;inset:0;z-index:2000;background:#f4f3fa;display:grid;place-items:center;font:15px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#17162a;padding:16px}
+  #sbL .bx{background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(40,20,120,.12);padding:28px 26px;width:100%;max-width:400px}
+  #sbL .lg{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,#5a31f4,#7b5cff);color:#fff;font:800 28px/52px system-ui;text-align:center;margin-bottom:14px}
+  #sbL h1{margin:0 0 4px;font-size:22px}#sbL p{margin:0 0 16px;color:#6e6c85;font-size:14px}
+  #sbL label{display:block;font-size:13px;font-weight:600;color:#4a4860;margin:10px 0 4px}
+  #sbL input{width:100%;box-sizing:border-box;min-height:46px;border:1px solid #dcd9ea;border-radius:12px;padding:0 12px;font:inherit}
+  #sbL button{width:100%;min-height:46px;border-radius:12px;border:0;font:600 15px system-ui;cursor:pointer;margin-top:14px}
+  #sbL .pri{background:#5a31f4;color:#fff}#sbL .g{background:#fff;border:1px solid #dcd9ea;color:#17162a;display:flex;align-items:center;justify-content:center;gap:8px}
+  #sbL .ln{background:none;color:#5a31f4;min-height:0;margin-top:10px;font-weight:600;font-size:14px}
+  #sbL .er{color:#c62f2f;font-size:13px;margin-top:10px;min-height:1em}#sbL .or{text-align:center;color:#9a98ae;font-size:12px;margin:14px 0 0}`;
+  function loginUI(msg){
+    let el=document.getElementById('sbL');if(!el){const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);el=document.createElement('div');el.id='sbL';document.body.appendChild(el)}
+    const reg=el.dataset.reg==='1';
+    el.innerHTML=`<div class="bx"><div class="lg">S</div><h1>${APP==='hodiny'?'SUBBY – Výkaz hodín':'SUBBY Bau Manager'}</h1><p>${reg?'Vytvorte si účet.':'Prihláste sa.'}</p>
+    <form id="sbF"><label>E-mail</label><input name="e" type="email" autocomplete="email" required>
+    <label>Heslo</label><input name="p" type="password" autocomplete="${reg?'new-password':'current-password'}" minlength="6" required>
+    <button class="pri">${reg?'Vytvoriť účet':'Prihlásiť sa'}</button></form>
+    <div class="or">alebo</div><button class="g" id="sbG"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 38.2 44 33 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Pokračovať cez Google</button>
+    <button class="ln" id="sbR">${reg?'Už mám účet – prihlásiť sa':'Nemám účet – zaregistrovať sa'}</button>
+    ${reg?'':'<button class="ln" id="sbZ">Zabudnuté heslo</button>'}<div class="er" id="sbE">${msg||''}</div></div>`;
+    const er=t=>{el.querySelector('#sbE').textContent=t};
+    const tr=e=>({'auth/invalid-credential':'Nesprávny e-mail alebo heslo.','auth/wrong-password':'Nesprávne heslo.','auth/user-not-found':'Účet s týmto e-mailom neexistuje.','auth/email-already-in-use':'Tento e-mail už má účet – prihláste sa.','auth/weak-password':'Heslo musí mať aspoň 6 znakov.','auth/popup-closed-by-user':'Prihlásenie cez Google bolo zatvorené.','auth/too-many-requests':'Príliš veľa pokusov, skúste o chvíľu.'}[e.code]||e.message);
+    el.querySelector('#sbF').onsubmit=async ev=>{ev.preventDefault();const f=ev.target;er('');try{reg?await auth.createUserWithEmailAndPassword(f.e.value.trim(),f.p.value):await auth.signInWithEmailAndPassword(f.e.value.trim(),f.p.value)}catch(e){er(tr(e))}};
+    el.querySelector('#sbG').onclick=async()=>{er('');try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}catch(e){if(e.code==='auth/popup-blocked')auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else er(tr(e))}};
+    el.querySelector('#sbR').onclick=()=>{el.dataset.reg=reg?'0':'1';loginUI()};
+    const z=el.querySelector('#sbZ');if(z)z.onclick=async()=>{const e=el.querySelector('input[name=e]').value.trim();if(!e){er('Najprv napíšte e-mail.');return}try{await auth.sendPasswordResetEmail(e);er('Poslali sme vám e-mail na zmenu hesla.')}catch(x){er(tr(x))}};
+  }
+  function noAccess(t){loginUI(t);const el=document.getElementById('sbL');const b=document.createElement('button');b.className='ln';b.textContent='Odhlásiť sa';b.onclick=()=>auth.signOut();el.querySelector('.bx').appendChild(b)}
+
+  /* ---------- účet → firma a rola ---------- */
+  auth.onAuthStateChanged(async u=>{
+    if(!u){S.user=null;loginUI();return}
+    S.user=u;
+    try{
+      const ref=fs.collection('users').doc(u.uid);let d=(await ref.get()).data();
+      if(!d){
+        const kod=(()=>{try{return localStorage.getItem('subby_pozvanka')}catch(_){return null}})();
+        if(kod){ // pracovník s pozvánkou
+          const p=(await fs.collection('pozvanky').doc(kod).get()).data();
+          if(!p){noAccess('Pozvánka je neplatná alebo už bola použitá.');return}
+          d={firm:p.firm,role:p.role||'worker',wid:p.wid||u.uid,kod,email:u.email||'',meno:p.meno||u.displayName||'',vytvorene:new Date().toISOString()};
+          await ref.set(d);try{await fs.collection('pozvanky').doc(kod).update({pouzita:u.uid,pouzitaKedy:new Date().toISOString()})}catch(_){}try{localStorage.removeItem('subby_pozvanka')}catch(_){}
+        }else if((u.email||'').toLowerCase()==='brano.durica@gmail.com'){
+          d={firm:'equilibri',role:'owner',wid:u.uid,email:u.email,meno:u.displayName||'Branislav Ďurica',vytvorene:new Date().toISOString()};await ref.set(d);
+        }else{noAccess('Tento účet ešte nemá prístup. Požiadajte vedenie firmy o pozvánku (odkaz).');return}
+      }
+      S.firm=d.firm;S.role=d.role;S.wid=d.wid||u.uid;S.meno=d.meno||u.displayName||'';
+      if(APP==='subby'&&!['owner','admin'].includes(S.role)){location.replace('/hodiny/');return}
+      const el=document.getElementById('sbL');if(el)el.remove();
+      resolveReady();
+    }catch(e){noAccess('Chyba prístupu: '+(e.message||e.code))}
+  });
+
+  /* ---------- db: rovnaké API ako v artifactoch ---------- */
+  const pref=APP==='hodiny'?'w_':'';
+  const dbNS={collection:n=>fs.collection('firms').doc(S.firm).collection(pref+n),raw:n=>fs.collection('firms').doc(S.firm).collection(n)};
+
+  /* ---------- súbory (A1, faktúry) – uložené v databáze, max ~700 kB ---------- */
+  const assetsNS={async upload(file){
+    if(file.size>700*1024)throw new Error('Súbor je väčší ako 700 kB. Zmenšite ho (napr. odfoťte v nižšej kvalite alebo uložte PDF menšie).');
+    const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ko(r.error);r.readAsDataURL(file)});
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    await fs.collection('firms').doc(S.firm).collection('subory').doc(id).set({nazov:file.name,typ:file.type,velkost:file.size,data,od:S.wid,kedy:new Date().toISOString()});
+    return {id,opaque_id:id,url:'/_blob/'+id};
+  }};
+  document.addEventListener('click',async e=>{const a=e.target.closest&&e.target.closest('a[href^="/_blob/"]');if(!a)return;e.preventDefault();
+    const id=decodeURIComponent(a.getAttribute('href').slice(7));const w=window.open('','_blank');
+    try{const d=(await fs.collection('firms').doc(S.firm).collection('subory').doc(id).get()).data();if(!d)throw 0;
+      const b=await (await fetch(d.data)).blob();const u=URL.createObjectURL(b);if(w)w.location=u;else location.href=u}catch(_){if(w)w.close();alert('Súbor sa nenašiel.')}},true);
+
+  /* ---------- e-mailové koncepty → otvorí poštový program ---------- */
+  const mcpNS={async callTool(server,tool,args){
+    if(tool==='create_draft'){const to=[].concat(args.to||[]).join(',');location.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(args.subject||'')+'&body='+encodeURIComponent(args.body||'');return {ok:true}}
+    throw new Error('Táto funkcia zatiaľ na subby.eu nie je.');
+  }};
+  const dlNS={async save({filename,data}){const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);return {status:'saved'}}};
+  const userNS={id:async()=>S.wid,name:async()=>S.meno,canEdit:async()=>['owner','admin'].includes(S.role),isOwner:async()=>APP==='hodiny'?false:S.role==='owner'};
+
+  window.claude={use:async name=>{await ready;return {db:dbNS,assets:assetsNS,mcp:mcpNS,downloads:dlNS,user:userNS}[name]||null}};
+  window.subbyLogout=()=>auth.signOut().then(()=>location.reload());
+})();

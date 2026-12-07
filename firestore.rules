@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function hasUser() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function member(f) { return hasUser() && me().firm == f; }
+    function admin(f) { return member(f) && me().role in ['owner', 'admin']; }
+    function self(f, id) { return member(f) && me().wid == id; }
+
+    // Účty: každý vidí svoj; vedenie firmy vidí účty svojej firmy.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin(resource.data.firm));
+      // Majiteľ Equilibri si účet založí sám (jediný, napevno).
+      allow create: if signedIn() && request.auth.uid == uid && (
+        (request.auth.token.email == 'brano.durica@gmail.com' && request.resource.data.firm == 'equilibri' && request.resource.data.role == 'owner')
+        // Pracovník / kolega s platnou, ešte nepoužitou pozvánkou.
+        || (exists(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod))
+            && get(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod)).data.firm == request.resource.data.firm
+            && get(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod)).data.role == request.resource.data.role
+            && get(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod)).data.wid == request.resource.data.wid
+            && get(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod)).data.pouzita == null)
+      );
+      allow update: if signedIn() && admin(resource.data.firm) && request.resource.data.firm == resource.data.firm;
+      allow delete: if signedIn() && admin(resource.data.firm);
+    }
+
+    // Pozvánky: kto pozná kód, prečíta ju; vytvára ich vedenie firmy; pri použití sa označí.
+    match /pozvanky/{kod} {
+      allow get: if signedIn();
+      allow list: if signedIn() && admin(resource.data.firm);
+      allow create: if admin(request.resource.data.firm);
+      allow delete: if admin(resource.data.firm);
+      allow update: if signedIn() && (admin(resource.data.firm)
+        || (resource.data.pouzita == null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pouzita', 'pouzitaKedy']) && request.resource.data.pouzita == request.auth.uid));
+    }
+
+    match /firms/{f} {
+      allow read: if member(f);
+      allow write: if admin(f);
+
+      // Vedenie (SUBBY) – všetko.
+      match /{coll}/{id} {
+        allow read, write: if admin(f);
+      }
+
+      // Súbory (A1, potvrdenia): nahrať môže každý člen firmy, čítať vedenie a ten, kto ich nahral.
+      match /subory/{id} {
+        allow create: if member(f) && request.resource.data.od == me().wid;
+        allow read: if admin(f) || (member(f) && resource.data.od == me().wid);
+      }
+
+      // Appka pre pracovníkov (kolekcie w_*): každý vidí a mení len svoje.
+      match /w_vykazy/{id} {
+        allow read, write: if self(f, id);
+      }
+      match /w_schvalenia/{id} {
+        allow read: if self(f, id);
+      }
+      match /w_zmluvy_u/{id} {
+        allow read: if self(f, id);
+      }
+      match /w_ciselnik/{id} {
+        allow read: if member(f) && id != 'ludia';
+      }
+      match /w_partie_info/{id} {
+        allow read: if member(f);
+        allow write: if self(f, id);
+      }
+      match /w_nove_stavby/{id} {
+        allow read, create: if member(f);
+      }
+    }
+  }
+}

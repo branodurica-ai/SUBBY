@@ -1,0 +1,32 @@
+/* SUBBY – Prístupy: pozvánky pre chlapov a kolegov (subby.eu) */
+let PRI={users:[],poz:[],wv:[],t:0};
+async function priLoad(force){const S=window.SUBBY;if(!S||!S.firm)return;if(!force&&Date.now()-PRI.t<15000)return;PRI.t=Date.now();
+  try{const [u,p,w]=await Promise.all([S.fs.collection('users').where('firm','==',S.firm).get(),S.fs.collection('pozvanky').where('firm','==',S.firm).get(),S.fs.collection('firms').doc(S.firm).collection('w_vykazy').get()]);
+    PRI.users=u.docs.map(d=>Object.assign({id:d.id},d.data()));PRI.poz=p.docs.map(d=>Object.assign({id:d.id},d.data()));PRI.wv=w.docs.map(d=>Object.assign({id:d.id},d.data()));
+    if(location.hash==='#pristupy'&&typeof render==='function')render(true)}catch(e){console.warn(e)}}
+function priLink(k,role){return location.origin+(role==='admin'?'/app/':'/hodiny/')+'?pozvanka='+encodeURIComponent(k)}
+function priKod(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(10));for(const x of r)s+=a[x%a.length];return s}
+async function priNew(wid,meno,role){const S=window.SUBBY;const kod=priKod();
+  await S.fs.collection('pozvanky').doc(kod).set({firm:S.firm,role:role||'worker',wid:wid||('u_'+priKod()),meno:meno||'',pouzita:null,vytvorene:new Date().toISOString(),vytvoril:S.meno||''});
+  await priLoad(true);priShare(kod,meno,role)}
+function priShare(kod,meno,role){if(!role){const p=PRI.poz.find(p=>p.id===kod);role=p&&p.role}const l=priLink(kod,role),t='Ahoj'+(meno?' '+meno.split(' ')[0]:'')+', '+(role==='admin'?'tu je tvoj odkaz do SUBBY: ':'tu je tvoj odkaz do appky SUBBY na zápis hodín: ')+l+' – otvor ho, zaregistruj sa e-mailom'+(role==='admin'?'.':' a pridaj si appku na plochu mobilu.');
+  if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{try{navigator.clipboard.writeText(t)}catch(_){}toast('Odkaz skopírovaný – pošlite ho cez WhatsApp alebo SMS.')}}
+async function priDel(kod){if(!confirm('Zrušiť túto pozvánku?'))return;await window.SUBBY.fs.collection('pozvanky').doc(kod).delete();priLoad(true)}
+async function priRole(uid,role){await window.SUBBY.fs.collection('users').doc(uid).update({role});priLoad(true)}
+async function priOff(uid){if(!confirm('Odobrať tomuto účtu prístup do SUBBY?'))return;await window.SUBBY.fs.collection('users').doc(uid).delete();priLoad(true)}
+function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const used=new Set(PRI.users.map(u=>u.wid)),open=PRI.poz.filter(p=>!p.pouzita);
+  const wNo=PRI.wv.filter(w=>w.meno&&!used.has(w.id));
+  const RL={owner:'majiteľ',admin:'vedenie',worker:'pracovník'};
+  return `<div class="bar"><h2>Prístupy</h2></div>
+  <div class="card"><h3>Pozvať nového chlapa</h3><div class="note">Vytvorí odkaz do appky na hodiny. Pošlite ho chlapovi cez WhatsApp/SMS – zaregistruje sa e-mailom a hneď môže zapisovať (po pridelení do partie).</div>
+   <div class="grid" style="margin-top:8px"><div><label>Meno a priezvisko</label><input id="priM" placeholder="napr. Ján Novák"></div></div>
+   <div class="acts"><button class="pri" onclick="(async()=>{const m=document.getElementById('priM').value.trim();if(!m){toast('Napíšte meno.');return}await priNew(null,m,'worker')})()">Vytvoriť odkaz</button></div></div>
+  ${wNo.length?`<div class="card" style="margin-top:12px"><h3>Chlapi zo starej appky – ešte nemajú prístup</h3><div class="note">Pošlite každému jeho odkaz. Po registrácii uvidí svoje doterajšie hodiny a faktúry.</div>
+   ${wNo.map(w=>{const p=open.find(p=>p.wid===w.id);return `<div class="day" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><b style="flex:1">${e(w.meno)}</b>${p?`<button onclick="priShare('${e(p.id)}','${e(w.meno)}')">Poslať odkaz</button>`:`<button class="pri" onclick="priNew('${e(w.id)}','${e(w.meno)}','worker')">Vytvoriť odkaz</button>`}</div>`}).join('')}</div>`:''}
+  ${open.length?`<div class="card" style="margin-top:12px"><h3>Čakajúce pozvánky</h3>${open.map(p=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${e(p.meno||'bez mena')}</b> <span class="meta">${e(RL[p.role]||p.role)}</span></span><button onclick="priShare('${e(p.id)}','${e(p.meno||'')}')">Poslať odkaz</button><button onclick="priDel('${e(p.id)}')">Zrušiť</button></div>`).join('')}</div>`:''}
+  <div class="card" style="margin-top:12px"><h3>Kto má prístup</h3>${PRI.users.map(u=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)"><span style="flex:1"><b>${e(u.meno||u.email)}</b><div class="meta">${e(u.email||'')}</div></span><span class="pill">${e(RL[u.role]||u.role)}</span>${u.role!=='owner'&&u.id!==(S.user&&S.user.uid)?`<select onchange="priRole('${e(u.id)}',this.value)" aria-label="Rola"><option value="worker"${u.role==='worker'?' selected':''}>pracovník</option><option value="admin"${u.role==='admin'?' selected':''}>vedenie (vidí SUBBY)</option></select><button onclick="priOff('${e(u.id)}')">Odobrať</button>`:''}</div>`).join('')||'<div class="note">Načítavam…</div>'}</div>
+  <div class="card" style="margin-top:12px"><h3>Pozvať kolegu do vedenia</h3><div class="note">Kolega uvidí celé SUBBY (financie, faktúry, hodiny). Pozývajte len ľudí, ktorým to patrí.</div>
+   <div class="grid" style="margin-top:8px"><div><label>Meno</label><input id="priA" placeholder="napr. Kristián Ďurica"></div></div>
+   <div class="acts"><button onclick="(async()=>{const m=document.getElementById('priA').value.trim();if(!m){toast('Napíšte meno.');return}await priNew(null,m,'admin')})()">Vytvoriť odkaz pre vedenie</button></div></div>
+  <div class="acts" style="margin-top:12px"><button onclick="subbyLogout()">Odhlásiť sa</button></div>`}
