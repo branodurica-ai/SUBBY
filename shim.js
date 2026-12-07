@@ -5,6 +5,19 @@
   if(/(^|\.)subby\.eu$|\.vercel\.app$/.test(location.hostname))CFG.authDomain=location.hostname;
   firebase.initializeApp(CFG);
   const auth=firebase.auth(),fs=firebase.firestore();
+  /* Firestore nepodporuje pole v poli (napr. bankové pohyby) → zabalíme {__a:[...]} a pri čítaní rozbalíme */
+  (function(){const F=firebase.firestore;
+    const isPlain=v=>v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype;
+    const enc=(v,inArr)=>{if(Array.isArray(v)){const a=v.map(x=>enc(x,true));return inArr?{__a:a}:a}if(isPlain(v)){const o={};for(const k in v)o[k]=enc(v[k],false);return o}return v};
+    const dec=v=>{if(Array.isArray(v))return v.map(dec);if(isPlain(v)){const ks=Object.keys(v);if(ks.length===1&&ks[0]==='__a'&&Array.isArray(v.__a))return v.__a.map(dec);const o={};for(const k of ks)o[k]=dec(v[k]);return o}return v};
+    const wrapW=(P,m)=>{const o=P[m];P[m]=function(...a){const i=this instanceof F.DocumentReference?0:1;if(isPlain(a[i]))a[i]=enc(a[i],false);return o.apply(this,a)}};
+    wrapW(F.DocumentReference.prototype,'set');wrapW(F.DocumentReference.prototype,'update');
+    wrapW(F.WriteBatch.prototype,'set');wrapW(F.WriteBatch.prototype,'update');
+    wrapW(F.Transaction.prototype,'set');wrapW(F.Transaction.prototype,'update');
+    const od=F.DocumentSnapshot.prototype.data;F.DocumentSnapshot.prototype.data=function(...a){const d=od.apply(this,a);return d&&dec(d)};
+    if(F.QueryDocumentSnapshot&&F.QueryDocumentSnapshot.prototype.hasOwnProperty('data')){const oq=F.QueryDocumentSnapshot.prototype.data;F.QueryDocumentSnapshot.prototype.data=function(...a){const d=oq.apply(this,a);return d&&dec(d)}}
+    const CR=F.CollectionReference.prototype,oa=CR.add;CR.add=function(d){return oa.call(this,isPlain(d)?enc(d,false):d)};
+  })();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(_){}
   const qs=new URLSearchParams(location.search);
   if(qs.get('pozvanka'))try{localStorage.setItem('subby_pozvanka',qs.get('pozvanka'))}catch(_){}
