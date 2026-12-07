@@ -1352,7 +1352,7 @@ let LOGS=[],logT=0;async function loadLog(){if(!db||Date.now()-logT<20000)return
 function vHistoria(){loadLog();const ts=x=>{const d=new Date(x);return isNaN(d)?'':d.toLocaleString('sk-SK',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})};
   return `<div class="bar"><h2>História a záloha</h2></div>
   <div class="card"><h3>Záloha</h3><div class="note">Stiahne všetko zo SUBBY – stavby, hodiny po dňoch, faktúry, partie, ľudí, autá, A1, zmluvy – do jedného súboru. Odporúčame raz týždenne.</div>
-  <div class="acts"><button class="pri" id="bkX">Stiahnuť zálohu (Excel)</button><button id="bkJ">Stiahnuť zálohu (JSON)</button></div></div>
+  <div class="acts"><button class="pri" id="bkX">Stiahnuť zálohu (Excel)</button><button id="bkJ">Stiahnuť zálohu (JSON)</button><button id="bkS">Export pre subby.eu</button></div></div>
   <div class="card" style="margin-top:12px"><h3>História zmien</h3>${LOGS.length?`<div class="scroll"><table><thead><tr><th>Kedy</th><th>Čo</th><th>Záznam</th><th>Zmena</th></tr></thead><tbody>${LOGS.map(l=>`<tr><td style="white-space:nowrap">${esc(ts(l.ts))}</td><td>${esc(KOL[l.kol]||l.kol)} – ${esc(l.akc)}</td><td>${esc(l.popis||l.id)}</td><td class="meta">${esc(l.zmena||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="note">Zatiaľ žiadne zmeny. Odteraz sa sem zapíše každé pridanie, úprava a zmazanie (hodiny, faktúry, partie, stavby…).</div>'}</div>`}
 function flat(o){const r={};for(const[k,v]of Object.entries(o||{}))r[k]=v==null?'':typeof v==='object'?JSON.stringify(v):v;return r}
 function zalohaData(){const D={};for(const n of Object.keys(C)){if(n==='domaAll')continue;D[n]=(n==='doma'?(C.domaAll||C.doma):C[n]).map(x=>flat(x))}
@@ -1438,6 +1438,7 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
   if(b.id==='addFH'){$('#formF').innerHTML=formFH();return}
   if(b.id==='bkX'){zalohaX();return}
   if(b.id==='bkJ'){zalohaJ();return}
+  if(b.id==='bkS'){(async()=>{try{const D={app:'subby',kedy:new Date().toISOString(),data:{}};for(const n of Object.keys(C)){if(n==='domaAll')continue;D.data[n]=n==='doma'?(C.domaAll||C.doma):C[n]}try{D.data.log=rows(await col('log').get())}catch(_){}await dl(new Blob([JSON.stringify(D)],{type:'application/json'}),'subby-export-vedenie.json');toast('Export stiahnutý.')}catch(e){toast('Export zlyhal: '+(e.message||e))}})();return}
   if(b.dataset.a==='rmM'){b.closest('.mem').remove();return}
   if(b.id==='addP'){$('#formP').innerHTML=formP();$('#formP').scrollTop=0;$('#fP input').focus();return}
   if(b.id==='addU2'){$('#formU').innerHTML=formU2();$('#fU2 [name=meno]').focus();return}

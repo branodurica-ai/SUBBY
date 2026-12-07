@@ -14,6 +14,15 @@ function priShare(kod,meno,role){if(!role){const p=PRI.poz.find(p=>p.id===kod);r
 async function priDel(kod){if(!confirm('Zrušiť túto pozvánku?'))return;await window.SUBBY.fs.collection('pozvanky').doc(kod).delete();priLoad(true)}
 async function priRole(uid,role){await window.SUBBY.fs.collection('users').doc(uid).update({role});priLoad(true)}
 async function priOff(uid){if(!confirm('Odobrať tomuto účtu prístup do SUBBY?'))return;await window.SUBBY.fs.collection('users').doc(uid).delete();priLoad(true)}
+
+async function priImport(files){const S=window.SUBBY,F=S.fs.collection('firms').doc(S.firm),out=[];
+  for(const f of files){let D;try{D=JSON.parse(await f.text())}catch(_){toast('Súbor '+f.name+' nie je export zo SUBBY.');continue}
+    if(!D||!D.data||!['subby','hodiny'].includes(D.app)){toast('Súbor '+f.name+' nie je export zo SUBBY.');continue}
+    const pre=D.app==='hodiny'?'w_':'';let n=0;const ops=[];
+    for(const [c,L] of Object.entries(D.data))for(const x of (L||[])){if(!x||!x.id)continue;const o=Object.assign({},x);delete o.id;ops.push([F.collection(pre+c).doc(String(x.id)),o])}
+    for(let i=0;i<ops.length;i+=300){const b=S.fs.batch();for(const [r,o] of ops.slice(i,i+300))b.set(r,o);await b.commit();n+=Math.min(300,ops.length-i)}
+    out.push((D.app==='hodiny'?'appka chlapov':'SUBBY')+': '+n+' záznamov')}
+  if(out.length){toast('Prenesené – '+out.join(', ')+'.');await F.set({nazov:'Equlibri Invest s.r.o.',importovane:new Date().toISOString()},{merge:true});setTimeout(()=>location.reload(),2500)}}
 function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const used=new Set(PRI.users.map(u=>u.wid)),open=PRI.poz.filter(p=>!p.pouzita);
   const wNo=PRI.wv.filter(w=>w.meno&&!used.has(w.id));
@@ -29,4 +38,6 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
   <div class="card" style="margin-top:12px"><h3>Pozvať kolegu do vedenia</h3><div class="note">Kolega uvidí celé SUBBY (financie, faktúry, hodiny). Pozývajte len ľudí, ktorým to patrí.</div>
    <div class="grid" style="margin-top:8px"><div><label>Meno</label><input id="priA" placeholder="napr. Kristián Ďurica"></div></div>
    <div class="acts"><button onclick="(async()=>{const m=document.getElementById('priA').value.trim();if(!m){toast('Napíšte meno.');return}await priNew(null,m,'admin')})()">Vytvoriť odkaz pre vedenie</button></div></div>
+  <div class="card" style="margin-top:12px"><h3>Presun zo starej appky</h3><div class="note">Vyberte oba súbory „subby-export-vedenie.json“ a „subby-export-hodiny.json“ zo starých appiek. Existujúce záznamy s rovnakým ID sa prepíšu.</div>
+   <div class="acts"><input type="file" accept=".json,application/json" multiple onchange="priImport([...this.files])"></div></div>
   <div class="acts" style="margin-top:12px"><button onclick="subbyLogout()">Odhlásiť sa</button></div>`}
