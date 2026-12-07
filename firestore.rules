@@ -15,6 +15,10 @@ service cloud.firestore {
       // Majiteľ Equilibri si účet založí sám (jediný, napevno).
       allow create: if signedIn() && request.auth.uid == uid && (
         (request.auth.token.email == 'brano.durica@gmail.com' && request.auth.token.email_verified == true && request.resource.data.firm == 'equilibri' && request.resource.data.role == 'owner')
+        // Nová firma: zakladateľ sa stane majiteľom firmy, ktorú v tej istej dávke zakladá.
+        || (request.resource.data.role == 'owner' && request.resource.data.wid == uid
+            && !exists(/databases/$(database)/documents/firms/$(request.resource.data.firm))
+            && getAfter(/databases/$(database)/documents/firms/$(request.resource.data.firm)).data.owner == uid)
         // Pracovník / kolega s platnou, ešte nepoužitou pozvánkou.
         || (exists(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod))
             && get(/databases/$(database)/documents/pozvanky/$(request.resource.data.kod)).data.firm == request.resource.data.firm
@@ -38,7 +42,10 @@ service cloud.firestore {
 
     match /firms/{f} {
       allow read: if member(f);
-      allow write: if admin(f);
+      allow update: if admin(f) && request.resource.data.get('owner', null) == resource.data.get('owner', null);
+      // Založenie firmy: prihlásený človek bez účtu, ktorý sa zapíše ako majiteľ.
+      allow create: if signedIn() && !hasUser() && request.resource.data.owner == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.firm == f;
 
       // Vedenie (SUBBY) – všetko.
       match /{coll}/{id} {

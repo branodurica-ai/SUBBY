@@ -17,8 +17,12 @@ s=R(s,'<head>','<head>'+head('subby','<link rel="manifest" href="/app/manifest.j
 s=R(s,"['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia']",
       "['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy']")
 s=R(s,"r==='historia'?vHistoria():","r==='historia'?vHistoria():r==='pristupy'?vPristupy():")
-s=R(s,"['Systém',[['historia','História a záloha']]]","['Systém',[['pristupy','Prístupy'],['historia','História a záloha']]]")
+s=R(s,"['Systém',[['historia','História a záloha']]]","['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]")
 s=R(s,"historia:'","pristupy:'<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M17 8h5M19.5 5.5v5\"/>',historia:'")
+s=R(s,"const ODB={nazov:'Equlibri Invest s.r.o.',ico:'19998830',dic:'CZ19998830',email:'info@equilibri-tech.cz',tel:'+420 770 434 022'};","const ODB={nazov:'Equlibri Invest s.r.o.',ico:'19998830',dic:'CZ19998830',email:'info@equilibri-tech.cz',tel:'+420 770 434 022',stnr:'214/624/08967'};window.__ODB=ODB;")
+s=R(s,"sz:'C 395321, Městský soud v Praze'};","sz:'C 395321, Městský soud v Praze'};window.__EQB=EQB;")
+s=R(s,"return {firma:'Equlibri Invest s.r.o',stnr:'214/624/08967',rows}}","return {firma:ODB.nazov,stnr:ODB.stnr,rows}}")
+s=R(s,"Baustellenübersicht ${fy} – Equlibri Invest s.r.o","Baustellenübersicht ${fy} – ${ODB.nazov}")
 s=R(s,'</body>','<script src="/pristupy.js"></script><script src="/sync.js"></script></body>')
 os.makedirs(D+'/app',exist_ok=True);open(D+'/app/index.html','w').write(s)
 

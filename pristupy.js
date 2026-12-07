@@ -27,8 +27,13 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
   const used=new Set(PRI.users.map(u=>u.wid)),open=PRI.poz.filter(p=>!p.pouzita);
   const wNo=PRI.wv.filter(w=>w.meno&&!used.has(w.id));
   const RL={owner:'majiteľ',admin:'vedenie',worker:'pracovník'};
-  return `<div class="bar"><h2>Prístupy</h2></div>
-  <div class="card"><h3>Pozvať nového chlapa</h3><div class="note">Vytvorí odkaz do appky na hodiny. Pošlite ho chlapovi cez WhatsApp/SMS – zaregistruje sa e-mailom a hneď môže zapisovať (po pridelení do partie).</div>
+  const FI=S.firma||{},fi=(k,l,full)=>`<div${full?' style="grid-column:1/-1"':''}><label>${l}</label><input data-fk="${k}" value="${e(FI[k]||'')}"></div>`;
+  return `<div class="bar"><h2>Prístupy a firma</h2></div>
+  <div class="card"><h3>Údaje firmy</h3><div class="note">Tieto údaje sa tlačia na faktúry a prehľady (Freistellung).${FI.plan==='trial'&&FI.trialDo?` Skúšobná doba do ${e(FI.trialDo.split('-').reverse().join('. '))}.`:''}</div>
+   <div class="grid" style="margin-top:8px">${fi('nazov','Obchodné meno',1)}${fi('ico','IČO')}${fi('dic','DIČ / USt-IdNr.')}${fi('stnr','St.-Nr. (nemecké daňové číslo)')}${fi('sz','Obchodný register')}${fi('adresa','Ulica a číslo',1)}${fi('mesto','PSČ a mesto')}${fi('krajina','Krajina (na nemeckej faktúre)')}${fi('email','E-mail')}${fi('tel','Telefón')}${fi('iban','IBAN',1)}${fi('bic','BIC/SWIFT')}${fi('banka','Banka')}</div>
+   <div class="acts"><button class="pri" onclick="priFirma()">Uložiť údaje firmy</button></div></div>
+  <div class="card" style="margin-top:12px"><h3>Pozvať nového chlapa</h3>
+<div class="note">Vytvorí odkaz do appky na hodiny. Pošlite ho chlapovi cez WhatsApp/SMS – zaregistruje sa e-mailom a hneď môže zapisovať (po pridelení do partie).</div>
    <div class="grid" style="margin-top:8px"><div><label>Meno a priezvisko</label><input id="priM" placeholder="napr. Ján Novák"></div></div>
    <div class="acts"><button class="pri" onclick="(async()=>{const m=document.getElementById('priM').value.trim();if(!m){toast('Napíšte meno.');return}await priNew(null,m,'worker')})()">Vytvoriť odkaz</button></div></div>
   ${wNo.length?`<div class="card" style="margin-top:12px"><h3>Chlapi zo starej appky – ešte nemajú prístup</h3><div class="note">Pošlite každému jeho odkaz. Po registrácii uvidí svoje doterajšie hodiny a faktúry.</div>
@@ -41,3 +46,7 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
   <div class="card" style="margin-top:12px"><h3>Presun zo starej appky</h3><div class="note">Vyberte oba súbory „subby-export-vedenie.json“ a „subby-export-hodiny.json“ zo starých appiek. Existujúce záznamy s rovnakým ID sa prepíšu.</div>
    <div class="acts"><input type="file" accept=".json,application/json" multiple onchange="priImport([...this.files])"></div></div>
   <div class="acts" style="margin-top:12px"><button onclick="subbyLogout()">Odhlásiť sa</button></div>`}
+
+async function priFirma(){const S=window.SUBBY,d={};document.querySelectorAll('[data-fk]').forEach(i=>d[i.dataset.fk]=i.value.trim());
+  if(!d.nazov){toast('Vyplňte obchodné meno.');return}
+  try{await S.fs.collection('firms').doc(S.firm).set(d,{merge:true});S.firma=Object.assign(S.firma||{},d);if(window.subbyApplyFirma)subbyApplyFirma();toast('Údaje firmy uložené')}catch(e){toast('Nepodarilo sa uložiť: '+(e.message||e.code))}}

@@ -671,7 +671,7 @@ function tjlData(){const sv=tjlDoc();if(sv&&sv.rows)return sv;
   const rows=R.map(x=>{const z=C.zmluvy.find(z=>z.stavba===x.s.id);const fs=x.F.map(f=>f.datum).filter(Boolean).sort();
     const od=clip(x.s.od||fs[0]||'',1),dd=clip(x.s.do||(x.s.stav==='Ukončená'?fs[fs.length-1]:'')||'',0);
     return {ag:(x.s.klient||'')+(KADR[x.s.klient]?', '+KADR[x.s.klient]:''),dv:z?dde(z.podpis||z.od):'',bz:x.s.poznamka||'Elektroinstallation',ort:x.s.adresa||'',von:dde(od),bis:dd?dde(dd):'laufend',as:x.s.zakazka?eur(x.s.zakazka):eur(x.t),rs:eur(x.t)}});
-  return {firma:'Equlibri Invest s.r.o',stnr:'214/624/08967',rows}}
+  return {firma:ODB.nazov,stnr:ODB.stnr,rows}}
 function vTjl(){const d=tjlData(),n=Math.max(9,d.rows.length),E=(k,v,c)=>`<td class="${c||''}" contenteditable="true" data-k="${k}">${esc(v||'')}</td>`;
   return `<div id="tjl" role="dialog" aria-label="Tabuľka pre TJ Legal"><div class="tjbar"><b>Tabuľka pre TJ Legal – rok ${fy}</b><span class="meta">Bunky môžete prepísať, zmeny sa uložia.</span><button id="tjlReset">Vyplniť znova zo SUBBY</button><button class="pri" id="tjlPrint">Vytlačiť / uložiť PDF</button><button id="tjlClose">Zavrieť</button></div>
   <div class="tjpage"><table class="tjt"><colgroup><col style="width:23%"><col style="width:8.5%"><col style="width:15%"><col style="width:15%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:12.5%"><col style="width:13%"></colgroup>
@@ -691,7 +691,7 @@ function freiText(){
   const R=freiRows();if(!R.length)return 'Zatiaľ žiadne stavby v Nemecku pre rok '+fy+'.';
   const tot=R.reduce((a,x)=>a+x.t,0);
   const lines=R.map((x,i)=>`${i+1}. ${x.s.nazov}\n   Auftraggeber: ${x.s.klient||'–'}\n   Baustelle: ${x.s.adresa||'–'}\n   Zeitraum: ${fd(x.s.od)} – ${x.s.do?fd(x.s.do):'laufend'}\n   Rechnungen: ${x.F.map(f=>f.cislo).join(', ')||'–'}\n   Rechnungsbetrag ${fy} (netto): ${eur(x.t)}`);
-  return `Baustellenübersicht ${fy} – Equlibri Invest s.r.o\n\n${lines.join('\n\n')}\n\nGesamt netto ${fy}: ${eur(tot)}`;
+  return `Baustellenübersicht ${fy} – ${ODB.nazov}\n\n${lines.join('\n\n')}\n\nGesamt netto ${fy}: ${eur(tot)}`;
 }
 async function aiInvoice(file,form){
   const note=document.createElement('div');note.className='note';note.textContent='AI číta faktúru…';form.querySelector('#fimg').after(note);
@@ -873,7 +873,7 @@ function formDv(){
   <div class="note">Ak vyberiete človeka z Výkazu hodín, dovolenka sa mu do hodiny objaví v jeho appke.</div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div></form>`;
 }
-const GROUPS=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','Kto je doma'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Vozidlá',[['auta','Autá']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy'],['historia','História a záloha']]]];
+const GROUPS=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','Kto je doma'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Vozidlá',[['auta','Autá']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]];
 const lastTab={};
 const ICO={'Prehľad':'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/>',Hlásenia:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',Dopyty:'<path d="M4 4h16v12H7l-3 3z"/>',Personalistika:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.7 2 5.5 5.4"/>',Vozidlá:'<path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',Plánovanie:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',Fakturácia:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
@@ -960,7 +960,7 @@ function formZ(z={}){
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(z.id)}"></form>`;
 }
 const tsOf=d=>d?String(d).length<=10?d+'T08:00':d:'';
-const ODB={nazov:'Equlibri Invest s.r.o.',ico:'19998830',dic:'CZ19998830',email:'info@equilibri-tech.cz',tel:'+420 770 434 022'};
+const ODB={nazov:'Equlibri Invest s.r.o.',ico:'19998830',dic:'CZ19998830',email:'info@equilibri-tech.cz',tel:'+420 770 434 022',stnr:'214/624/08967'};window.__ODB=ODB;
 const hfW=n=>(Math.round((+n||0)*100)/100).toLocaleString('sk-SK')+'\u00a0h';
 function fakHtmlW(f,paid){const u=f.dodavatel||{},P='#5a31f4',pd=paid,vs=String(f.cislo).replace(/\D/g,''),dph=!!u.platcaDph;
   const lab=t=>`<div style="font-size:10.5px;letter-spacing:.08em;font-weight:700;color:${P};margin-bottom:4px">${t}</div>`;
@@ -1269,7 +1269,7 @@ function profHtml(y){const S=profS(y),sm=k=>S.reduce((a,x)=>a+x[k],0),T={h:sm('h
   <div class="note" style="margin-top:8px">Chlapi bez appky sa do nákladov rátajú len vtedy, ak sú zapísaní ručne v Turnusoch.</div></div>`}
 
 /* ===== Faktúra klientovi z hodín ===== */
-const EQB={iban:'CZ35 5500 0000 0082 3183 6004',bic:'RZBCCZPP',banka:'Raiffeisenbank a.s.',adresa:'Školská 689/20, Nové Město',mesto:'110 00 Praha 1',krajina:'Tschechische Republik',sz:'C 395321, Městský soud v Praze'};
+const EQB={iban:'CZ35 5500 0000 0082 3183 6004',bic:'RZBCCZPP',banka:'Raiffeisenbank a.s.',adresa:'Školská 689/20, Nové Město',mesto:'110 00 Praha 1',krajina:'Tschechische Republik',sz:'C 395321, Městský soud v Praze'};window.__EQB=EQB;
 function nextCislo(){const y=today().slice(0,4);let mx=0;for(const f of C.faktury)if(f.typ==='vydaná'){const m=String(f.cislo||'').match(/(\d+)\s*\/\s*(\d{4})/);if(m&&m[2]===y)mx=Math.max(mx,+m[1])}return String(mx+1).padStart(3,'0')+'/'+y}
 function formFH(){const S=C.stavby.filter(s=>s.stav!=='Ukončená').sort((a,b)=>String(a.nazov).localeCompare(String(b.nazov)));
   const d=new Date(),m0=today().slice(0,8)+'01';

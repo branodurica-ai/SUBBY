@@ -54,6 +54,43 @@
   }
   function noAccess(t){loginUI(t);const el=document.getElementById('sbL');const b=document.createElement('button');b.className='ln';b.textContent='Odhlásiť sa';b.onclick=()=>auth.signOut();el.querySelector('.bx').appendChild(b)}
 
+  /* ---------- údaje firmy → faktúry (ODB/EQB v aplikácii) ---------- */
+  const FK=['nazov','ico','dic','email','tel','adresa','mesto','krajina','iban','bic','banka','sz','stnr'];
+  function applyFirma(){if(APP!=='subby')return;const f=S.firma||{};const o=window.__ODB,b=window.__EQB;if(!o||!b){setTimeout(applyFirma,200);return}
+    if(!f.nazov)return; // starý záznam bez údajov → ponechať pôvodné
+    for(const k of ['nazov','ico','dic','email','tel','stnr'])o[k]=f[k]==null?'':String(f[k]);
+    for(const k of ['adresa','mesto','krajina','iban','bic','banka','sz'])b[k]=f[k]==null?'':String(f[k])}
+  window.subbyApplyFirma=applyFirma;
+
+  /* ---------- založenie novej firmy ---------- */
+  function newFirmUI(u,msg){
+    loginUI();const el=document.getElementById('sbL');const bx=el.querySelector('.bx');bx.style.maxWidth='520px';
+    const f=(n,l,ph,req)=>`<div><label>${l}${req?' *':''}</label><input name="${n}" ${ph?`placeholder="${ph}"`:''} ${req?'required':''}></div>`;
+    bx.innerHTML=`<div class="lg">S</div><h1>Založiť firmu v SUBBY</h1><p>Prihlásený ako ${(u.email||'').replace(/</g,'&lt;')}. Vyplňte údaje firmy – použijú sa na faktúrach. Neskôr ich zmeníte v Prístupoch.</p>
+    <form id="sbNF" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+      <div style="grid-column:1/-1"><label>Obchodné meno *</label><input name="nazov" required placeholder="napr. Elektro Novák s.r.o."></div>
+      ${f('ico','IČO','',1)}${f('dic','DIČ / USt-IdNr.')}
+      <div style="grid-column:1/-1"><label>Ulica a číslo</label><input name="adresa"></div>
+      ${f('mesto','PSČ a mesto')}${f('krajina','Krajina','Slovensko')}
+      ${f('email','E-mail firmy','',0)}${f('tel','Telefón')}
+      <div style="grid-column:1/-1"><label>IBAN</label><input name="iban"></div>
+      ${f('bic','BIC/SWIFT')}${f('banka','Banka')}
+      <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" required style="width:auto;min-height:0;margin-top:4px"> Súhlasím s podmienkami používania SUBBY a spracúvaním údajov mojej firmy.</label></div>
+      <button class="pri" style="grid-column:1/-1">Založiť firmu</button></form>
+    <button class="ln" onclick="subbyLogout()">Odhlásiť sa</button><div class="er" id="sbE">${msg||''}</div>`;
+    bx.querySelector('[name=email]').value=u.email||'';
+    bx.querySelector('#sbNF').onsubmit=async ev=>{ev.preventDefault();const fd=Object.fromEntries(new FormData(ev.target));delete fd[''];
+      const btn=ev.target.querySelector('button');btn.disabled=true;btn.textContent='Zakladám…';
+      try{const slug=(fd.nazov||'firma').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'firma';
+        const fid=slug+'-'+Math.random().toString(36).slice(2,7);const now=new Date();const trial=new Date(now.getTime()+30*864e5).toISOString().slice(0,10);
+        const firma={};for(const k of FK)firma[k]=String(fd[k]||'').trim();
+        const b=fs.batch();
+        b.set(fs.collection('firms').doc(fid),Object.assign(firma,{owner:u.uid,plan:'trial',trialDo:trial,vytvorene:now.toISOString()}));
+        b.set(fs.collection('users').doc(u.uid),{firm:fid,role:'owner',wid:u.uid,email:u.email||'',meno:u.displayName||firma.nazov,vytvorene:now.toISOString()});
+        await b.commit();location.reload()}
+      catch(e){btn.disabled=false;btn.textContent='Založiť firmu';bx.querySelector('#sbE').textContent='Nepodarilo sa: '+(e.message||e.code)}};
+  }
+
   /* ---------- účet → firma a rola ---------- */
   auth.onAuthStateChanged(async u=>{
     if(!u){S.user=null;loginUI();return}
@@ -69,9 +106,12 @@
           await ref.set(d);try{await fs.collection('pozvanky').doc(kod).update({pouzita:u.uid,pouzitaKedy:new Date().toISOString()})}catch(_){}try{localStorage.removeItem('subby_pozvanka')}catch(_){}
         }else if((u.email||'').toLowerCase()==='brano.durica@gmail.com'){
           d={firm:'equilibri',role:'owner',wid:u.uid,email:u.email,meno:u.displayName||'Branislav Ďurica',vytvorene:new Date().toISOString()};await ref.set(d);
-        }else{noAccess('Tento účet ešte nemá prístup. Požiadajte vedenie firmy o pozvánku (odkaz).');return}
+        }else if(APP==='subby'){newFirmUI(u);return}
+        else{noAccess('Tento účet ešte nemá prístup. Požiadajte firmu, pre ktorú pracujete, o pozvánku (odkaz).');return}
       }
       S.firm=d.firm;S.role=d.role;S.wid=d.wid||u.uid;S.meno=d.meno||u.displayName||'';
+      try{S.firma=(await fs.collection('firms').doc(S.firm).get()).data()||{}}catch(_){S.firma={}}
+      applyFirma();
       if(APP==='subby'&&!['owner','admin'].includes(S.role)){location.replace('/hodiny/');return}
       const el=document.getElementById('sbL');if(el)el.remove();
       resolveReady();
