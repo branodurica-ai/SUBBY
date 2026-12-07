@@ -25,7 +25,7 @@
   function loginUI(msg){
     let el=document.getElementById('sbL');if(!el){const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);el=document.createElement('div');el.id='sbL';document.body.appendChild(el)}
     const reg=el.dataset.reg==='1';
-    el.innerHTML=`<div class="bx"><div class="lg">S</div><h1>${APP==='hodiny'?'SUBBY – Výkaz hodín':'SUBBY Bau Manager'}</h1><p>${reg?'Vytvorte si účet.':'Prihláste sa.'}</p>
+    el.innerHTML=`<div class="bx"><div class="lg">S</div><h1>${APP==='hodiny'?'SUBBY – Freelancer':'SUBBY – Firemný klient'}</h1><p>${reg?'Vytvorte si účet.':'Prihláste sa.'}</p>
     <form id="sbF"><label>E-mail</label><input name="e" type="email" autocomplete="email" required>
     <label>Heslo</label><input name="p" type="password" autocomplete="${reg?'new-password':'current-password'}" minlength="6" required>
     <button class="pri">${reg?'Vytvoriť účet':'Prihlásiť sa'}</button></form>

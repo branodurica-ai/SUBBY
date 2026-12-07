@@ -1,6 +1,6 @@
 {
- "name": "SUBBY – Výkaz hodín",
- "short_name": "SUBBY hodiny",
+ "name": "SUBBY – Freelancer",
+ "short_name": "SUBBY",
  "start_url": "/hodiny/",
  "scope": "/hodiny/",
  "display": "standalone",
