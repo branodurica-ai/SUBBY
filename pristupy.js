@@ -1,5 +1,6 @@
 /* SUBBY – Prístupy: pozvánky pre chlapov a kolegov (subby.eu) */
 let PRI={users:[],poz:[],wv:[],t:0};
+const PRI_MOD=[['dopyty','Dopyty (z e-mailu)'],['uchadzaci','Uchádzači'],['dovolenky','Dovolenky'],['a1','A1 formuláre'],['auta','Autá'],['turnusy','Turnusy'],['zmluvy','Zmluvy'],['banka','Banka (výpisy)'],['freistellung','Freistellung']];
 async function priLoad(force){const S=window.SUBBY;if(!S||!S.firm)return;if(!force&&Date.now()-PRI.t<15000)return;PRI.t=Date.now();
   try{const [u,p,w]=await Promise.all([S.fs.collection('users').where('firm','==',S.firm).get(),S.fs.collection('pozvanky').where('firm','==',S.firm).get(),S.fs.collection('firms').doc(S.firm).collection('w_vykazy').get()]);
     PRI.users=u.docs.map(d=>Object.assign({id:d.id},d.data()));PRI.poz=p.docs.map(d=>Object.assign({id:d.id},d.data()));PRI.wv=w.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -31,6 +32,8 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
   return `<div class="bar"><h2>Prístupy a firma</h2></div>
   <div class="card"><h3>Údaje firmy</h3><div class="note">Tieto údaje sa tlačia na faktúry a prehľady (Freistellung).${FI.plan==='trial'&&FI.trialDo?` Skúšobná doba do ${e(FI.trialDo.split('-').reverse().join('. '))}.`:''}</div>
    <div class="grid" style="margin-top:8px">${fi('nazov','Obchodné meno',1)}${fi('ico','IČO')}${fi('dic','DIČ / USt-IdNr.')}${fi('stnr','St.-Nr. (nemecké daňové číslo)')}${fi('sz','Obchodný register')}${fi('adresa','Ulica a číslo',1)}${fi('mesto','PSČ a mesto')}${fi('krajina','Krajina (na nemeckej faktúre)')}${fi('email','E-mail')}${fi('tel','Telefón')}${fi('iban','IBAN',1)}${fi('bic','BIC/SWIFT')}${fi('banka','Banka')}</div>
+   <h3 style="margin-top:18px">Časti SUBBY, ktoré používate</h3><div class="note">Vypnuté časti zmiznú z menu. Dáta v nich zostanú, kedykoľvek ich zapnete späť.</div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px">${PRI_MOD.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" data-mod="${k}" ${(FI.vypnute||[]).includes(k)?'':'checked'} style="width:20px;height:20px;min-height:0;accent-color:var(--y)"> ${l}</label>`).join('')}</div>
    <div class="acts"><button class="pri" onclick="priFirma()">Uložiť údaje firmy</button></div></div>
   <div class="card" style="margin-top:12px"><h3>Pozvať nového chlapa</h3>
 <div class="note">Vytvorí odkaz do appky na hodiny. Pošlite ho chlapovi cez WhatsApp/SMS – zaregistruje sa e-mailom a hneď môže zapisovať (po pridelení do partie).</div>
@@ -47,6 +50,6 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
    <div class="acts"><input type="file" accept=".json,application/json" multiple onchange="priImport([...this.files])"></div></div>
   <div class="acts" style="margin-top:12px"><button onclick="subbyLogout()">Odhlásiť sa</button></div>`}
 
-async function priFirma(){const S=window.SUBBY,d={};document.querySelectorAll('[data-fk]').forEach(i=>d[i.dataset.fk]=i.value.trim());
+async function priFirma(){const S=window.SUBBY,d={};document.querySelectorAll('[data-fk]').forEach(i=>d[i.dataset.fk]=i.value.trim());d.vypnute=[...document.querySelectorAll('[data-mod]')].filter(i=>!i.checked).map(i=>i.dataset.mod);
   if(!d.nazov){toast('Vyplňte obchodné meno.');return}
-  try{await S.fs.collection('firms').doc(S.firm).set(d,{merge:true});S.firma=Object.assign(S.firma||{},d);if(window.subbyApplyFirma)subbyApplyFirma();toast('Údaje firmy uložené')}catch(e){toast('Nepodarilo sa uložiť: '+(e.message||e.code))}}
+  try{await S.fs.collection('firms').doc(S.firm).set(d,{merge:true});S.firma=Object.assign(S.firma||{},d);if(window.subbyApplyFirma)subbyApplyFirma();toast('Údaje firmy uložené');if(typeof render==='function')render(true)}catch(e){toast('Nepodarilo sa uložiť: '+(e.message||e.code))}}

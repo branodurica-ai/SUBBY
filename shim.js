@@ -56,7 +56,9 @@
 
   /* ---------- údaje firmy → faktúry (ODB/EQB v aplikácii) ---------- */
   const FK=['nazov','ico','dic','email','tel','adresa','mesto','krajina','iban','bic','banka','sz','stnr'];
-  function applyFirma(){if(APP!=='subby')return;const f=S.firma||{};const o=window.__ODB,b=window.__EQB;if(!o||!b){setTimeout(applyFirma,200);return}
+  function applyFirma(){const f=S.firma||{};
+    if(APP==='hodiny'){const o=window.__ODB;if(!o){setTimeout(applyFirma,200);return}if(!f.nazov)return;
+      const g=k=>f[k]==null?'':String(f[k]);Object.assign(o,{nazov:g('nazov'),ico:g('ico'),dic:g('dic'),email:g('email'),tel:g('tel'),iban:g('iban'),banka:g('banka'),or:g('sz'),adresa:[g('adresa'),g('mesto')].filter(Boolean).join(', ')});return}const o=window.__ODB,b=window.__EQB;if(!o||!b){setTimeout(applyFirma,200);return}
     if(!f.nazov)return; // starý záznam bez údajov → ponechať pôvodné
     for(const k of ['nazov','ico','dic','email','tel','stnr'])o[k]=f[k]==null?'':String(f[k]);
     for(const k of ['adresa','mesto','krajina','iban','bic','banka','sz'])b[k]=f[k]==null?'':String(f[k])}
@@ -85,7 +87,7 @@
         const fid=slug+'-'+Math.random().toString(36).slice(2,7);const now=new Date();const trial=new Date(now.getTime()+30*864e5).toISOString().slice(0,10);
         const firma={};for(const k of FK)firma[k]=String(fd[k]||'').trim();
         const b=fs.batch();
-        b.set(fs.collection('firms').doc(fid),Object.assign(firma,{owner:u.uid,plan:'trial',trialDo:trial,vytvorene:now.toISOString()}));
+        b.set(fs.collection('firms').doc(fid),Object.assign(firma,{vypnute:['dopyty','banka'],owner:u.uid,plan:'trial',trialDo:trial,vytvorene:now.toISOString()}));
         b.set(fs.collection('users').doc(u.uid),{firm:fid,role:'owner',wid:u.uid,email:u.email||'',meno:u.displayName||firma.nazov,vytvorene:now.toISOString()});
         await b.commit();location.reload()}
       catch(e){btn.disabled=false;btn.textContent='Založiť firmu';bx.querySelector('#sbE').textContent='Nepodarilo sa: '+(e.message||e.code)}};

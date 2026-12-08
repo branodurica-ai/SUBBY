@@ -23,12 +23,16 @@ s=R(s,"const ODB={nazov:'Equlibri Invest s.r.o.',ico:'19998830',dic:'CZ19998830'
 s=R(s,"sz:'C 395321, Městský soud v Praze'};","sz:'C 395321, Městský soud v Praze'};window.__EQB=EQB;")
 s=R(s,"return {firma:'Equlibri Invest s.r.o',stnr:'214/624/08967',rows}}","return {firma:ODB.nazov,stnr:ODB.stnr,rows}}")
 s=R(s,"Baustellenübersicht ${fy} – Equlibri Invest s.r.o","Baustellenübersicht ${fy} – ${ODB.nazov}")
+s=R(s,'<small id="sbFirma">Equlibri Invest s.r.o</small>','<small id="sbFirma">${esc((window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||"")}</small>')
+s=R(s,"const GROUPS=[['Dopyty'","const GROUPS_ALL=[['Dopyty'")
+s=R(s,"const lastTab={};","Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0]))]).filter(([g,L])=>L.length)}});\nconst lastTab={};")
 s=R(s,'</body>','<script src="/pristupy.js"></script><script src="/sync.js"></script></body>')
 os.makedirs(D+'/app',exist_ok=True);open(D+'/app/index.html','w').write(s)
 
 # ---- Výkaz hodín (pracovníci) ----
 w=open(sys.argv[2]).read()
 w=R(w,'<head>','<head>'+head('hodiny','<link rel="manifest" href="/hodiny/manifest.json"><meta name="theme-color" content="#5a31f4"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">'))
+w=R(w,"banka:'Raiffeisenbank a.s.'}","banka:'Raiffeisenbank a.s.'};window.__ODB=ODB;")
 w=R(w,'</body>','<div style="text-align:center;margin:24px 0 40px"><button onclick="subbyLogout()" style="background:none;border:0;color:#6e6c85;font:600 14px system-ui;cursor:pointer">Odhlásiť sa</button></div><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})</script></body>')
 os.makedirs(D+'/hodiny',exist_ok=True);open(D+'/hodiny/index.html','w').write(w)
 print('OK')
