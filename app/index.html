@@ -313,7 +313,7 @@ function vDopyty(){
 }
 function cardD(d){
   const isO=open.has(d.id),m=matches(d),crew=C.partie.find(p=>p.id===d.partia);
-  return `<article class="card" data-id="${esc(d.id)}">
+  return `<article class="card" data-id="${esc(d.id)}" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)">
   <div class="row"><h3>${esc(d.miesto)}</h3>${pillStav(d.stav)}<span class="rate">${typeof d.sadzba==='number'?esc(d.sadzba)+'\u00a0€/h':'– €/h'}</span></div>
   <div class="meta">Nástup ${esc(fd(d.nastup))} · ${esc(d.ludia||'?')} ľudia · ${esc(d.druh||'–')} · prijaté ${esc(fd(d.prijate))} · ${esc(d.od||'')}</div>
   ${crew?`<div class="match">Priradená partia: <b>${esc(crew.nazov)}</b></div>`:''}
@@ -479,7 +479,7 @@ function vUch(){
   const L=C.uchadzaci.slice().sort((a,b)=>String(b.prijate).localeCompare(String(a.prijate)));
   return `<div class="bar"><h2>Uchádzači</h2><button class="pri" id="addU2">+ Pridať uchádzača</button><button id="addU">Zo životopisu (AI)</button></div>
   <div id="formU"></div>
-  ${L.length?'<div class="list">'+L.map(u=>`<article class="card" data-id="${esc(u.id)}"><div class="row"><h3>${esc(u.meno)}</h3><span class="pill ${u.stav==='Prijatý'?'p-ok':u.stav==='Odmietnutý'?'p-bad':u.stav==='Nový'?'p-new':''}">${esc(u.stav||'Nový')}</span><span class="rate">${u.hodnotenie?esc(u.hodnotenie)+'/5':''}</span></div>
+  ${L.length?'<div class="list">'+L.map(u=>`<article class="card" data-id="${esc(u.id)}" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><div class="row"><h3>${esc(u.meno)}</h3><span class="pill ${u.stav==='Prijatý'?'p-ok':u.stav==='Odmietnutý'?'p-bad':u.stav==='Nový'?'p-new':''}">${esc(u.stav||'Nový')}</span><span class="rate">${u.hodnotenie?esc(u.hodnotenie)+'/5':''}</span></div>
   <div class="meta">${esc(u.profesia||'–')} · nemčina: ${esc(u.nemcina||'?')} · ${esc(u.kontakt||'')} · prijaté ${esc(fd(u.prijate))}</div>
   <div class="note">${esc(u.zhrnutie||'')}${u.skusenosti&&!u.zhrnutie?esc(u.skusenosti):''}${u.bydlisko?'<br>Bydlisko: '+esc(u.bydlisko):''}${u.auto?'<br>Vlastné auto: '+esc(u.auto):''}${u.nastup?'<br>Môže nastúpiť: '+esc(u.nastup):''}${u.poznamka?'<br>'+esc(u.poznamka):''}</div>
   <div class="acts"><select data-f="ustav" aria-label="Stav uchádzača" style="width:auto">${USTAV.map(s=>`<option${s===(u.stav||'Nový')?' selected':''}>${s}</option>`).join('')}</select><button data-a="editU">Upraviť</button><button data-a="delU">Zmazať</button></div></article>`).join('')+'</div>'
