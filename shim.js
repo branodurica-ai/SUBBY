@@ -147,4 +147,10 @@
 
   window.claude={use:async name=>{await ready;return {db:dbNS,assets:assetsNS,mcp:mcpNS,downloads:dlNS,user:userNS}[name]||null}};
   window.subbyLogout=()=>auth.signOut().then(()=>location.reload());
+  /* Odhlásenie v ľavom menu (vedenie) */
+  if(APP==='subby'){const addOut=()=>{const sd=document.getElementById('side');if(!sd||sd.querySelector('#sbOut'))return;
+    const b=document.createElement('a');b.id='sbOut';b.href='#';b.textContent='Odhlásiť sa';
+    b.style.cssText='display:block;margin:18px 12px 24px;padding:10px 12px;border-radius:10px;color:#e0352b;font-weight:600;text-decoration:none;border:1px solid #f3c7c4';
+    b.onclick=e=>{e.preventDefault();window.subbyLogout()};sd.appendChild(b)};
+    new MutationObserver(addOut).observe(document.documentElement,{childList:true,subtree:true});}
 })();
