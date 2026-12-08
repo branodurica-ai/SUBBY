@@ -391,7 +391,7 @@ function vAuta(){
   ${(()=>{const T=L.flatMap(c=>(c.terminy||[]).map((t,i)=>({c,t,i}))).filter(x=>!x.t.hotovo).sort((a,b)=>String(a.t.datum+a.t.cas).localeCompare(String(b.t.datum+b.t.cas)));
     return T.length?`<div class="card" style="margin-bottom:12px"><h3>Najbližšie termíny (${T.length})</h3><div class="list" style="margin-top:8px">${T.map(x=>{const n=days(x.t.datum);return `<div class="row" data-id="${esc(x.c.id)}" data-i="${x.i}"><b>${esc(fd(x.t.datum))}${x.t.cas?' '+esc(x.t.cas):''}</b><span class="pill ${n!==null&&n<0?'p-bad':n!==null&&n<=7?'p-new':''}">${esc(x.t.typ)}</span><span>${esc(x.c.spz)}</span><span class="meta">${esc(x.t.miesto||'')}${x.t.poznamka?' · '+esc(x.t.poznamka):''}</span><button data-a="doneT">Vybavené</button></div>`}).join('')}</div></div>`:''})()}
   ${L.length?'<div class="list">'+L.map(c=>{const p=C.partie.find(x=>x.id===c.partia),s=C.stavby.find(x=>x.id===c.stavba);
-  return `<article class="card" data-id="${esc(c.id)}"><div class="row"><h3>${esc(c.spz)}</h3><span class="meta">${esc(c.model||'')}</span></div>
+  return `<article class="card" data-id="${esc(c.id)}" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><div class="row"><h3>${esc(c.spz)}</h3><span class="meta">${esc(c.model||'')}</span></div>
   <div class="meta">${c.vodic?'Má ho: <b>'+esc(c.vodic)+'</b> · ':''}${p?'partia '+esc(p.nazov)+' · ':''}${s?'stavba '+esc(s.nazov):esc(c.kde||'miesto neuvedené')}${c.km?' · '+esc(c.km)+' km':''}</div>
   <div class="acts" style="margin-top:8px">${Object.keys(AT).map(k=>term(c,k)).join(' ')}</div>
   ${c.poznamka?'<div class="note">'+esc(c.poznamka)+'</div>':''}
