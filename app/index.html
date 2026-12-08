@@ -1069,7 +1069,7 @@ function phUcty(cak,zap){const d=C.nastavenia.find(x=>x.id==='ucty')||{},U=d.uct
   ${row('Nevyfakturované hodiny <div class="meta">'+mn+' · odhad: '+(Math.round(H.h*10)/10).toLocaleString('sk-SK')+' h × fakturovaná sadzba'+(H.bez?' · '+Math.round(H.bez)+' h bez sadzby':'')+'</div>',nevy,'+ ','pos','#hodiny')}
   ${row('Faktúry na úhradu <div class="meta">'+zap.length+' došlých faktúr</div>',sm(zap),'− ','neg','#dosle')}
   ${row('Priebežná fakturácia pracovníkov <div class="meta">'+mn+' · hodiny × hodinovka chlapov</div>',vy,'− ','neg')}
-  <div class="ph-row" style="border-top:2px solid var(--ink,#1b1530)"><div><b>Na účte nám po všetkom ostane</b><div class="meta">keď klienti zaplatia, vyfakturujeme ${mn} a vyplatíme chlapov aj faktúry</div></div><b class="${exp>=0?'pos':'neg'}" style="font-size:20px;white-space:nowrap">${has?eur(exp):'–'}</b></div></div>
+  <div class="ph-row" style="border-top:2px solid var(--ink,#1b1530)"><div><b>Plánovaný zostatok účtu</b><div class="meta">keď klienti uhradia otvorené faktúry, vyfakturujeme nevyfakturované hodiny a uhradíme faktúry na úhradu aj pracovníkov</div></div><b class="${exp>=0?'pos':'neg'}" style="font-size:20px;white-space:nowrap">${has?eur(exp):'–'}</b></div></div>
   <div class="meta" style="margin:6px 2px 0">Banka ukazuje len to, čo už prišlo a odišlo. November ešte klienti doplácajú a decembrové hodiny ešte nie sú vyfakturované – preto je tu aj to, čo príde.</div>`;
 }
 function vypMes(){const mo=today().slice(0,7),P=new Map();
