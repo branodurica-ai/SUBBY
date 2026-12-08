@@ -146,7 +146,7 @@
   const userNS={id:async()=>S.wid,name:async()=>S.meno,canEdit:async()=>['owner','admin'].includes(S.role),isOwner:async()=>APP==='hodiny'?false:S.role==='owner'};
 
   window.claude={use:async name=>{await ready;return {db:dbNS,assets:assetsNS,mcp:mcpNS,downloads:dlNS,user:userNS}[name]||null}};
-  window.subbyLogout=()=>auth.signOut().then(()=>location.reload());
+  window.subbyLogout=()=>auth.signOut().then(()=>location.replace('/'));
   /* Odhlásenie v ľavom menu (vedenie) */
   if(APP==='subby'){const addOut=()=>{const sd=document.getElementById('side');if(!sd||sd.querySelector('#sbOut'))return;
     const b=document.createElement('a');b.id='sbOut';b.href='#';b.textContent='Odhlásiť sa';
