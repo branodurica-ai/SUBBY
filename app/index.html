@@ -335,7 +335,7 @@ function vPartie(){
   const L=C.partie.slice().sort((a,b)=>String(a.volnaOd||'9').localeCompare(String(b.volnaOd||'9')));
   return `<div class="bar"><h2>Partie a kapacity</h2><button class="pri" id="addP">+ Pridať partiu</button></div>
   ${L.length?'<div class="list">'+L.map(p=>{const x=days(p.volnaOd);const st=x===null?'<span class="pill">voľno neuvedené</span>':x<=0?'<span class="pill p-ok">voľná teraz</span>':x<=7?'<span class="pill p-new">voľná o '+x+' dní</span>':'<span class="pill">voľná od '+esc(fd(p.volnaOd))+'</span>';
-  return `<article class="card" data-id="${esc(p.id)}"><div class="row"><h3>${esc(p.nazov)}</h3>${st}</div>
+  return `<article class="card" data-id="${esc(p.id)}" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><div class="row"><h3>${esc(p.nazov)}</h3>${st}</div>
   <div class="meta">${p.veduci?(()=>{const n=p.veduciMeno||(C.vykazy.find(w=>w.id===p.veduci)||{}).meno||'',t=p.veduciTel||(((C.nastavenia.find(y=>y.id==='veduci')||{}).tel)||{})[p.veduci]||'';return 'vedúci <b>'+esc(n)+'</b>'+(t?' ('+esc(t)+')':'')+' · '})():''}${members(p).length||esc(p.pocet||'?')} ľudia · ${crewDe(p)?'hovorí po nemecky':'bez nemčiny'} · teraz: ${esc(p.stavba||'–')}${p.zameranie?' · '+esc(p.zameranie):''}</div>
   ${members(p).length?'<ul class="ulist">'+members(p).map(m=>{const s=rot(p,m);return `<li>${esc(m.meno)}${langP(m)}${s.doma===null?'':' <span class="pill '+(s.doma?'p-new':'p-ok')+'">'+(s.doma?'doma':'na stavbe')+'</span>'}${m.tel?' · '+esc(m.tel):''}</li>`}).join('')+'</ul>':''}
   <div class="acts"><button data-a="editP">Upraviť</button><button data-a="delP">Zmazať</button></div></article>`}).join('')+'</div>'
