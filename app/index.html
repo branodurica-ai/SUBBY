@@ -1083,8 +1083,8 @@ function vypMes(){const mo=today().slice(0,7),P=new Map();
 function phVyplaty(){const V=vypMes(),MN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],hd=n=>(Math.round(n*10)/10).toLocaleString('sk-SK');
   return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:baseline">Priebežná fakturácia pracovníkov – ${MN[+V.mo.slice(5)-1]} <span class="rate" style="font-size:18px">${eur(V.sum)}</span></h3>
   <div class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12);padding:6px 18px">${V.L.length?V.L.map(p=>`<div class="ph-row"><div><b>${esc(p.meno)}</b><div class="meta">${hd(p.h)} h × ${p.r!=null?eur(p.r)+'/h':'<span class="neg">chýba hodinovka</span>'}</div></div><div class="ph-n"><b>${eur(p.s)}</b></div></div>`).join(''):'<div class="ph-row"><span class="meta">Tento mesiac zatiaľ nikto nezapísal hodiny.</span></div>'}
-  ${V.fz.length?`<a class="ph-row" href="#dosle" style="text-decoration:none;color:inherit"><span>Faktúry na úhradu od chlapov (${V.fz.length})</span><b>${eur(V.fzs)}</b></a>`:''}</div>
-  <div class="meta" style="margin:6px 2px 0">Podľa zapísaných hodín × hodinovka. Čo chlapi už vyfakturovali, nájdete v Faktúrach došlých → Pracovníci.</div>`;
+  ${V.fz.length?`<a class="ph-row" href="#dosle" style="text-decoration:none;color:inherit"><span>Faktúry na úhradu od pracovníkov (${V.fz.length})</span><b>${eur(V.fzs)}</b></a>`:''}</div>
+  <div class="meta" style="margin:6px 2px 0">Generované zo zapísaných hodín.</div>`;
 }
 let bUc='EUR',bMes='',bKat='',bQ='';
 // ===== Import bankových výpisov (PDF Raiffeisenbank, CAMT.053 XML, GPC/ABO, CSV) =====
