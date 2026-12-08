@@ -445,7 +445,7 @@ function memRow(m={}){const ex=m.rezim||m.domaDo,ch=(k,l)=>`<label style="displa
   <button type="button" data-a="rmM" aria-label="Odobrať z partie" style="min-height:0;padding:6px 10px">✕</button></div>`;
 }
 function pickHtml(M){const W=C.vykazy.filter(w=>w.meno).sort((a,b)=>String(a.meno).localeCompare(String(b.meno)));
-  if(!W.length)return '<div class="note">Zatiaľ nikto nemá appku. Pozvite chlapov v <a href="#pristupy">Prístupy a firma</a>.</div>';
+  if(!W.length)return '<div class="note">Zatiaľ nikto nemá appku. Pozvite pracovníkov v <a href="#pristupy">Prístupy a firma</a>.</div>';
   return W.map(w=>{const on=M.some(m=>m.uid===w.id),op=on?null:C.partie.find(p=>members(p).some(m=>m.uid===w.id));return `<button type="button" data-a="pickW" data-uid="${esc(w.id)}" aria-pressed="${on}" style="min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid ${on?'#5a31f4':'var(--line)'};background:${on?'#5a31f4':'var(--card,#fff)'};color:${on?'#fff':'var(--ink)'};font-weight:600">${on?'✓ ':'+ '}${esc(w.meno)}${op?`<span style="font-weight:400;opacity:.7"> · v partii ${esc(String(op.nazov||'').trim())}</span>`:''}</button>`}).join('')}
 function addMember(form){const box=form.querySelector('#mems');box.insertAdjacentHTML('beforeend',memRow());box.lastElementChild.querySelector('input').focus()}
 function formP(p={}){
@@ -470,7 +470,7 @@ function formP(p={}){
    <div><label>Krajina</label><select name="nKr"><option>DE</option><option>AT</option><option>CZ</option><option>SK</option></select></div><div><label>Od</label><input type="date" name="nOd" value="${today()}"></div>
    <div style="grid-column:1/-1"><label>Poznámka (popis prác)</label><input name="nPo" placeholder="napr. Neubau Sporthalle – obklad stien"></div></div></div>
   <h3 style="margin-top:16px;font-size:20px">Ľudia v partii</h3>
-  <div class="note">Kliknite na mená chlapov, ktorí idú v tejto partii. Na výber sú len tí, čo majú appku – nových pozvete v Prístupy a firma.</div>
+  <div class="note">Kliknite na meno pracovníka, ktorý ide v tejto partii. Na výber sú len pracovníci s appkou – nových pozvete v Prístupy a firma.</div>
   <div id="pPick" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${pickHtml(M)}</div>
   <div id="mems">${M.filter(m=>m.meno).map(memRow).join('')}</div>
   <div class="acts"><button class="pri">Uložiť partiu</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(p.id)}"></form>`;
