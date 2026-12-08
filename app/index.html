@@ -609,15 +609,15 @@ function formF(typ){
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div></form>`;
 }
 function bankExp(Y){const B=bankaAll();if(!B)return null;let kz=24.3;for(const r of (B.tx.CZK||[])){const m=String(r[4]||'').match(/KURZ:\s*([\d,\.]+)/);if(m)kz=+m[1].replace(',','.')||kz}
-  const rows=[];for(const u of Object.keys(B.tx))for(const r of B.tx[u]){if(!String(r[0]).startsWith(Y)||r[1]>=0||r[2]==='Interné presuny'||r[2]==='Hotovosť (výbery)')continue;rows.push({d:r[0],e:u==='EUR'?-r[1]:-r[1]/kz,k:r[2]==='Pracovníci a subdodávky'?'Výplaty – pracovníci':r[2]})}return rows.length?{rows,kz}:null}
+  const rows=[];for(const u of Object.keys(B.tx))for(const r of B.tx[u]){if(!String(r[0]).startsWith(Y)||r[1]>=0||r[2]==='Interné presuny'||r[2]==='Hotovosť (výbery)')continue;rows.push({d:r[0],e:u==='EUR'?-r[1]:-r[1]/kz,k:r[2]==='Pracovníci a subdodávky'?'Priebežná fakturácia pracovníkov':r[2]})}return rows.length?{rows,kz}:null}
 function finBank(){const B=bankaAll();if(!B)return '';const Y=String(new Date().getFullYear());let kz=24.3;for(const r of (B.tx.CZK||[])){const m=String(r[4]||'').match(/KURZ:\s*([\d,\.]+)/);if(m)kz=+m[1].replace(',','.')||kz}
-  const rows=[];for(const u of Object.keys(B.tx))for(const r of B.tx[u]){if(!String(r[0]).startsWith(Y)||r[1]>=0||r[2]==='Interné presuny')continue;rows.push({d:r[0],e:u==='EUR'?-r[1]:-r[1]/kz,k:r[2]==='Pracovníci a subdodávky'?'Výplaty – pracovníci':r[2],u})}
+  const rows=[];for(const u of Object.keys(B.tx))for(const r of B.tx[u]){if(!String(r[0]).startsWith(Y)||r[1]>=0||r[2]==='Interné presuny')continue;rows.push({d:r[0],e:u==='EUR'?-r[1]:-r[1]/kz,k:r[2]==='Pracovníci a subdodávky'?'Priebežná fakturácia pracovníkov':r[2],u})}
   if(!rows.length)return '';const lm=rows.map(r=>r.d.slice(0,7)).sort().pop(),MNL=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'];
   const G=new Map();for(const r of rows){const g=G.get(r.k)||{y:0,m:0};g.y+=r.e;if(r.d.startsWith(lm))g.m+=r.e;G.set(r.k,g)}
   const L=[...G].sort((a,b)=>b[1].y-a[1].y),tot=L.reduce((a,x)=>a+x[1].y,0),tm=L.reduce((a,x)=>a+x[1].m,0),mx=Math.max(1,...L.map(x=>x[1].y));
   return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Výdavky podľa kategórií – ${Y}</h3><span class="meta">EUR + CZK (prepočet ${kz.toLocaleString('sk-SK')} Kč/€) · bez interných presunov</span></div>
   <div class="fb-h"><span></span><span>za rok</span><span>${MNL[+lm.slice(5)-1]}</span></div>
-  ${L.map(([k,g])=>`<button type="button" class="fb-r" data-fbk="${esc(k==='Výplaty – pracovníci'?'Pracovníci a subdodávky':k)}"><span class="fb-n">${esc(k)}<i style="width:${g.y/mx*100}%"></i></span><b>${eur(g.y)}</b><span>${eur(g.m)}</span></button>`).join('')}
+  ${L.map(([k,g])=>`<button type="button" class="fb-r" data-fbk="${esc(k==='Priebežná fakturácia pracovníkov'?'Pracovníci a subdodávky':k)}"><span class="fb-n">${esc(k)}<i style="width:${g.y/mx*100}%"></i></span><b>${eur(g.y)}</b><span>${eur(g.m)}</span></button>`).join('')}
   <div class="fb-r fb-t"><span class="fb-n">Spolu</span><b>${eur(tot)}</b><span>${eur(tm)}</span></div>
   <div class="meta" style="margin-top:6px">Podľa nahratých výpisov · kliknutím zobrazíte pohyby.</div></div>`}
 function finCost(){const BX=bankExp(String(fy));if(!BX)return '';const G=new Map();for(const r of BX.rows)G.set(r.k,(G.get(r.k)||0)+r.e);const L=[...G].sort((a,b)=>b[1]-a[1]),tot=L.reduce((a,x)=>a+x[1],0),mx=Math.max(1,...L.map(x=>x[1]));
@@ -1068,7 +1068,7 @@ function phUcty(cak,zap){const d=C.nastavenia.find(x=>x.id==='ucty')||{},U=d.uct
   ${row('Otvorené faktúry <div class="meta">'+cak.length+' vyšlých faktúr</div>',sm(cak),'+ ','pos','#vysle')}
   ${row('Nevyfakturované hodiny <div class="meta">'+mn+' · odhad: '+(Math.round(H.h*10)/10).toLocaleString('sk-SK')+' h × fakturovaná sadzba'+(H.bez?' · '+Math.round(H.bez)+' h bez sadzby':'')+'</div>',nevy,'+ ','pos','#hodiny')}
   ${row('Faktúry na úhradu <div class="meta">'+zap.length+' došlých faktúr</div>',sm(zap),'− ','neg','#dosle')}
-  ${row('Výplaty za '+mn+' <div class="meta">hodiny × hodinovka chlapov</div>',vy,'− ','neg')}
+  ${row('Priebežná fakturácia pracovníkov <div class="meta">'+mn+' · hodiny × hodinovka chlapov</div>',vy,'− ','neg')}
   <div class="ph-row" style="border-top:2px solid var(--ink,#1b1530)"><div><b>Na účte nám po všetkom ostane</b><div class="meta">keď klienti zaplatia, vyfakturujeme ${mn} a vyplatíme chlapov aj faktúry</div></div><b class="${exp>=0?'pos':'neg'}" style="font-size:20px;white-space:nowrap">${has?eur(exp):'–'}</b></div></div>
   <div class="meta" style="margin:6px 2px 0">Banka ukazuje len to, čo už prišlo a odišlo. November ešte klienti doplácajú a decembrové hodiny ešte nie sú vyfakturované – preto je tu aj to, čo príde.</div>`;
 }
@@ -1078,7 +1078,7 @@ function vypMes(){const mo=today().slice(0,7),P=new Map();
   const fz=C.faktury.filter(f=>f.typ==='prijatá'&&!f.uhradene&&katOf(f)==='Pracovníci');
   return{L,sum:L.reduce((a,p)=>a+p.s,0),fz,fzs:fz.reduce((a,f)=>a+(+f.suma||0),0),mo}}
 function phVyplaty(){const V=vypMes(),MN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],hd=n=>(Math.round(n*10)/10).toLocaleString('sk-SK');
-  return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:baseline">Výplaty – ${MN[+V.mo.slice(5)-1]} <span class="rate" style="font-size:18px">${eur(V.sum)}</span></h3>
+  return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:baseline">Priebežná fakturácia pracovníkov – ${MN[+V.mo.slice(5)-1]} <span class="rate" style="font-size:18px">${eur(V.sum)}</span></h3>
   <div class="card" style="padding:6px 18px">${V.L.length?V.L.map(p=>`<div class="ph-row"><div><b>${esc(p.meno)}</b><div class="meta">${hd(p.h)} h × ${p.r!=null?eur(p.r)+'/h':'<span class="neg">chýba hodinovka</span>'}</div></div><div class="ph-n"><b>${eur(p.s)}</b></div></div>`).join(''):'<div class="ph-row"><span class="meta">Tento mesiac zatiaľ nikto nezapísal hodiny.</span></div>'}
   ${V.fz.length?`<a class="ph-row" href="#dosle" style="text-decoration:none;color:inherit"><span>Faktúry na úhradu od chlapov (${V.fz.length})</span><b>${eur(V.fzs)}</b></a>`:''}</div>
   <div class="meta" style="margin:6px 2px 0">Podľa zapísaných hodín × hodinovka. Čo chlapi už vyfakturovali, nájdete v Faktúrach došlých → Pracovníci.</div>`;
