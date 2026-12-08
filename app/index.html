@@ -1042,8 +1042,8 @@ function hlasenia(){
   for(const c of C.auta)for(const k of Object.keys(AT)){const n=days(c[k]);if(n!==null&&n<=30)add(n<0?c[k]:back(30-n),'y',`${c.spz}: ${AT[k]} ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c[k])+')'}`,'#auta','auto')}
   for(const z of C.zmluvy){const n=days(z.do);if(z.stav!=='Ukončená'&&n!==null&&n>=0&&n<=30)add(back(30-n),'y',`Zmluva ${z.nazov||z.strana} končí o ${n} dní`,'#zmluvy','zmluva');if(z.stav==='Čaká na podpis')add(z.od||back(0),'y',`Zmluva ${z.nazov||z.strana} čaká na podpis`,'#zmluvy','zmluva')}
   {const wk=wkOf();for(const x of C.a1){if(x.zdroj==='vykaz'&&x.pridane&&x.pridane>=back(14))add(x.pridane,'b',`${x.meno} nahral ${x.druh==='Potvrdenie'?'potvrdenie k A1':'formulár A1'} (platné ${fd(x.od)} – ${fd(x.do)})`,'#a1','a1new');if(a1Nahr(x))continue;const n=days(x.do);if(n!==null&&n<=60){add(wk,n<0?'r':'y',n<0?`${x.druh==='Potvrdenie'?'Potvrdenie k A1':'A1 formulár'} – ${x.meno} prepadol pred ${-n} dňami (${fd(x.do)}). Treba vybaviť nový.`:`${x.druh==='Potvrdenie'?'Potvrdenie k A1':'A1 formulár'} – ${x.meno} končí o ${n} dní (${fd(x.do)}). ${x.druh==='Potvrdenie'?'Treba dodať formulár A1.':'Vybavte predĺženie.'}`,'#a1','a1');H[H.length-1].wk=wk}}}
-  const sk=new Set(skryte());for(const h of H)h.key=h.druh+'|'+h.href+'|'+h.text.replace(/\d+ (dní|dňami)/g,'#')+(h.wk?'|'+h.wk:'');
-  return H.filter(h=>!sk.has(h.key)).sort((a,b)=>b.ts.localeCompare(a.ts));
+  const nk=x=>String(x).replace(/[\s\u00a0\u202f]+/g,' '),sk=new Set(skryte().map(nk));for(const h of H)h.key=h.druh+'|'+h.href+'|'+h.text.replace(/\d+ (dní|dňami)/g,'#')+(h.wk?'|'+h.wk:'');
+  return H.filter(h=>!sk.has(nk(h.key))).sort((a,b)=>b.ts.localeCompare(a.ts));
 }
 const skryte=()=>((C.nastavenia.find(x=>x.id==='hlasenia')||{}).skryte)||[];
 const saveHl=o=>{const cur=C.nastavenia.find(x=>x.id==='hlasenia')||{};return save('nastavenia','hlasenia',Object.assign({videne:cur.videne||'',skryte:cur.skryte||[]},o))};
