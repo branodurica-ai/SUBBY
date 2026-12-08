@@ -363,7 +363,7 @@ let adT=null,adBusy=false;function autoDoma(){clearTimeout(adT);adT=setTimeout(a
   LOGOFF=true;const A=C.domaAll||C.doma,ch=A.filter(d=>(d.vPartii||'')!==(N.get(nmz(d.meno))||''));if(!ch.length){LOGOFF=false;return}adBusy=true;
   for(const d of ch){const o=Object.assign({},d);delete o.id;const w=N.get(nmz(d.meno))||'';if(w)o.vPartii=w;else delete o.vPartii;await save('doma',d.id,o)}adBusy=false;LOGOFF=false;
   const out=ch.filter(d=>N.get(nmz(d.meno))),back=ch.filter(d=>!N.get(nmz(d.meno)));
-  toast([out.length?out.map(d=>d.meno).join(', ')+' – v partii, skrytý z „Kto je doma“':'',back.length?back.map(d=>d.meno).join(', ')+' – vrátený do „Kto je doma“':''].filter(Boolean).join(' · '))},800)}
+  toast([out.length?out.map(d=>d.meno).join(', ')+' – v partii, skrytý z „K dispozícii“':'',back.length?back.map(d=>d.meno).join(', ')+' – vrátený do „K dispozícii“':''].filter(Boolean).join(' · '))},800)}
 function people(){return C.partie.flatMap(p=>members(p).map(m=>({m,p,st:rot(p,m)})))}
 function vDoma(){
   const P=people(),H=P.filter(x=>x.st.doma===true),S=P.filter(x=>x.st.doma===false);
@@ -371,7 +371,7 @@ function vDoma(){
   const all=M.length+H.length;
   const mrow=x=>`<tr data-id="${esc(x.id)}"><td><b>${esc(x.meno)}</b>${langP(x)}</td><td>${esc(x.profesia||'')}</td><td>${x.navrat?'môže nastúpiť '+esc(fd(x.navrat)):'môže hneď'}</td><td>${esc(x.tel||'')}</td><td>${esc(x.poznamka||'')}</td><td><button data-a="delH">Odobrať</button></td></tr>`;
   const prow=x=>`<tr><td><b>${esc(x.m.meno)}</b>${langP(x.m)}</td><td>${esc(x.p.nazov)}</td><td>${esc(x.st.txt)}</td><td>${esc(x.m.tel||'')}</td></tr>`;
-  return `<div class="bar"><h2>Kto je doma (${all})</h2><button class="pri" id="addH">+ Pridať človeka, ktorý je doma</button></div>
+  return `<div class="bar"><h2>K dispozícii (${all})</h2><button class="pri" id="addH">+ Pridať človeka, ktorý je doma</button></div>
   <div id="formH"></div>
   <div class="card scroll" style="margin-bottom:12px">${M.length?'<table class="stack"><thead><tr><th>Meno</th><th>Profesia</th><th>Kedy môže</th><th>Telefón</th><th>Poznámka</th><th></th></tr></thead><tbody>'+M.map(mrow).join('')+'</tbody></table>':'<div class="note">Zatiaľ nikoho ste nepridali. Kliknite na „Pridať človeka, ktorý je doma“.</div>'}</div>
   ${(()=>{const t=today(),D=dovAll().filter(d=>d.do>=t&&(d.zdroj==='vy'||(d.sch&&d.sch.stav==='ok'))).sort((a,b)=>String(a.od).localeCompare(String(b.od)));
@@ -903,7 +903,7 @@ function formDv(){
   <div class="note">Ak vyberiete človeka z appky chlapov, dovolenku hneď uvidí vo svojej appke.</div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div></form>`;
 }
-const GROUPS_ALL=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','Kto je doma'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Vozidlá',[['auta','Autá']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]];
+const GROUPS_ALL=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','K dispozícii'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Vozidlá',[['auta','Autá']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]];
 Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0]))]).filter(([g,L])=>L.length)}});
 const lastTab={};
 const ICO={'Prehľad':'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/>',Hlásenia:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',Dopyty:'<path d="M4 4h16v12H7l-3 3z"/>',Personalistika:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.7 2 5.5 5.4"/>',Vozidlá:'<path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',Plánovanie:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',Fakturácia:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
@@ -1374,7 +1374,7 @@ function matchApp(meno){const k=nmz(meno);let best=null,bd=3;for(const w of C.vy
 
 /* ===== História a záloha ===== */
 let LOGOFF=false,ME='';const FLB={dni:'hodiny',clenovia:'ľudia',uhradene:'uhradená',datumUhrady:'dátum úhrady',suma:'suma',stav:'stav',partia:'partia',veduci:'vedúci',stavbaId:'stavba',kategoria:'kategória',pracovnik:'pracovník',dovolenky:'dovolenky',faktury:'faktúry',skontrolovane:'skontrolované',upomienka:'upomienka'};const NOLOG=new Set(['log','nastavenia','ciselnik']);
-const KOL={dopyty:'Dopyt',partie:'Partia',doma:'Kto je doma',auta:'Auto',uchadzaci:'Uchádzač',doklady:'Doklad',stavby:'Stavba',faktury:'Faktúra',turnusy:'Turnus',vykazy:'Výkaz',pracovnici:'Sadzba pracovníka',dovolenky:'Dovolenka',zmluvy:'Zmluva',schvalenia:'Schválenie hodín',a1:'A1'};
+const KOL={dopyty:'Dopyt',partie:'Partia',doma:'K dispozícii',auta:'Auto',uchadzaci:'Uchádzač',doklady:'Doklad',stavby:'Stavba',faktury:'Faktúra',turnusy:'Turnus',vykazy:'Výkaz',pracovnici:'Sadzba pracovníka',dovolenky:'Dovolenka',zmluvy:'Zmluva',schvalenia:'Schválenie hodín',a1:'A1'};
 function logW(n,id,akc,obj){if(LOGOFF||NOLOG.has(n)||!db)return;try{const prev=(C[n]||[]).find(x=>x.id===id)||{};if(obj&&akc==='upravené'){const d={};for(const k of Object.keys(obj)){const nv=x=>x==null||x===''||x===false?'':JSON.stringify(x);if(nv(obj[k])!==nv(prev[k]))d[k]=obj[k]}obj=d;if(!Object.keys(obj).filter(k=>k!=='zmenene').length)return}const o=Object.assign({},prev,obj||{});const p=[o.cislo,o.partner,o.meno,o.nazov,o.spz,o.strana].filter(Boolean).slice(0,2).join(' · ');
   const zm=akc==='upravené'&&obj?Object.keys(obj).filter(k=>k!=='zmenene').map(k=>(FLB[k]||k)+(typeof obj[k]==='object'?'':': '+String(obj[k]).slice(0,40))).join(', ').slice(0,160):'';
   col('log').doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({ts:new Date().toISOString(),kol:n,id,akc,popis:p,zmena:zm,kto:ME||''}).catch(()=>{})}catch(_){}}
