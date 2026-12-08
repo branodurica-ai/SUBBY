@@ -436,15 +436,17 @@ function formH(){
   <div class="acts"><button class="pri">Pridať</button><button type="button" id="cancel">Zrušiť</button></div></form>`;
 }
 function nrmN(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()}
-function memRow(m={}){
-  return `<div class="mem" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)">
-  <div><label>Meno a priezvisko${m.uid?' <span class="pill p-blue" style="font-size:11px">z appky</span>':''}</label><input data-m="meno" list="ludiaL" value="${esc(m.meno)}"><input type="hidden" data-m="uid" value="${esc(m.uid||'')}"></div>
-  <div><label>Telefón</label><input data-m="tel" inputmode="tel" value="${esc(m.tel)}"></div>
-  <div><label>Jazyky</label><div style="display:flex;gap:10px;flex-wrap:nowrap"><label style="display:flex;gap:4px;align-items:center;min-height:44px;margin:0;color:var(--ink);white-space:nowrap"><input type="checkbox" data-m="nemcina" style="width:20px;min-height:20px"${m.nemcina?' checked':''}>DE</label><label style="display:flex;gap:4px;align-items:center;min-height:44px;margin:0;color:var(--ink);white-space:nowrap"><input type="checkbox" data-m="anglictina" style="width:20px;min-height:20px"${m.anglictina?' checked':''}>EN</label><label style="display:flex;gap:4px;align-items:center;min-height:44px;margin:0;color:var(--ink);white-space:nowrap"><input type="checkbox" data-m="francuzstina" style="width:20px;min-height:20px"${m.francuzstina?' checked':''}>FR</label></div></div>
-  <button type="button" data-a="rmM" aria-label="Odstrániť">✕</button>
-  <div><label>Kde je</label><select data-m="rezim"><option value="">podľa turnusu</option><option value="doma"${m.rezim==='doma'?' selected':''}>doma (výnimka)</option><option value="stavba"${m.rezim==='stavba'?' selected':''}>na stavbe (výnimka)</option></select></div>
-  <div><label>Doma do (pri výnimke)</label><input type="date" data-m="domaDo" value="${esc(m.domaDo)}"></div></div>`;
+function memRow(m={}){const ex=m.rezim||m.domaDo,ch=(k,l)=>`<label style="display:inline-flex;gap:5px;align-items:center;margin:0;color:var(--ink);font-weight:500;cursor:pointer"><input type="checkbox" data-m="${k}" style="width:18px;height:18px;min-height:0;accent-color:#5a31f4"${m[k]?' checked':''}>${l}</label>`;
+  return `<div class="mem" data-uid="${esc(m.uid||'')}" style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--soft,#f6f5fb)">
+  <input type="hidden" data-m="meno" value="${esc(m.meno)}"><input type="hidden" data-m="uid" value="${esc(m.uid||'')}"><input type="hidden" data-m="tel" value="${esc(m.tel)}">
+  <b style="flex:1 1 160px">${esc(m.meno||'')}${m.uid?'':' <span class="pill" style="font-size:11px">bez appky</span>'}</b>
+  <span style="display:inline-flex;gap:12px">${ch('nemcina','DE')}${ch('anglictina','EN')}${ch('francuzstina','FR')}</span>
+  <details${ex?' open':''} style="flex:0 0 auto"><summary class="meta" style="cursor:pointer">výnimka</summary><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><select data-m="rezim" style="width:auto"><option value="">podľa turnusu</option><option value="doma"${m.rezim==='doma'?' selected':''}>doma</option><option value="stavba"${m.rezim==='stavba'?' selected':''}>na stavbe</option></select><input type="date" data-m="domaDo" value="${esc(m.domaDo)}" style="width:auto" aria-label="Doma do"></div></details>
+  <button type="button" data-a="rmM" aria-label="Odobrať z partie" style="min-height:0;padding:6px 10px">✕</button></div>`;
 }
+function pickHtml(M){const W=C.vykazy.filter(w=>w.meno).sort((a,b)=>String(a.meno).localeCompare(String(b.meno)));
+  if(!W.length)return '<div class="note">Zatiaľ nikto nemá appku. Pozvite chlapov v <a href="#pristupy">Prístupy a firma</a>.</div>';
+  return W.map(w=>{const on=M.some(m=>m.uid===w.id),op=on?null:C.partie.find(p=>members(p).some(m=>m.uid===w.id));return `<button type="button" data-a="pickW" data-uid="${esc(w.id)}" aria-pressed="${on}" style="min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid ${on?'#5a31f4':'var(--line)'};background:${on?'#5a31f4':'var(--card,#fff)'};color:${on?'#fff':'var(--ink)'};font-weight:600">${on?'✓ ':'+ '}${esc(w.meno)}${op?`<span style="font-weight:400;opacity:.7"> · v partii ${esc(String(op.nazov||'').trim())}</span>`:''}</button>`}).join('')}
 function addMember(form){const box=form.querySelector('#mems');box.insertAdjacentHTML('beforeend',memRow());box.lastElementChild.querySelector('input').focus()}
 function formP(p={}){
   const M=members(p);
@@ -467,10 +469,10 @@ function formP(p={}){
    <div><label>Ulica a číslo</label><input name="nUl" placeholder="napr. Schulstraße 8"></div><div><label>PSČ</label><input name="nPsc" inputmode="numeric"></div><div><label>Mesto</label><input name="nMe"></div>
    <div><label>Krajina</label><select name="nKr"><option>DE</option><option>AT</option><option>CZ</option><option>SK</option></select></div><div><label>Od</label><input type="date" name="nOd" value="${today()}"></div>
    <div style="grid-column:1/-1"><label>Poznámka (popis prác)</label><input name="nPo" placeholder="napr. Neubau Sporthalle – obklad stien"></div></div></div>
-  ${ludiaDL()}<h3 style="margin-top:16px;font-size:20px">Ľudia v partii</h3>
-  <div style="max-width:360px"><label>Pridať chlapa z appky</label><select id="pAddW"><option value="">— vyberte —</option>${C.vykazy.filter(w=>w.meno&&!M.some(m=>m.uid===w.id)).sort((a,b)=>String(a.meno).localeCompare(String(b.meno))).map(w=>`<option value="${esc(w.id)}">${esc(w.meno)}</option>`).join('')}</select></div>
-  <div id="mems">${(M.length?M:[{}]).map(memRow).join('')}</div>
-  <div class="acts"><button type="button" id="addM">+ Pridať človeka</button></div>
+  <h3 style="margin-top:16px;font-size:20px">Ľudia v partii</h3>
+  <div class="note">Kliknite na mená chlapov, ktorí idú v tejto partii. Na výber sú len tí, čo majú appku – nových pozvete v Prístupy a firma.</div>
+  <div id="pPick" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${pickHtml(M)}</div>
+  <div id="mems">${M.filter(m=>m.meno).map(memRow).join('')}</div>
   <div class="acts"><button class="pri">Uložiť partiu</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(p.id)}"></form>`;
 }
 function vUch(){
@@ -1467,7 +1469,8 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
   if(b.id==='bkX'){zalohaX();return}
   if(b.id==='bkJ'){zalohaJ();return}
   if(b.id==='bkS'){(async()=>{try{const D={app:'subby',kedy:new Date().toISOString(),data:{}};for(const n of Object.keys(C)){if(n==='domaAll')continue;D.data[n]=n==='doma'?(C.domaAll||C.doma):C[n]}try{D.data.log=rows(await col('log').get())}catch(_){}await dl(new Blob([JSON.stringify(D)],{type:'application/json'}),'subby-export-vedenie.json');toast('Export stiahnutý.')}catch(e){toast('Export zlyhal: '+(e.message||e))}})();return}
-  if(b.dataset.a==='rmM'){b.closest('.mem').remove();return}
+  if(b.dataset.a==='rmM'){const f=b.closest('form'),r=b.closest('.mem');r.remove();const pk=f&&f.querySelector('#pPick');if(pk)pk.innerHTML=pickHtml([...f.querySelectorAll('.mem')].map(x=>({uid:x.dataset.uid})));return}
+  if(b.dataset.a==='pickW'){const f=b.closest('form'),box=f.querySelector('#mems'),u=b.dataset.uid,ex=[...box.querySelectorAll('.mem')].find(x=>x.dataset.uid===u);if(ex)ex.remove();else{const w=C.vykazy.find(x=>x.id===u),pm=((C.partie.flatMap(p=>members(p)).find(m=>m.uid===u))||{});box.insertAdjacentHTML('beforeend',memRow({meno:w?w.meno:'',uid:u,tel:pm.tel||'',nemcina:pm.nemcina,anglictina:pm.anglictina,francuzstina:pm.francuzstina}))}f.querySelector('#pPick').innerHTML=pickHtml([...box.querySelectorAll('.mem')].map(x=>({uid:x.dataset.uid})));return}
   if(b.id==='addP'){$('#formP').innerHTML=formP();$('#formP').scrollTop=0;$('#fP input').focus();return}
   if(b.id==='addU2'){$('#formU').innerHTML=formU2();$('#fU2 [name=meno]').focus();return}
   if(b.dataset.a==='editU'){$('#formU').innerHTML=formU2(C.uchadzaci.find(x=>x.id===b.closest('[data-id]').dataset.id));window.scrollTo({top:0,behavior:'smooth'});return}
