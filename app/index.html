@@ -1064,7 +1064,7 @@ function phUcty(cak,zap){const d=C.nastavenia.find(x=>x.id==='ucty')||{},U=d.uct
   return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:center">Aktuálny finančný prehľad <button id="ucE" style="min-height:34px;font-size:13px">${has?'Upraviť zostatky':'Zadať zostatky'}</button></h3>
   <div class="card" style="padding:6px 18px">
   ${U.map(u=>row(esc(u.nazov)+'<div class="meta">na účte'+(d.datum?' podľa výpisu k '+esc(fd(d.datum)):'')+'</div>',n2(u.suma)||0,'',' ','#banka')).join('')}
-  ${row('Faktúry, ktoré nám ešte nezaplatili <div class="meta">'+cak.length+' vyšlých faktúr</div>',sm(cak),'+ ','pos','#vysle')}
+  ${row('Otvorené faktúry <div class="meta">'+cak.length+' vyšlých faktúr</div>',sm(cak),'+ ','pos','#vysle')}
   ${row('Odpracované v '+(mn==='december'?'decembri':mn)+', ešte nevyfakturované <div class="meta">odhad: '+(Math.round(H.h*10)/10).toLocaleString('sk-SK')+' h × fakturovaná sadzba'+(H.bez?' · '+Math.round(H.bez)+' h bez sadzby':'')+'</div>',nevy,'+ ','pos','#hodiny')}
   ${row('Faktúry, ktoré musíme zaplatiť <div class="meta">'+zap.length+' došlých faktúr</div>',sm(zap),'− ','neg','#dosle')}
   ${row('Výplaty za '+mn+' <div class="meta">hodiny × hodinovka chlapov</div>',vy,'− ','neg')}
