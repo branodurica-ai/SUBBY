@@ -845,7 +845,7 @@ function formTu(t={}){
   <div><label>PHM (€)</label><input name="phm" inputmode="decimal" value="${esc(t.phm)}"></div>
   <div><label>Ubytovanie (€)</label><input name="ubytovanie" inputmode="decimal" value="${esc(t.ubytovanie)}"></div>
   <div><label>Iné náklady (€)</label><input name="ine" inputmode="decimal" value="${esc(t.ine)}"></div></div>
-  <div class="note" style="margin-top:10px">Hodiny chlapov sa započítajú automaticky podľa stavby a obdobia. Do nákladov idú hodiny × hodinovka chlapa (zadáva si ju sám vo Výkaze hodín). Fakturačná sadzba slúži iba na výpočet tržieb a zisku. Ľudí bez účtu doplňte ručne aj s ich hodinovkou:</div>
+  <div class="note" style="margin-top:10px">Hodiny pracovníkov sa započítajú automaticky podľa stavby a obdobia. Do nákladov idú hodiny × hodinovka pracovníka (zadáva si ju sám vo svojej appke). Fakturačná sadzba slúži iba na výpočet tržieb a zisku. Ľudí bez účtu doplňte ručne aj s ich hodinovkou:</div>
   <div id="rr">${(t.rucne||[]).map(rRow).join('')}</div><button type="button" id="addR" style="margin-top:8px">+ Pridať ručne hodiny</button>
   <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka" value="${esc(t.poznamka)}"></div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(t.id)}"></form>`;
