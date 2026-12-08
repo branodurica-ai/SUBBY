@@ -746,7 +746,32 @@ async function schval(uid,keys,stav,pozn,ext){const d=Object.assign({},(C.schval
 function admBtns(w,e){const sc=schOf(w.id,e.k);if(e.presun)return '<button data-a="schX" aria-label="Zrušiť presun">↺ zrušiť presun</button>';const S=C.stavby.filter(x=>x.stav!=='Ukončená'&&x.id!==e.stavba).sort((a,b)=>String(a.nazov).localeCompare(String(b.nazov)));
   return `<span style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center"><button data-a="schOk">Schváliť</button><input data-f="vpozn" placeholder="dôvod vrátenia" aria-label="Dôvod vrátenia" style="width:140px;min-height:40px"><button data-a="schNo">Vrátiť</button><select data-f="vpres" aria-label="Presunúť na stavbu" style="width:auto;max-width:190px;min-height:40px"><option value="">Presunúť na…</option>${S.map(x=>`<option value="${esc(x.id)}">${esc(x.nazov)}</option>`).join('')}</select><button data-a="schDel" style="color:var(--r)">Zmazať</button>${sc?'<button data-a="schX" aria-label="Zrušiť rozhodnutie">↺</button>':''}</span>`}
 function stPill(w,e){const f=fakOf(w,e.k);if(f)return '<span class="pill p-blue">vyfakturované '+esc(f)+'</span>';const s=schOf(w.id,e.k);if(!s)return '<span class="pill p-new">čaká na schválenie</span>';if(s.stav==='presun')return '<span class="pill p-new">presunuté sem</span><div class="meta">chlapovi sa to zmení pri ďalšom otvorení appky</div>';return s.stav==='ok'?'<span class="pill p-ok">schválené</span>':'<span class="pill p-bad">vrátené</span>'+(s.pozn?'<div class="meta">'+esc(s.pozn)+'</div>':'')}
-let hpohlad='stavby';
+let hpohlad='cak';
+const wkMon=d=>{const t=new Date(String(d).slice(0,10)+'T12:00:00');t.setDate(t.getDate()-(t.getDay()+6)%7);return t.toISOString().slice(0,10)};
+function cakData(){const T=today(),L=[];
+  for(const w of C.vykazy){const E=entries(w),byD=new Map();for(const e of E)byD.set(e.datum,(byD.get(e.datum)||0)+1);
+    const pa=(C.schvalenia.find(y=>y.id===w.id)||{}).partia,lw=pa&&pa!==w.id?C.vykazy.find(y=>y.id===pa):null,ld=new Map();
+    if(lw)for(const e of entries(lw))ld.set(e.datum,(ld.get(e.datum)||0)+n2(e.hodiny));
+    for(const e of E){if(schOf(w.id,e.k)||fakOf(w,e.k))continue;const h=n2(e.hodiny),pr=[];
+      if(h>12)pr.push('viac ako 12 h');if(h<=0)pr.push('0 hodín');if(byD.get(e.datum)>1)pr.push('2 záznamy v jeden deň');if(e.datum>T)pr.push('dátum v budúcnosti');if(!e.stavba)pr.push('bez stavby');
+      if(lw){if(!ld.has(e.datum))pr.push('vedúci v tento deň nezapísal');else if(Math.abs(ld.get(e.datum)-h)>0.01)pr.push('vedúci má '+hf(ld.get(e.datum)))}
+      L.push({w,e,h,pr})}}
+  return L}
+function vCak(){const L=cakData();
+  if(!L.length)return '<div class="card" style="text-align:center;padding:28px"><b style="font-size:20px">✓ Všetko schválené</b><div class="note">Žiadne hodiny nečakajú na schválenie.</div></div>';
+  const ok=L.filter(x=>!x.pr.length),sum=L.reduce((a,x)=>a+x.h,0),okH=ok.reduce((a,x)=>a+x.h,0),DN=['Po','Ut','St','Št','Pi','So','Ne'];
+  const W=new Map();for(const x of L){const k=wkMon(x.e.datum);if(!W.has(k))W.set(k,new Map());const m=W.get(k);if(!m.has(x.w.id))m.set(x.w.id,[]);m.get(x.w.id).push(x)}
+  const dd=d=>{const t=new Date(d+'T12:00:00');return t.getDate()+'. '+(t.getMonth()+1)+'.'};
+  const head=`<div class="card" data-id="cak" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 240px"><b style="font-size:20px">${L.length} ${L.length===1?'deň':L.length<5?'dni':'dní'} čaká · ${hf(sum)}</b><div class="note">${ok.length===L.length?'Bez upozornení – všetko sedí.':`${L.length-ok.length} s upozornením (červené) – tie skontrolujte. Ostatné sedia.`}</div></div>${ok.length?`<button class="pri" data-a="schClean" style="min-height:52px;font-size:16px">✓ Schváliť všetko, čo sedí (${ok.length} · ${hf(okH)})</button>`:''}</div>`;
+  const weeks=[...W.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([mon,m])=>{const sun=new Date(mon+'T12:00:00');sun.setDate(sun.getDate()+6);const sunS=sun.toISOString().slice(0,10);
+    const rows=[...m.entries()].sort((a,b)=>String(a[1][0].w.meno).localeCompare(String(b[1][0].w.meno))).map(([wid,xs])=>{const w=xs[0].w,h=xs.reduce((a,x)=>a+x.h,0),bad=xs.filter(x=>x.pr.length),st=[...new Set(xs.map(x=>x.e.stavbaNazov||stName(x.e.stavba)||'bez stavby'))];
+      const cells=DN.map((n,i)=>{const t=new Date(mon+'T12:00:00');t.setDate(t.getDate()+i);const ds=t.toISOString().slice(0,10),xd=xs.filter(x=>x.e.datum===ds),hh=xd.reduce((a,x)=>a+x.h,0),pr=xd.some(x=>x.pr.length);
+        return `<div title="${xd.map(x=>esc(x.pr.join(', '))).join(' ')}" style="text-align:center;border-radius:8px;padding:4px 0;min-width:34px;${xd.length?(pr?'background:#fde8e8;color:#b42318;font-weight:700':'background:#ecfdf3;color:#067647;font-weight:600'):'color:#b8b6c8'}"><div style="font-size:11px;opacity:.75">${n}</div>${xd.length?(Math.round(hh*10)/10).toLocaleString('sk-SK'):'·'}</div>`}).join('');
+      return `<div data-id="${esc(wid)}" style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap"><div style="flex:1 1 170px"><b>${esc(w.meno||'Bez mena')}</b><div class="meta">${esc(st.join(', '))}</div></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:0 1 300px">${cells}</div><b style="min-width:60px;text-align:right">${hf(h)}</b><button class="${bad.length?'':'pri'}" data-a="schWk" data-keys="${esc(xs.map(x=>x.e.k).join('|'))}">✓ Schváliť${bad.length?' aj s upozornením':''}</button></div>
+      ${bad.length?`<div style="margin-top:6px;color:#b42318;font-size:13px">${bad.map(x=>`${dd(x.e.datum)} ${esc(x.pr.join(', '))}`).join(' · ')}</div>`:''}
+      <details style="margin-top:4px"><summary class="meta" style="cursor:pointer">Upraviť jednotlivé dni</summary><div class="scroll"><table class="stack" style="margin-top:6px"><tbody>${xs.map(x=>`<tr data-k="${esc(x.e.k)}"><td>${esc(fd(x.e.datum))}</td><td>${esc(x.e.stavbaNazov||'–')}</td><td>${esc(x.e.od||'')}–${esc(x.e.do||'')}${x.e.poznamka?' · '+esc(x.e.poznamka):''}</td><td class="n">${hf(x.h)}</td><td>${admBtns(x.w,x.e)}</td></tr>`).join('')}</tbody></table></div></details></div>`}).join('');
+    return `<div class="card" style="margin-top:12px"><h3 style="margin:0 0 4px">Týždeň ${dd(mon)} – ${dd(sunS)}</h3>${rows}</div>`}).join('');
+  return head+weeks}
 function vHodinyStavby(){
   const G=new Map();
   for(const w of C.vykazy)for(const e of entries(w)){if(!String(e.datum).startsWith(hm))continue;const k=e.stavba||'_';if(!G.has(k))G.set(k,{nazov:e.stavbaNazov||stName(e.stavba)||'Bez stavby',rows:[]});G.get(k).rows.push({w,e})}
@@ -760,7 +785,9 @@ const VEDs=()=>((C.nastavenia.find(x=>x.id==='veduci')||{}).ids)||[];
 function vHodiny(){
   const R=C.vykazy.map(w=>{const E=entries(w).filter(e=>String(e.datum).startsWith(hm));const h=E.reduce((a,e)=>a+n2(e.hodiny),0);const r=rateOf(w.id);const cak=E.filter(e=>!schOf(w.id,e.k)&&!fakOf(w,e.k)).length;return{w,E,h,r,cak}}).sort((a,b)=>String(a.w.meno).localeCompare(String(b.w.meno)));
   const tot=R.reduce((a,x)=>a+x.h,0),cost=R.reduce((a,x)=>a+x.h*(x.r||0),0);
-  const seg=`<div class="subtabs" style="display:inline-flex;margin:0 0 16px!important" role="group" aria-label="Pohľad"><a href="#hodiny" data-hp="stavby"${hpohlad==='stavby'?' aria-current="page"':''}>Podľa stavieb</a><a href="#hodiny" data-hp="ludia"${hpohlad==='ludia'?' aria-current="page"':''}>Podľa ľudí</a></div>`;
+  const nCak=cakData().length;
+  const seg=`<div class="subtabs" style="display:inline-flex;margin:0 0 16px!important" role="group" aria-label="Pohľad"><a href="#hodiny" data-hp="cak"${hpohlad==='cak'?' aria-current="page"':''}>Na schválenie${nCak?' ('+nCak+')':''}</a><a href="#hodiny" data-hp="stavby"${hpohlad==='stavby'?' aria-current="page"':''}>Podľa stavieb</a><a href="#hodiny" data-hp="ludia"${hpohlad==='ludia'?' aria-current="page"':''}>Podľa ľudí</a></div>`;
+  if(hpohlad==='cak')return `<div class="bar"><h2>Hodiny chlapov</h2></div>${seg}${vCak()}`;
   if(hpohlad==='stavby')return `<div class="bar"><h2>Hodiny chlapov</h2>${monthSel()}</div>
   <div class="kpi"><div class="card"><b>${hf(tot)}</b><small>odrobené spolu</small></div><div class="card"><b>${eur(hStat(d=>d.startsWith(hm)).tr)}</b><small>na fakturáciu (hodiny × sadzba firmy)</small></div><div class="card"><b>${eur(cost)}</b><small>mzdový náklad (hodiny × hodinovka)</small></div><div class="card"><b>${new Set(C.vykazy.flatMap(w=>entries(w).filter(e=>String(e.datum).startsWith(hm)).map(e=>e.stavba||'_'))).size}</b><small>stavieb s hodinami</small></div></div>${seg}${vHodinyStavby()}`;
   return `<div class="bar"><h2>Hodiny chlapov</h2>${monthSel()}</div>
@@ -1498,6 +1525,8 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
   if(a==='freiShow'){await patch('stavby',id,{freiSkryt:false});toast('Stavba je späť v prehľade.');return}
   if(a==='editA1'){$('#formA1').innerHTML=formA1(C.a1.find(x=>x.id===id));window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='editZ'){$('#formZ').innerHTML=formZ(C.zmluvy.find(x=>x.id===id));window.scrollTo({top:0,behavior:'smooth'});return}
+  if(a==='schClean'){const by=new Map();for(const x of cakData()){if(x.pr.length)continue;if(!by.has(x.w.id))by.set(x.w.id,[]);by.get(x.w.id).push(x.e.k)}let n=0;for(const [u,K] of by){await schval(u,K,'ok');n+=K.length}toast('Schválených '+n+' dní. Chlapi si ich môžu vyfakturovať.');return}
+  if(a==='schWk'){const K=String(b.dataset.keys||'').split('|').filter(Boolean);if(K.length){await schval(id,K,'ok');toast('Schválených '+K.length+' dní.')}return}
   if(a==='schSt'){const by=new Map();for(const w of C.vykazy)for(const e of entries(w)){if(!String(e.datum).startsWith(hm)||(e.stavba||'_')!==id||schOf(w.id,e.k)||fakOf(w,e.k))continue;if(!by.has(w.id))by.set(w.id,[]);by.get(w.id).push(e.k)}let n=0;for(const [u,K] of by){await schval(u,K,'ok');n+=K.length}toast('Schválených '+n+' dní. Chlapi si ich môžu vyfakturovať do hodiny.');return}
   if(a==='schAll'||a==='schOk'||a==='schNo'||a==='schX'||a==='schDel'){const w=C.vykazy.find(x=>x.id===id);if(!w)return;
     if(a==='schAll'){const K=entries(w).filter(e=>String(e.datum).startsWith(hm)&&!schOf(id,e.k)&&!fakOf(w,e.k)).map(e=>e.k);await schval(id,K,'ok');toast('Schválených '+K.length+' dní. Chlap si ich môže vyfakturovať do hodiny.');return}
