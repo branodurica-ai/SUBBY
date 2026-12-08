@@ -530,7 +530,7 @@ function vStavby(){
   return `<div class="bar"><h2>Stavby</h2><button class="pri" id="addS">+ Pridať stavbu</button></div><div id="formS"></div>
   <div class="note" style="margin-bottom:10px">Zisk a zisk na hodinu pre každú stavbu nájdete vo <a href="#financie">Financiách → Zisk podľa stavieb</a>.</div>
   ${L.length?'<div class="list">'+L.map(s=>{const F=C.faktury.filter(f=>f.stavba===s.id);const t=F.filter(f=>f.typ==='vydaná').reduce((a,f)=>a+(+f.suma||0),0),c=F.filter(f=>f.typ==='prijatá').reduce((a,f)=>a+(+f.suma||0),0);
-  return `<article class="card" data-id="${esc(s.id)}"><div class="row"><h3>${esc(s.nazov)}</h3><span class="pill ${s.stav==='Prebieha'?'p-new':s.stav==='Ukončená'?'p-ok':''}">${esc(s.stav||'')}</span><span class="rate ${t-c>=0?'pos':'neg'}">${eur(t-c)}</span></div>
+  return `<article class="card" data-id="${esc(s.id)}" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><div class="row"><h3>${esc(s.nazov)}</h3><span class="pill ${s.stav==='Prebieha'?'p-new':s.stav==='Ukončená'?'p-ok':''}">${esc(s.stav||'')}</span><span class="rate ${t-c>=0?'pos':'neg'}">${eur(t-c)}</span></div>
   <div class="meta">${esc(s.klient||'–')} · ${esc(s.adresa||'')} ${esc(s.krajina||'')} · ${esc(fd(s.od))} – ${esc(s.do?fd(s.do):'prebieha')}</div>
   <div class="note">Vyfakturované ${eur(t)} · náklady ${eur(c)}${s.partie?' · partie: '+esc(s.partie):''}${s.poznamka?' · '+esc(s.poznamka):''}</div>
   ${s.zdroj==='partak'&&!s.skontrolovane?`<div class="warn" style="margin-top:8px">Pridal vedúci partie ${esc(s.pridal||'')} – skontrolujte firmu, adresu a fakturovanú sadzbu.</div>`:''}
