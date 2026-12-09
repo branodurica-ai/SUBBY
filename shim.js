@@ -58,7 +58,7 @@
   const FK=['nazov','ico','dic','email','tel','adresa','mesto','krajina','iban','bic','banka','sz','stnr'];
   function applyFirma(){const f=S.firma||{};
     if(APP==='hodiny'){const o=window.__ODB;if(!o){setTimeout(applyFirma,200);return}if(!f.nazov)return;
-      const g=k=>f[k]==null?'':String(f[k]);Object.assign(o,{nazov:g('nazov'),ico:g('ico'),dic:g('dic'),email:g('email'),tel:g('tel'),iban:g('iban'),banka:g('banka'),or:g('sz'),adresa:[g('adresa'),g('mesto')].filter(Boolean).join(', ')});return}const o=window.__ODB,b=window.__EQB;if(!o||!b){setTimeout(applyFirma,200);return}
+      const g=k=>f[k]==null?'':String(f[k]);Object.assign(o,{nazov:g('nazov'),ico:g('ico'),dic:g('dic'),email:g('email'),tel:g('tel'),iban:g('iban'),banka:g('banka'),or:g('sz'),adresa:[g('adresa'),g('mesto'),g('krajina')].filter(Boolean).join(', ')});return}const o=window.__ODB,b=window.__EQB;if(!o||!b){setTimeout(applyFirma,200);return}
     if(!f.nazov)return; // starý záznam bez údajov → ponechať pôvodné
     for(const k of ['nazov','ico','dic','email','tel','stnr'])o[k]=f[k]==null?'':String(f[k]);
     for(const k of ['adresa','mesto','krajina','iban','bic','banka','sz'])b[k]=f[k]==null?'':String(f[k])}

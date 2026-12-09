@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sk">
-<head><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="/shim.js" data-app="hodiny"></script><link rel="manifest" href="/hodiny/manifest.json"><meta name="theme-color" content="#5a31f4"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">
+<head><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script src="/shim.js" data-app="hodiny"></script><script src="/qr.js"></script><link rel="manifest" href="/hodiny/manifest.json"><meta name="theme-color" content="#5a31f4"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SUBBY – Freelancer</title>
@@ -226,6 +226,17 @@ function fakPrev(od,dok){
   return `${cak||vr?`<div class="note" style="color:var(--r)">${cak?cak+' dní v tomto období ešte čaká na schválenie. ':''}${vr?vr+' dní bolo vrátených na opravu.':''} Tie na faktúru nepôjdu.</div>`:''}
   ${ok.length?'<table><tbody>'+[...G].map(([s,hh])=>`<tr><td>${esc(s)}</td><td class="n">${hf(hh)}</td><td class="n">${eur(hh*r)}</td></tr>`).join('')+`<tr><td><b>Spolu (${ok.length} dní × ${esc(String(r).replace('.',','))} €/h)</b></td><td class="n"><b>${hf(h)}</b></td><td class="n"><b>${eur(h*r)}</b></td></tr></tbody></table>`:'<div class="empty" style="padding:14px">V tomto období nie sú žiadne schválené nevyfakturované dni.</div>'}`;
 }
+function qrPlatba(f,vs){try{const u=f.dodavatel||{},Q=window.QRCodeLib;const iban=String(u.iban||'').replace(/\s+/g,'').toUpperCase(),sum=Number(f.suma);
+  if(!Q||!/^[A-Z]{2}\d{2}[A-Z0-9]{8,30}$/.test(iban)||!(sum>0))return '';
+  const a=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7e]/g,'').replace(/\*/g,' ').replace(/\s+/g,' ').trim();
+  const amt=sum.toFixed(2),bic=a(u.bic||u.swift).replace(/\s/g,'').toUpperCase(),msg=a('Faktura '+f.cislo),nm=a(u.obchodneMeno);
+  const cz=/^CZ/i.test(ODB.dic||'')||/cesk|czech/i.test(a(ODB.adresa));let s;
+  if(cz){const dt=String(f.splatnost||'').replace(/-/g,''),td=new Date().toISOString().slice(0,10).replace(/-/g,'');
+    s='SPD*1.0*ACC:'+iban+(bic?'+'+bic:'')+'*AM:'+amt+'*CC:EUR'+(vs?'*X-VS:'+vs.slice(-10):'')+(/^\d{8}$/.test(dt)&&dt>=td?'*DT:'+dt:'')+'*MSG:'+msg.slice(0,60)+(nm?'*RN:'+nm.slice(0,35):'')}
+  else s=['BCD','002','1','SCT',bic,nm.slice(0,70)||'-',iban,'EUR'+amt,'','',(msg+(vs?' VS '+vs:'')).slice(0,140)].join('\n');
+  const q=new Q(-1,window.QRLevel.M);q.addData(s);q.make();const n=q.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+='M'+(c+2)+' '+(r+2)+'h1v1h-1z';
+  return `<div style="text-align:center;flex:none"><svg width="112" height="112" viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges" role="img" aria-label="QR kód na platbu"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#17162a"/></svg><div style="font-size:10.5px;color:#6e6c85;margin-top:2px">QR platba</div></div>`}catch(e){return ''}}
 function fakHtml(f,fid){const u=f.dodavatel||{},P='#5a31f4',pd=fid&&SCHF[fid],vs=String(f.cislo).replace(/\D/g,''),dph=!!u.platcaDph;
   const lab=t=>`<div style="font-size:10.5px;letter-spacing:.08em;font-weight:700;color:${P};margin-bottom:4px">${t}</div>`;
   const tr=(k,v,b)=>`<tr><td style="padding:1px 12px 1px 0;color:#555;white-space:nowrap!important">${k}</td><td style="padding:1px 0;${b?'font-weight:700':''}">${v}</td></tr>`;
@@ -237,7 +248,7 @@ function fakHtml(f,fid){const u=f.dodavatel||{},P='#5a31f4',pd=fid&&SCHF[fid],vs
   <div style="height:3px;background:linear-gradient(90deg,${P},#7b5cff);border-radius:3px;margin:18px 0 20px"></div>
   <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
     <div>${lab('DODÁVATEĽ')}<b>${esc(u.obchodneMeno||'')}</b><br>${esc(u.ulica?(u.ulica+' '+(u.cislo||'')):u.adresa||'')}${u.mesto?'<br>'+esc((u.psc||'')+' '+u.mesto)+'<br>'+esc(u.stat||''):''}<br>IČO: ${esc(u.ico||'')}${u.dic?'<br>DIČ: '+esc(u.dic):''}${dph&&u.icdph?'<br>IČ DPH: '+esc(u.icdph):''}${u.tel?'<br>Tel.: '+esc(u.tel):''}${u.email?'<br>E-mail: '+esc(u.email):''}<br><span style="color:#6e6c85">${dph?'Platiteľ DPH':'Nie je platiteľ DPH'}</span></div>
-    <div>${lab('ODBERATEĽ')}<b>${ODB.nazov}</b><br>Školská 689/20, Nové Město<br>110 00 Praha 1<br>Česká republika<br>IČO: ${ODB.ico}<br>DIČ: ${ODB.dic}<br><span style="color:#6e6c85">${ODB.email} · ${ODB.tel}</span></div></div>
+    <div>${lab('ODBERATEĽ')}<b>${esc(ODB.nazov)}</b><br>${esc(ODB.adresa||'').replace(/, /g,'<br>')}<br>IČO: ${esc(ODB.ico)}${ODB.dic?'<br>DIČ: '+esc(ODB.dic):''}<br><span style="color:#6e6c85">${esc([ODB.email,ODB.tel].filter(Boolean).join(' · '))}</span></div></div>
   <table class="fit" style="width:100%;border-collapse:collapse;margin-top:26px;font-size:12.5px"><colgroup><col><col style="width:64px"><col style="width:84px"><col style="width:92px">${dph?'<col style="width:70px">':''}</colgroup><thead><tr style="background:#efeafe;color:${P}">
     <th style="text-align:left;padding:8px 10px;font-weight:700">NÁZOV</th><th style="text-align:right;padding:8px 10px;font-weight:700">POČET</th><th style="text-align:right;padding:8px 10px;font-weight:700">JEDN. CENA</th><th style="text-align:right;padding:8px 10px;font-weight:700">CELKOM</th>${dph?'<th style="text-align:right;padding:8px 10px;font-weight:700">DPH</th>':''}</tr></thead>
     <tbody>${(f.polozky||[]).map(p=>`<tr style="border-bottom:1px solid #e8e6f1"><td style="padding:9px 10px">${esc(u.cinnost||'Elektromontážne práce')}<div style="font-size:11.5px;color:#6e6c85">${esc(p.stavba)} · ${esc(fd(f.od))} – ${esc(fd(f.do))}</div></td><td style="text-align:right;padding:9px 10px;white-space:nowrap">${hf(p.hodiny)}</td><td style="text-align:right;padding:9px 10px;white-space:nowrap">${eur(p.sadzba)}</td><td style="text-align:right;padding:9px 10px;white-space:nowrap">${eur(p.suma)}</td>${dph?'<td style="text-align:right;padding:9px 10px">0 % (PDP)</td>':''}</tr>`).join('')}</tbody></table>
@@ -248,7 +259,7 @@ function fakHtml(f,fid){const u=f.dodavatel||{},P='#5a31f4',pd=fid&&SCHF[fid],vs
     <tr style="border-top:2px solid ${P}"><td style="padding:8px 18px 0 0;font-weight:800">Celkom k úhrade</td><td style="text-align:right;padding-top:8px;font-weight:800;font-size:17px;color:${P}">${eur(f.suma)}</td></tr></table></div>
   ${f.poznamka?`<div style="margin-top:20px;padding:10px 14px;background:#f6f5fb;border-radius:8px">${lab('POZNÁMKA – PREDMET FAKTURÁCIE')}${esc(f.poznamka).replace(/\n/g,'<br>')}</div>`:''}
   <div class="g2" style="border-top:1px solid #e8e6f1;margin-top:24px;padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
-    <div>${lab('PLATOBNÉ ÚDAJE')}<table style="border-collapse:collapse">${tr('Variabilný symbol:',esc(vs),1)}${tr('Forma úhrady:','bankový prevod')}${tr('IBAN:',esc(u.iban||''),1)}</table></div>
+    <div style="display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div>${lab('PLATOBNÉ ÚDAJE')}<table style="border-collapse:collapse">${tr('Variabilný symbol:',esc(vs),1)}${tr('Forma úhrady:','bankový prevod')}${tr('IBAN:',esc(u.iban||''),1)}</table></div>${pd?'':qrPlatba(f,vs)}</div>
     <div style="color:#555">${dph?'Prenesenie daňovej povinnosti – daň odvedie odberateľ (čl. 196 smernice 2006/112/ES).':'Dodávateľ nie je platiteľom DPH.'}<br>Fakturované na základe výkazu hodín potvrdeného odberateľom.</div></div>
   <div style="margin-top:22px;text-align:center;font-size:10.5px;color:#9a96ad">Vystavené v aplikácii SUBBY</div></div>`}
 const pdfName=f=>('Faktura '+String(f.cislo||'').replace(/[\/\\:*?"<>|]+/g,'-')+' '+((f.dodavatel||{}).obchodneMeno||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim();
