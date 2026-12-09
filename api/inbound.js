@@ -1,0 +1,140 @@
+/* Prichádzajúce e-maily → AI → dopyt alebo uchádzač v SUBBY.
+   Volá ho Cloudflare Email Worker (navod/cloudflare-worker.js) s celým mailom v tele. */
+const crypto = require('crypto');
+const { db, maAI, json, rawBody, DOMENA } = require('./_lib');
+
+const MODEL = process.env.SUBBY_AI_MODEL || 'claude-haiku-5-5';
+const LIMIT_DEN = 200;
+const dnes = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Bratislava' });
+
+const NASTROJ = {
+  name: 'zapis',
+  description: 'Zapíše výsledok prečítania e-mailu do SUBBY.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      typ: { type: 'string', enum: ['dopyt', 'uchadzac', 'ine'], description: 'dopyt = klient/objednávateľ hľadá ľudí alebo partiu na prácu; uchadzac = človek sa hlási do práce alebo posiela životopis; ine = všetko ostatné (reklama, faktúra, newsletter…)' },
+      dovod: { type: 'string', description: 'Jedna krátka veta po slovensky, prečo tento typ.' },
+      dopyt: { type: 'object', properties: {
+        miesto: { type: 'string', description: 'Mesto/miesto stavby' },
+        klient: { type: 'string', description: 'Firma, ktorá dopyt posiela' },
+        nastup: { type: 'string', description: 'Dátum nástupu YYYY-MM-DD, ak je známy' },
+        ludia: { type: 'integer', description: 'Počet ľudí' },
+        druh: { type: 'string', description: 'Druh práce / profesia, krátko' },
+        sadzba: { type: 'number', description: 'Ponúkaná hodinová sadzba v € (len číslo)' },
+        trvanie: { type: 'string' },
+        poziadavky: { type: 'string', description: 'Jazyk, certifikáty, auto, náradie…' },
+        poznamka: { type: 'string', description: 'Krátke zhrnutie dopytu po slovensky' },
+        kontakt: { type: 'string', description: 'Kontaktná osoba a telefón' } } },
+      uchadzac: { type: 'object', properties: {
+        meno: { type: 'string' }, kontakt: { type: 'string', description: 'Telefón a/alebo e-mail' },
+        profesia: { type: 'string' },
+        nemcina: { type: 'string', enum: ['neuvedené', 'nie', 'základy', 'dorozumie sa', 'plynule'] },
+        bydlisko: { type: 'string' }, auto: { type: 'string', enum: ['neuvedené', 'áno', 'nie'] },
+        nastup: { type: 'string', description: 'Kedy môže nastúpiť' },
+        skusenosti: { type: 'string', description: 'Kde a koľko rokov pracoval, čo vie – stručne' },
+        zhrnutie: { type: 'string', description: '2–3 vety po slovensky pre zamestnávateľa' } } }
+    },
+    required: ['typ', 'dovod']
+  }
+};
+
+async function precitajAI(m, prilohy) {
+  const text = [`Od: ${m.from && m.from.text || ''}`, `Predmet: ${m.subject || ''}`, `Dátum: ${m.date ? m.date.toISOString().slice(0, 10) : dnes()}`, '', String(m.text || '').slice(0, 30000)].join('\n');
+  const content = [{ type: 'text', text: 'Prečítaj tento e-mail, ktorý prišiel stavebnej / montážnej firme, a zapíš ho nástrojom „zapis“. Vypĺňaj len to, čo v e-maile naozaj je – nič si nevymýšľaj. Texty píš po slovensky.\n\n' + text }];
+  for (const p of prilohy) content.push(p);
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+    body: JSON.stringify({ model: MODEL, max_tokens: 1500, tools: [NASTROJ], tool_choice: { type: 'tool', name: 'zapis' }, messages: [{ role: 'user', content }] })
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error('AI: ' + (j.error && j.error.message || r.status));
+  const t = (j.content || []).find(c => c.type === 'tool_use');
+  return { vysl: t ? t.input : { typ: 'ine', dovod: 'AI nevrátila výsledok' }, tokeny: j.usage || {} };
+}
+
+async function prilohyPreAI(att) {
+  const out = [], subory = [];
+  for (const a of (att || []).slice(0, 6)) {
+    const ct = String(a.contentType || '').toLowerCase(), n = String(a.filename || 'priloha');
+    if (!a.content || a.content.length > 4.5e6) continue;
+    if (ct === 'application/pdf' || /\.pdf$/i.test(n)) { out.push({ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: a.content.toString('base64') } }); subory.push(a); }
+    else if (/^image\/(jpeg|png|webp|gif)$/.test(ct) && a.content.length > 20000) { out.push({ type: 'image', source: { type: 'base64', media_type: ct, data: a.content.toString('base64') } }); subory.push(a); }
+    else if (/wordprocessingml|msword/.test(ct) || /\.docx$/i.test(n)) {
+      try { const t = (await require('mammoth').extractRawText({ buffer: a.content })).value; out.push({ type: 'text', text: 'Príloha ' + n + ':\n' + String(t).slice(0, 20000) }); subory.push(a); } catch (_) {}
+    }
+    if (out.length >= 3) break;
+  }
+  return { out, subory };
+}
+
+const povolene = (povoleni, from) => {
+  if (!povoleni || !povoleni.length) return true;
+  const f = String(from || '').toLowerCase(), dom = '@' + f.split('@')[1];
+  return povoleni.some(p => p === f || p === dom || (p.startsWith('@') && f.endsWith(p)) || (!p.includes('@') && f.endsWith('@' + p)));
+};
+
+module.exports = async (req, res) => {
+  try {
+    if (req.method !== 'POST') return json(res, 405, {});
+    if (!process.env.SUBBY_INBOUND_KEY || req.headers['x-subby-key'] !== process.env.SUBBY_INBOUND_KEY) return json(res, 401, {});
+    const to = String(req.headers['x-to'] || '').toLowerCase().trim();
+    const alias = to.split('@')[0].split('+')[0];
+    if (!alias || !to.endsWith('@' + DOMENA)) return json(res, 200, { ok: false, dovod: 'zlá adresa' });
+    const am = (await db().doc('mail_alias/' + alias).get()).data();
+    if (!am) return json(res, 200, { ok: false, dovod: 'neznáma adresa' });
+    const firm = am.firm, F = db().doc('firms/' + firm), fd = (await F.get()).data() || {};
+
+    const buf = await rawBody(req);
+    const m = await require('mailparser').simpleParser(buf);
+    const from = String((m.from && m.from.value && m.from.value[0] && m.from.value[0].address) || req.headers['x-from'] || '').toLowerCase();
+    const id = crypto.createHash('sha1').update(String(m.messageId || '') + '|' + from + '|' + (m.subject || '') + '|' + (m.date ? m.date.toISOString() : buf.length)).digest('hex').slice(0, 24);
+    const L = F.collection('mail_log').doc(id);
+    if ((await L.get()).exists) return json(res, 200, { ok: true, duplicita: true });
+    const log = { od: from, predmet: String(m.subject || '').slice(0, 200), kedy: new Date().toISOString() };
+
+    // Potvrdenie preposielania z Gmailu – kód ukážeme firme v appke.
+    if (/forwarding-noreply@google\.com/.test(from) || /forwarding confirmation|potvrdenie preposielania|potvrzení přeposílání/i.test(m.subject || '')) {
+      const kod = (String(m.text || '').match(/\b\d{8,10}\b/) || [''])[0], link = (String(m.text || '').match(/https:\/\/mail[^\s>]*google\.com\/mail\/[^\s>]+/) || [''])[0];
+      await L.set(Object.assign(log, { vysledok: 'potvrdenie', kod, link }));
+      return json(res, 200, { ok: true, potvrdenie: true });
+    }
+    if (!povolene((fd.mail || {}).povoleni, from)) { await L.set(Object.assign(log, { vysledok: 'nepovolený odosielateľ' })); return json(res, 200, { ok: true }); }
+
+    const den = dnes(), st = fd.mailStat || {};
+    const pocet = st.den === den ? (st.pocet || 0) : 0;
+    if (pocet >= LIMIT_DEN) { await L.set(Object.assign(log, { vysledok: 'denný limit' })); return json(res, 200, { ok: true }); }
+    if (!(await maAI(firm))) { await L.set(Object.assign(log, { vysledok: 'balík bez AI' })); return json(res, 200, { ok: true }); }
+    if (!process.env.ANTHROPIC_API_KEY) { await L.set(Object.assign(log, { vysledok: 'AI nie je zapojená' })); return json(res, 200, { ok: true }); }
+    await F.set({ mailStat: { den, pocet: pocet + 1 } }, { merge: true });
+
+    const { out, subory } = await prilohyPreAI(m.attachments);
+    const { vysl, tokeny } = await precitajAI(m, out);
+    log.vysledok = vysl.typ; log.dovod = vysl.dovod || ''; log.tokeny = { in: tokeny.input_tokens || 0, out: tokeny.output_tokens || 0 };
+    const clean = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+
+    if (vysl.typ === 'dopyt') {
+      const d = clean(vysl.dopyt);
+      const doc = Object.assign({ miesto: d.miesto || d.klient || (m.subject || 'Dopyt z e-mailu') }, d, { od: d.klient || from, email: from, prijate: den, stav: 'Nové', zdroj: 'e-mail', predmet: log.predmet, mailId: id });
+      if (doc.ludia !== undefined) doc.ludia = String(doc.ludia);
+      const ref = F.collection('dopyty').doc('m-' + id); await ref.set(doc); log.zaznam = 'dopyty/m-' + id;
+    } else if (vysl.typ === 'uchadzac') {
+      const u = clean(vysl.uchadzac);
+      const doc = Object.assign({ meno: u.meno || (m.from && m.from.value && m.from.value[0] && m.from.value[0].name) || from }, u, { kontakt: u.kontakt || from, stav: 'Nový', prijate: den, zdroj: 'e-mail', predmet: log.predmet, mailId: id });
+      const cv = subory.find(a => a.content.length <= 700 * 1024);
+      if (cv) {
+        const sid = 'm-' + id;
+        await F.collection('subory').doc(sid).set({ nazov: cv.filename || 'zivotopis', typ: cv.contentType, velkost: cv.content.length, data: 'data:' + cv.contentType + ';base64,' + cv.content.toString('base64'), od: 'e-mail', kedy: log.kedy });
+        doc.zivotopis = { id: sid, nazov: cv.filename || 'Životopis' };
+      }
+      const ref = F.collection('uchadzaci').doc('m-' + id); await ref.set(doc); log.zaznam = 'uchadzaci/m-' + id;
+    }
+    await L.set(log);
+    return json(res, 200, { ok: true, typ: vysl.typ });
+  } catch (e) {
+    console.error(e);
+    return json(res, 500, { chyba: e.message });
+  }
+};
+module.exports.config = { maxDuration: 60 };

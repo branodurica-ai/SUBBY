@@ -1,6 +1,6 @@
 /* SUBBY – Prístupy: pozvánky pre pracovníkov a kolegov (subby.eu) */
 let PRI={users:[],poz:[],wv:[],t:0};
-const PRI_MOD=[['dopyty','Dopyty (z e-mailu)'],['uchadzaci','Uchádzači'],['dovolenky','Dovolenky'],['a1','A1 formuláre'],['auta','Autá'],['turnusy','Turnusy'],['zmluvy','Zmluvy'],['banka','Banka (výpisy)'],['freistellung','Freistellung']];
+const PRI_MOD=[['dopyty','Dopyty'],['uchadzaci','Uchádzači'],['dovolenky','Dovolenky'],['a1','A1 formuláre'],['auta','Autá'],['turnusy','Turnusy'],['zmluvy','Zmluvy'],['banka','Banka (výpisy)'],['freistellung','Freistellung']];
 async function priLoad(force){const S=window.SUBBY;if(!S||!S.firm)return;if(!force&&Date.now()-PRI.t<15000)return;PRI.t=Date.now();
   try{const [u,p,w]=await Promise.all([S.fs.collection('users').where('firm','==',S.firm).get(),S.fs.collection('pozvanky').where('firm','==',S.firm).get(),S.fs.collection('firms').doc(S.firm).collection('w_vykazy').get()]);
     PRI.users=u.docs.map(d=>Object.assign({id:d.id},d.data()));PRI.poz=p.docs.map(d=>Object.assign({id:d.id},d.data()));PRI.wv=w.docs.map(d=>Object.assign({id:d.id},d.data()));
@@ -34,7 +34,7 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
    <div class="grid" style="margin-top:8px">${fi('nazov','Obchodné meno',1)}${fi('ico','IČO')}${fi('dic','DIČ / USt-IdNr.')}${fi('stnr','St.-Nr. (nemecké daňové číslo)')}${fi('sz','Obchodný register')}${fi('adresa','Ulica a číslo',1)}${fi('mesto','PSČ a mesto')}${fi('krajina','Krajina (na nemeckej faktúre)')}${fi('email','E-mail')}${fi('tel','Telefón')}${fi('iban','IBAN',1)}${fi('bic','BIC/SWIFT')}${fi('banka','Banka')}</div>
    <h3 style="margin-top:18px">Časti SUBBY, ktoré používate</h3><div class="note">Vypnuté časti zmiznú z menu. Dáta v nich zostanú, kedykoľvek ich zapnete späť.</div>
    <div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px">${PRI_MOD.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500;cursor:pointer"><input type="checkbox" data-mod="${k}" ${(FI.vypnute||[]).includes(k)?'':'checked'} style="width:20px;height:20px;min-height:0;accent-color:var(--y)"> ${l}</label>`).join('')}</div>
-   <div class="acts"><button class="pri" onclick="priFirma()">Uložiť údaje firmy</button></div></div>
+   <div class="acts"><button class="pri" onclick="priFirma()">Uložiť údaje firmy</button></div></div>${vMailCard()}
   <div class="card" style="margin-top:12px;border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><h3>Pozvať nového pracovníka</h3>
 <div class="note">Vytvorí odkaz do appky na hodiny. Pošlite ho pracovníkovi cez WhatsApp/SMS – zaregistruje sa e-mailom a hneď môže zapisovať (po pridelení do partie).</div>
    <div class="grid" style="margin-top:8px"><div><label>Meno a priezvisko</label><input id="priM" placeholder="napr. Ján Novák"></div></div>
@@ -53,3 +53,32 @@ function vPristupy(){priLoad();const S=window.SUBBY||{},e=x=>String(x==null?'':x
 async function priFirma(){const S=window.SUBBY,d={};document.querySelectorAll('[data-fk]').forEach(i=>d[i.dataset.fk]=i.value.trim());d.vypnute=[...document.querySelectorAll('[data-mod]')].filter(i=>!i.checked).map(i=>i.dataset.mod);
   if(!d.nazov){toast('Vyplňte obchodné meno.');return}
   try{await S.fs.collection('firms').doc(S.firm).set(d,{merge:true});S.firma=Object.assign(S.firma||{},d);if(window.subbyApplyFirma)subbyApplyFirma();toast('Údaje firmy uložené');if(typeof render==='function')render(true)}catch(e){toast('Nepodarilo sa uložiť: '+(e.message||e.code))}}
+
+/* ---------- E-maily do SUBBY (AI číta dopyty a životopisy) ---------- */
+let MAIL={t:0,mail:null,log:[],ai:null,busy:false};
+async function mailLoad(force){const S=window.SUBBY;if(!S||!S.firm||!S.fs)return;if(!force&&Date.now()-MAIL.t<15000)return;MAIL.t=Date.now();
+  try{const F=S.fs.collection('firms').doc(S.firm);const [f,l]=await Promise.all([F.get(),F.collection('mail_log').orderBy('kedy','desc').limit(12).get()]);
+    MAIL.mail=(f.data()||{}).mail||null;MAIL.log=l.docs.map(d=>Object.assign({id:d.id},d.data()));if(location.hash==='#pristupy'&&typeof render==='function')render(true)}catch(e){console.warn(e)}}
+async function mailApi(body){const u=firebase.auth().currentUser;if(!u)throw new Error('Neprihlásený');
+  const r=await fetch('/api/mail-setup',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({chyba:'Server neodpovedá ('+r.status+')'}));if(!r.ok)throw new Error(j.chyba||r.status);MAIL.mail=j.mail;MAIL.ai=j.ai;return j}
+async function mailVytvor(){if(MAIL.busy)return;MAIL.busy=true;try{await mailApi({akcia:'vytvor'});toast('Adresa je pripravená.')}catch(e){toast('Nepodarilo sa: '+e.message)}MAIL.busy=false;mailLoad(true)}
+async function mailPov(){const v=(document.getElementById('mPov')||{}).value||'';try{await mailApi({akcia:'povoleni',povoleni:v.split(/[\s,;]+/).filter(Boolean)});toast('Uložené.');mailLoad(true)}catch(e){toast('Nepodarilo sa: '+e.message)}}
+function mailCopy(){const a=(MAIL.mail||{}).adresa;if(!a)return;try{navigator.clipboard.writeText(a)}catch(_){}toast('Adresa skopírovaná: '+a)}
+function vMailCard(){mailLoad();const e=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const m=MAIL.mail,VY={dopyt:['📥','Nový dopyt','#1f9d55'],uchadzac:['🧑‍🔧','Nový uchádzač','#5a31f4'],ine:['·','Nie je dopyt ani uchádzač','#8a87a3'],potvrdenie:['🔑','Potvrdenie z Gmailu','#d88a00']};
+  const pot=MAIL.log.find(x=>x.vysledok==='potvrdenie'&&x.kod&&Date.now()-Date.parse(x.kedy)<3*864e5);
+  return `<div class="card" style="margin-top:14px;border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><h3>E-maily do SUBBY <span class="pill" style="font-size:12px;vertical-align:2px">AI · Professional</span></h3>
+  <div class="note">Preposielajte na túto adresu dopyty od klientov a životopisy uchádzačov. AI ich prečíta a v SUBBY sa samy objavia v <b>Dopytoch</b> alebo v <b>Uchádzačoch</b> – aj so životopisom v prílohe. Do vašej schránky SUBBY nevidí, číta len to, čo mu pošlete.</div>
+  ${m&&m.adresa?`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0;padding:12px 14px;background:#f3efff;border-radius:12px"><b style="font-size:18px;word-break:break-all">${e(m.adresa)}</b><button class="pri" onclick="mailCopy()" style="margin-left:auto">Kopírovať adresu</button></div>
+   ${pot?`<div style="padding:12px 14px;border:2px solid #d88a00;background:#fff6e5;border-radius:12px;margin-bottom:12px"><b>Gmail chce potvrdiť preposielanie.</b> Potvrdzovací kód: <b style="font-size:18px;letter-spacing:.05em">${e(pot.kod)}</b> – zadajte ho v Gmaile${pot.link?`, alebo <a href="${e(pot.link)}" target="_blank" rel="noopener">potvrďte kliknutím tu</a>`:''}.</div>`:''}
+   <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">Ako nastaviť preposielanie</summary><div class="note" style="margin-top:6px">
+   <b>Najjednoduchšie:</b> dajte túto adresu priamo klientom, do Werkportalu alebo do inzerátov na prácu.<br>
+   <b>Gmail:</b> Nastavenia → Zobraziť všetky nastavenia → Preposielanie a POP/IMAP → Pridať adresu na preposielanie → vložte adresu vyššie. Kód na potvrdenie sa ukáže tu v tejto karte. Potom si vytvorte filter (napr. od werkportal.de alebo predmet „Bewerbung“) → „Preposlať na“ túto adresu.<br>
+   <b>Outlook:</b> Nastavenia → Pošta → Pravidlá → Pridať pravidlo → podmienka (odosielateľ / predmet) → akcia „Preposlať na“ → túto adresu.<br>
+   <b>Ručne:</b> zaujímavý e-mail alebo životopis jednoducho prepošlite na túto adresu.</div></details>
+   <label for="mPov">Povolení odosielatelia <small>(nepovinné – ochrana proti spamu; ak je prázdne, prijme sa všetko)</small></label>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="mPov" style="flex:1;min-width:240px" placeholder="napr. @werkportal.de, @vasafirma.sk, jan@klient.de" value="${e((m.povoleni||[]).join(', '))}"><button onclick="mailPov()">Uložiť</button></div>
+   <div class="note" style="margin-top:4px">Pri ručnom preposielaní pridajte aj doménu vašej firmy – preposlaný mail príde od vás.</div>
+   ${MAIL.log.length?`<h4 style="margin:16px 0 6px">Posledné prijaté e-maily</h4><div style="display:flex;flex-direction:column;gap:4px">${MAIL.log.map(x=>{const v=VY[x.vysledok]||['⚠️',x.vysledok||'?','#c0392b'];return `<div style="display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px"><span>${v[0]}</span><span style="flex:1;min-width:0"><b>${e(x.predmet||'(bez predmetu)')}</b><br><small style="color:#6e6c85">${e(x.od)} · ${e(new Date(x.kedy).toLocaleString('sk-SK',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}))}</small></span><span style="color:${v[2]};font-weight:700;white-space:nowrap">${e(v[1])}</span></div>`}).join('')}</div>`:'<div class="note" style="margin-top:12px">Zatiaľ neprišiel žiadny e-mail.</div>'}`
+  :`<div class="acts"><button class="pri" onclick="mailVytvor()">Vytvoriť adresu pre našu firmu</button></div>`}</div>`}

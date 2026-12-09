@@ -32,6 +32,7 @@
     ['Pokročilá evidencia náradia, QR kódy','business',0],
     ['Inventúra majetku a história odovzdávania náradia','business',0],
     ['AI asistent – odpovede z údajov firmy, upomienky a e-maily','professional',0,1],
+    ['AI číta e-maily – dopyty a životopisy sa zapíšu samy','professional',0],
     ['Viacero administrátorov','professional',1],
     ['Detailná analýza nákladov a ziskovosti zákaziek','professional',1],
     ['Prioritná zákaznícka podpora','professional',1],
