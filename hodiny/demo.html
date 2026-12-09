@@ -343,12 +343,13 @@ function vOwnerZml(){
 
 function vMe(){
   const isV=VED.includes(uid);
-  const seg=`<div class="seg" role="group" aria-label="Sekcie"><button type="button" data-tab="hod" aria-pressed="${tab==='hod'}">Hodiny</button><button type="button" data-tab="dov" aria-pressed="${tab==='dov'}">Dovolenka</button><button type="button" data-tab="fak" aria-pressed="${tab==='fak'}">Faktúra</button><button type="button" data-tab="a1" aria-pressed="${tab==='a1'}">A1</button>${isV?`<button type="button" data-tab="tur" aria-pressed="${tab==='tur'}">Partia</button>`:''}</div>`;
+  const seg=`<div class="seg" role="group" aria-label="Sekcie"><button type="button" data-tab="hod" aria-pressed="${tab==='hod'}">Hodiny</button><button type="button" data-tab="dov" aria-pressed="${tab==='dov'}">Dovolenka</button><button type="button" data-tab="fak" aria-pressed="${tab==='fak'}">Faktúra</button><button type="button" data-tab="a1" aria-pressed="${tab==='a1'}">A1</button><button type="button" data-tab="odk" aria-pressed="${tab==='odk'}">Odkaz pre firmu</button>${isV?`<button type="button" data-tab="tur" aria-pressed="${tab==='tur'}">Partia</button>`:''}</div>`;
   const hdr=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px"><h2 style="margin:0">Ahoj, ${esc(String(W.meno).split(' ')[0])}</h2>${isV?'<span class="pill">vedúci</span>':''}<button type="button" id="ren" style="margin-left:auto;min-height:34px;padding:0 16px;font-size:14px;font-weight:700;border-radius:999px;background:#5a31f4;color:#fff;border:0;box-shadow:0 4px 14px rgba(90,49,244,.28)">Zmeniť údaje</button></div>`+seg;
   const H2='<div class="noprint">'+hdr+'</div>';
   if(tab==='dov')return H2+vDov();
   if(tab==='fak')return H2+vFak();
   if(tab==='a1')return H2+vA1();
+  if(tab==='odk')return H2+vOdkaz();
   if(tab==='tur'&&isV)return H2+vTur();
   const E=ent(W).filter(e=>String(e.datum).startsWith(hm)),tot=E.reduce((a,e)=>a+n2(e.hodiny),0);
   const opt=allSt().map(s=>`<option value="${esc(s.id)}"${s.id===W.posledna?' selected':''}>${esc(s.nazov)}</option>`).join('');
@@ -370,10 +371,10 @@ function vMe(){
   <div class="acts"><button class="pri">Uložiť deň</button></div></form>
   <div style="margin-top:18px">${months()}</div>
   <div class="kpi"><div class="card"><b>${hf(tot)}</b><small>spolu za mesiac</small></div><div class="card"><b>${E.length}</b><small>odrobených dní</small></div></div>
-  ${E.length?'<div class="card">'+E.map(e=>`<div class="day" data-k="${esc(e.k)}"><div><b>${dn(e.datum)} ${esc(fd(e.datum))}</b><div class="note" style="margin:0">${esc(e.stavbaNazov||'iná stavba')} · ${esc(e.od||'')}–${esc(e.do||'')}${e.km?' · '+esc(e.spz||'')+' '+esc(Number(e.km).toLocaleString('sk-SK'))+' km':''}${e.poznamka?' · '+esc(e.poznamka):''}</div><div style="margin-top:2px">${dayPill(e.k)}</div></div><b>${hf(n2(e.hodiny))}</b>${['fak','ok'].includes(stOf(e.k).t)?'<span></span>':`<button data-a="del" aria-label="Zmazať deň ${esc(fd(e.datum))}">Zmazať</button>`}</div>`).join('')+'</div>':'<div class="empty">V tomto mesiaci zatiaľ nič nemáš zapísané.</div>'}${vOdkaz()}`;
+  ${E.length?'<div class="card">'+E.map(e=>`<div class="day" data-k="${esc(e.k)}"><div><b>${dn(e.datum)} ${esc(fd(e.datum))}</b><div class="note" style="margin:0">${esc(e.stavbaNazov||'iná stavba')} · ${esc(e.od||'')}–${esc(e.do||'')}${e.km?' · '+esc(e.spz||'')+' '+esc(Number(e.km).toLocaleString('sk-SK'))+' km':''}${e.poznamka?' · '+esc(e.poznamka):''}</div><div style="margin-top:2px">${dayPill(e.k)}</div></div><b>${hf(n2(e.hodiny))}</b>${['fak','ok'].includes(stOf(e.k).t)?'<span></span>':`<button data-a="del" aria-label="Zmazať deň ${esc(fd(e.datum))}">Zmazať</button>`}</div>`).join('')+'</div>':'<div class="empty">V tomto mesiaci zatiaľ nič nemáš zapísané.</div>'}`;
 }
 function vOdkaz(){const L=objL(W.podnety).sort((a,b)=>String(b.cas).localeCompare(String(a.cas)));
-  return `<form class="card" id="fPod" style="margin-top:14px"><h3 style="margin:0 0 4px">Odkaz pre firmu</h3><div class="note" style="margin:0 0 10px">Čo sa ti v práci páči a čo by sme mali zlepšiť? Prečíta si to vedenie firmy.</div>
+  return `<form class="card" id="fPod"><h3 style="margin:0 0 4px">Odkaz pre firmu</h3><div class="note" style="margin:0 0 10px">Čo sa ti v práci páči a čo by sme mali zlepšiť? Prečíta si to vedenie firmy.</div>
   <textarea name="text" rows="3" required style="width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:12px;resize:vertical"></textarea>
   <div class="acts"><button class="pri">Odoslať</button></div>
   ${L.length?'<div style="margin-top:10px">'+L.map(x=>`<div class="day" data-pod="${esc(x.id)}"><div><div class="note" style="margin:0">${esc(fd(String(x.cas).slice(0,10)))}</div><div>${esc(x.text)}</div></div><button type="button" data-a="delPod">Zmazať</button></div>`).join('')+'</div>':''}</form>`}
