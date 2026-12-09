@@ -163,13 +163,13 @@
   const msg=t=>{const el=document.getElementById('toast');if(el){el.textContent=t;el.classList.add('on','show');setTimeout(()=>el.classList.remove('on','show'),3000)}};
   async function pdf(el,name,land){
     if(!el)return;await load();
-    const w=document.createElement('div');w.style.cssText='position:fixed;left:-20000px;top:0;background:#fff;color:#17162a;width:'+(land?1120:794)+'px;padding:0';
+    const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0';const w=document.createElement('div');w.style.cssText='background:#fff;color:#17162a;width:'+(land?1120:794)+'px;padding:0';host.appendChild(w);
     const c=el.cloneNode(true);c.querySelectorAll('button,select,.acts,.noprint,details,.warn,#tjlGen').forEach(x=>x.remove());
     c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
     [c,...c.querySelectorAll('.fak,.tjpage')].forEach(x=>{x.style.zoom='1';x.style.transform='none';x.style.boxShadow='none'});
-    w.appendChild(c);document.body.appendChild(w);
+    w.appendChild(c);document.body.appendChild(host);
     try{await window.html2pdf().set({margin:land?8:10,filename:clean(name)+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,backgroundColor:'#ffffff',useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:land?'landscape':'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.card']}}).from(w).save()}
-    finally{w.remove()}
+    finally{host.remove()}
   }
   window.subbyPdf=pdf;
   document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#fakPdf,#prtPdf,#tjlPdf');if(!b)return;e.preventDefault();e.stopPropagation();
