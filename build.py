@@ -36,6 +36,8 @@ _a=_re2.sub(r'<script src="https://www.gstatic.com[^"]*"></script>','',s)
 for _f in ['shim.js','pristupy.js','billing.js','sync.js']:_a=_a.replace('<script src="/'+_f+'"></script>','').replace('<script src="/'+_f+'" data-app="subby"></script>','')
 _a=_re2.sub(r'<script src="/shim.js"[^>]*></script>','',_a)
 _a=_a.replace('<head>','<head><meta name="robots" content="noindex">'+open('demo_app_fake.js.html').read(),1)
+_P=open('shim.js').read();open('pdf.js','w').write('/* SUBBY – Stiahnuť PDF pre ukážky (generuje build.py zo shim.js) */\n'+_P[_P.index('/* ---------- Stiahnuť PDF'):])
+_a=_a.replace('</body>','<script src="/pdf.js"></script></body>',1)
 open(D+'/app/demo.html','w').write(_a)
 
 # ---- Výkaz hodín (pracovníci) ----
@@ -51,4 +53,5 @@ import re as _re
 _t=open('hodiny/index.html').read()
 _t=_re.sub(r'<script src="https://www.gstatic.com[^"]*"></script>','',_t).replace('<script src="/shim.js"></script>','')
 _t=_t.replace('<head>','<head><meta name="robots" content="noindex">'+open('demo_fake.js.html').read(),1)
+_t=_t.replace('</body>','<script src="/pdf.js"></script></body>',1)
 open('hodiny/demo.html','w').write(_t)
