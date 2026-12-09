@@ -332,7 +332,7 @@ body:has(#fP){overflow:hidden}#formP:has(#fP){position:fixed;inset:0;z-index:75;
 .pl-name{font-size:22px!important;font-weight:800;border:0!important;border-bottom:2px dashed var(--line)!important;border-radius:0!important;padding:4px 0!important;background:none!important;width:100%}
 .pl-close{min-height:0;padding:6px 12px}
 .pl-step{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin:20px 0 10px}.pl-step>span{width:26px;height:26px;border-radius:50%;background:#5a31f4;color:#fff;display:grid;place-items:center;font-size:13px;flex:0 0 auto}.pl-step small{font-weight:500;color:var(--muted,#6e6c85);font-size:13px;margin-left:4px}
-.pl-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px}
+.pl-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
 .pl-col{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--soft);display:flex;flex-direction:column;min-height:320px}.pl-col.pl-in{background:#fff;border:2px solid #5a31f4}
 .pl-ch{font-weight:800;margin:0 2px 8px;display:flex;align-items:center;gap:8px}.pl-ch em{font-style:normal;background:#5a31f4;color:#fff;border-radius:999px;padding:1px 9px;font-size:12.5px}
 #pQ{margin-bottom:8px}#pPick{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:420px}
@@ -343,7 +343,7 @@ body:has(#fP){overflow:hidden}#formP:has(#fP){position:fixed;inset:0;z-index:75;
 .pl-empty{flex:1;display:grid;place-items:center;text-align:center;color:#6e6c85;border:2px dashed var(--line);border-radius:12px;padding:20px;min-height:140px}
 #mems{display:flex;flex-direction:column;gap:6px}
 .mem{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--soft);animation:plIn .25s ease}.mem.is-ved{border-color:#5a31f4;background:#f3efff}
-@keyframes plIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes plIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 .pl-top{display:flex;align-items:center;gap:8px}.pl-top b{flex:1}
 .pl-ved{display:inline-flex;align-items:center;gap:0;margin:0;cursor:pointer;font-size:12.5px;font-weight:700;color:#6e6c85}.pl-ved input{position:absolute;opacity:0;width:0;height:0}.pl-ved span{border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:#fff}.pl-ved input:checked+span{background:#5a31f4;color:#fff;border-color:#5a31f4}
 .pl-x{min-height:0;padding:3px 9px;font-size:13px}
@@ -351,7 +351,7 @@ body:has(#fP){overflow:hidden}#formP:has(#fP){position:fixed;inset:0;z-index:75;
 .pl-lg{display:inline-flex;gap:4px;align-items:center;margin:0;color:var(--ink);font-weight:500;cursor:pointer}.pl-lg input{width:16px;height:16px;min-height:0;accent-color:#5a31f4}
 .pl-vt{margin-top:auto;padding-top:12px}
 .pl-ub{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:10px 14px}.pl-ub>summary{cursor:pointer;list-style:none}.pl-ub>summary::-webkit-details-marker{display:none}
-.pl-foot{position:sticky;bottom:-20px;background:#fff;display:flex;justify-content:flex-end;gap:10px;margin:18px -22px -20px;padding:14px 22px;border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.pl-foot{position:sticky;bottom:-40px;padding-bottom:34px!important;background:#fff;display:flex;justify-content:flex-end;gap:10px;margin:18px -22px -20px;padding:14px 22px;border-top:1px solid var(--line);border-radius:0 0 18px 18px}
 @media(max-width:760px){.pl-cols{grid-template-columns:1fr}.pl-col{min-height:0}#pPick{max-height:260px}#formP:has(#fP){padding:8px}}
 </style><style>#tjl{position:fixed;inset:0;z-index:50;background:#e9e7f1;overflow:auto;padding:0 16px 40px}
 .tjbar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 4px;background:#e9e7f1;z-index:2}.tjbar b{font-size:17px;margin-right:auto}.tjbar .meta{flex-basis:100%;order:3;margin:-4px 0 0}
@@ -614,7 +614,7 @@ function pickHtml(M,pid){const W=C.vykazy.filter(w=>w.meno&&!M.some(m=>m.uid===w
 function pRefresh(f){const box=f.querySelector('#mems'),M=[...box.querySelectorAll('.mem')].map(x=>({uid:x.dataset.uid}));const pid=(f.elements.id||{}).value||'';
   f.querySelector('#pPick').innerHTML=pickHtml(M,pid);const n=M.length,q=nrmN((f.querySelector('#pQ')||{}).value||'');
   if(q)f.querySelectorAll('#pPick .pl-av').forEach(b=>b.style.display=b.dataset.n.includes(q)?'':'none');
-  f.querySelector('#pCnt').textContent=n;f.querySelector('#pAv').textContent=f.querySelectorAll('#pPick .pl-av:not(.busy)').length;
+  f.querySelector('#pCnt').textContent=n;{const qi=f.querySelector('#pQ'),tot=f.querySelectorAll('#pPick .pl-av').length;qi.hidden=tot<=6&&!qi.value}f.querySelector('#pAv').textContent=f.querySelectorAll('#pPick .pl-av:not(.busy)').length;
   f.querySelector('#pEmpty').style.display=n?'none':'';const sb=f.querySelector('#pSave');if(sb)sb.textContent='Uložiť partiu'+(n?' ('+n+' '+(n===1?'človek':n<5?'ľudia':'ľudí')+')':'');
   if(n&&!f.querySelector('#mems input[name=veduci]:checked')){const r=f.querySelector('#mems input[name=veduci]');if(r){r.checked=true;pVedChg(f,r)}}}
 function pVedChg(f,r){const T=((C.nastavenia.find(y=>y.id==='veduci')||{}).tel)||{},row=r.closest('.mem'),nm=row.querySelector('[data-m=meno]').value;
@@ -633,9 +633,9 @@ function formP(p={}){
   <div class="pl-h"><div><div class="pl-k">${p.id?'Upraviť partiu':'Nová partia'}</div><input name="nazov" required value="${esc(p.nazov)}" placeholder="Názov partie – doplní sa podľa vedúceho" class="pl-name" aria-label="Názov partie"></div><button type="button" id="cancel" class="pl-close" title="Zavrieť">✕</button></div>
   <div class="pl-step"><span>1</span>Kto ide v partii</div>
   <div class="pl-cols">
-   <div class="pl-col"><div class="pl-ch">Voľní pracovníci <em id="pAv"></em></div><input id="pQ" type="search" placeholder="Hľadať meno…" autocomplete="off"><div id="pPick">${pickHtml(Mx,p.id)}</div></div>
-   <div class="pl-col pl-in"><div class="pl-ch">V partii <em id="pCnt">${n}</em></div><div id="pEmpty" class="pl-empty"${n?' style="display:none"':''}>← Kliknite na meno vľavo.<br>Pracovník sa presunie sem a z voľných zmizne.</div><div id="mems">${Mx.map(memRow).join('')}</div>
+   <div class="pl-col pl-in"><div class="pl-ch">V partii <em id="pCnt">${n}</em></div><div id="pEmpty" class="pl-empty"${n?' style="display:none"':''}>Kliknite na meno vpravo →<br>Pracovník sa presunie sem a z voľných zmizne.</div><div id="mems">${Mx.map(memRow).join('')}</div>
    <div class="pl-vt"><label>Telefón vedúceho <small>(uvidia ho pracovníci v partii)</small></label><input name="vtel" type="tel" inputmode="tel" value="${esc(tel)}"></div></div>
+   <div class="pl-col"><div class="pl-ch">Voľní pracovníci <em id="pAv"></em></div><input id="pQ" hidden type="search" placeholder="Hľadať meno…" autocomplete="off"><div id="pPick">${pickHtml(Mx,p.id)}</div></div>
   </div>
   <div class="pl-step"><span>2</span>Kde a kedy</div><div class="grid">
   <div><label>Stavba</label><select name="stavbaId" id="pStSel"><option value="">${!p.stavbaId&&p.stavba&&!C.stavby.some(x=>x.nazov===p.stavba)?esc(p.stavba)+' (text)':'— bez stavby —'}</option>${C.stavby.filter(x=>x.stav!=='Ukončená').sort((a,b)=>String(a.nazov).localeCompare(String(b.nazov))).map(x=>`<option value="${esc(x.id)}"${(p.stavbaId===x.id||(!p.stavbaId&&p.stavba===x.nazov))?' selected':''}>${esc(x.nazov)}</option>`).join('')}<option value="__new">+ Nová stavba…</option></select></div>
