@@ -61,6 +61,11 @@
       for(const x of Object.values(V))for(const [hid,h] of Object.entries(x.hlasenia||{}))if(!(D.turnusy||{})['h-'+hid])put(d('turnusy').doc('h-'+hid),{stavba:h.stavba||'',od:h.od||'',do:h.do||'',sadzba:0,phm:0,ubytovanie:0,ine:0,rucne:[],ludia:h.ludia||[],auto:h.auto||'',spz:h.spz||'',poznamka:h.poznamka||'',nahlasil:x.meno||'',zdroj:'vykaz'});
       // 4b – nové stavby od vedúcich
       for(const [sid,s] of Object.entries(W.nove_stavby||{})){if(!S2[sid])put(d('stavby').doc(sid),{nazov:s.nazov||'',klient:s.klient||'',adresa:s.adresa||'',krajina:'DE',od:s.od||'',do:'',stav:'Prebieha',partie:'',poznamka:(s.poznamka?s.poznamka+' · ':'')+'Pridal vedúci partie '+(s.pridal||''),pridal:s.pridal||'',pridane:s.pridane||now(),zdroj:'partak'});else del(w('nove_stavby').doc(sid))}
+      // 4c – servis nahlásený vedúcim → termín pri aute
+      {const AT2={};for(const x of Object.values(V))for(const [hid,s] of Object.entries(x.servisy||{})){const a=(D.auta||{})[s.auto];if(!a)continue;
+        const T=AT2[s.auto]||(AT2[s.auto]=(a.terminy||[]).slice());if(T.some(q=>q&&q.hid===hid))continue;
+        T.push({typ:s.typ||'Servis',datum:s.datum||now().slice(0,10),cas:'',miesto:'',poznamka:'Nahlásil '+(x.meno||'vedúci')+': '+(s.popis||'')+(s.km?' · '+s.km+' km':'')+(s.stoji?' · AUTO STOJÍ':''),hotovo:false,hid,nahlasil:x.meno||'',stoji:!!s.stoji,vytvorene:s.vytvorene||now(),zdroj:'vykaz'});AT2[s.auto]._new=true}
+       for(const [aid,T] of Object.entries(AT2))if(T._new)put(d('auta').doc(aid),{terminy:T.slice()},true)}
       // 5 – km áut
       const km={};for(const x of Object.values(V))for(const e of Object.values(x.dni||{}))if(e.auto&&+e.km>0){const c=km[e.auto];if(!c||e.datum>c.kmDatum||(e.datum===c.kmDatum&&+e.km>c.km))km[e.auto]={km:+e.km,kmDatum:e.datum,kmZapisal:x.meno||''}}
       for(const [aid,k] of Object.entries(km)){const a=(D.auta||{})[aid];if(a&&(!a.km||+a.km<k.km||String(a.kmDatum||'')<k.kmDatum))put(d('auta').doc(aid),k,true)}
@@ -71,7 +76,7 @@
         else{const ch={};for(const f of ['druh','od','do','krajina'])if(cur[f]!==a[f])ch[f]=a[f]||'';if(sub&&(!cur.subor||cur.subor.zdrojId!==sub.id))ch.subor=sub;if(Object.keys(ch).length)put(d('a1').doc(did),ch,true)}}
       // 6 – zoznamy pre pracovníkov
       const L={stavby:Object.entries(S2).filter(([,s])=>s.stav!=='Ukončená').map(([id,s])=>({id,nazov:s.nazov||''})).sort((a,b)=>a.nazov.localeCompare(b.nazov)),
-        auta:Object.entries(D.auta||{}).map(([id,a])=>({id,spz:a.spz||'',model:a.model||''})),
+        auta:Object.entries(D.auta||{}).map(([id,a])=>({id,spz:a.spz||'',model:a.model||'',sv:(a.terminy||[]).filter(q=>q&&q.hid&&q.hotovo).map(q=>q.hid)})),
         ludia:Object.entries(V).filter(([,x])=>x.meno).map(([id,x])=>({id,meno:x.meno})).sort((a,b)=>a.meno.localeCompare(b.meno))};
       for(const [k,z] of Object.entries(L))if(!eq(((W.ciselnik||{})[k]||{}).zoznam,z))put(w('ciselnik').doc(k),{zoznam:z});
       // zápis po dávkach

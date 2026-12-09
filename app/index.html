@@ -287,7 +287,7 @@ function stats(){if(!$('#sNew'))return;
   $('#sNew').textContent=d.filter(x=>x.stav==='Nové').length;
   $('#sRate').textContent=rates.length?(rates.reduce((a,b)=>a+b,0)/rates.length).toFixed(1):'–';
   $('#sCrew').textContent=people().filter(x=>x.st.doma).length+C.doma.length;
-  $('#sDoc').textContent=C.auta.reduce((a,c)=>a+['stkDo','ekDo','poistenieDo','znamkaDo'].filter(k=>{const n=days(c[k]);return n!==null&&n<=30}).length,0);
+  $('#sDoc').textContent=C.auta.reduce((a,c)=>a+['stkDo','ekDo','poistenieDo','znamkaDo'].filter(k=>{const n=days(c[k]);return n!==null&&n<=AW(k)}).length,0);
 }
 
 function matches(d){
@@ -381,14 +381,14 @@ function vDoma(){
   ${H.length?`<div class="card scroll" style="margin-bottom:12px;border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><h3>Doma podľa turnusu partie (${H.length})</h3><table class="stack"><thead><tr><th>Meno</th><th>Partia</th><th>Stav</th><th>Telefón</th></tr></thead><tbody>${H.map(prow).join('')}</tbody></table></div>`:''}
   ${S.length?`<details class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><summary>Na stavbe (${S.length})</summary><table class="stack"><thead><tr><th>Meno</th><th>Partia</th><th>Stav</th><th>Telefón</th></tr></thead><tbody>${S.map(prow).join('')}</tbody></table></details>`:''}`;
 }
-const AT={stkDo:'STK',ekDo:'EK',poistenieDo:'Poistenie',znamkaDo:'Diaľničná známka'};
+const AT={stkDo:'STK',ekDo:'EK',poistenieDo:'Poistenie',znamkaDo:'Diaľničná známka'};const AW=k=>k==='stkDo'||k==='ekDo'?90:30;
 const TTYP=['STK','EK','STK + EK','Servis','Prezutie pneumatík','Oprava','Poistenie','Iné'];
-const term=(c,k)=>{const n=days(c[k]);if(n===null)return '';return `<span class="pill ${n<0?'p-bad':n<=30?'p-new':'p-ok'}">${AT[k]} ${n<0?'prepadlo':n<=30?'o '+n+' dní':'do '+esc(fd(c[k]))}</span>`};
+const term=(c,k)=>{const n=days(c[k]);if(n===null)return '';return `<span class="pill ${n<0?'p-bad':n<=AW(k)?'p-new':'p-ok'}">${AT[k]} ${n<0?'prepadlo':n<=AW(k)?'o '+n+' dní':'do '+esc(fd(c[k]))}</span>`};
 function vAuta(){
   const L=C.auta.slice().sort((a,b)=>String(a.spz).localeCompare(String(b.spz)));
-  const bad=L.reduce((a,c)=>a+Object.keys(AT).filter(k=>{const n=days(c[k]);return n!==null&&n<=30}).length,0);
+  const bad=L.reduce((a,c)=>a+Object.keys(AT).filter(k=>{const n=days(c[k]);return n!==null&&n<=AW(k)}).length,0);
   return `<div class="bar"><h2>Autá (${L.length})</h2><button class="pri" id="addA">+ Pridať auto</button></div>
-  ${bad?`<div class="warn"><b>${bad}</b> ${bad===1?'termín (STK, EK, poistenie, známka) končí':'termínov (STK, EK, poistenie, známka) končí'} do 30 dní alebo už prepadol.</div>`:''}
+  ${bad?`<div class="warn"><b>${bad}</b> ${bad===1?'termín sa blíži alebo už prepadol':'termínov sa blíži alebo už prepadlo'} (STK a EK 3 mesiace vopred, poistenie a známka 30 dní).</div>`:''}
   <div id="formA"></div>
   ${(()=>{const T=L.flatMap(c=>(c.terminy||[]).map((t,i)=>({c,t,i}))).filter(x=>!x.t.hotovo).sort((a,b)=>String(a.t.datum+a.t.cas).localeCompare(String(b.t.datum+b.t.cas)));
     return T.length?`<div class="card" style="margin-bottom:12px"><h3>Najbližšie termíny (${T.length})</h3><div class="list" style="margin-top:8px">${T.map(x=>{const n=days(x.t.datum);return `<div class="row" data-id="${esc(x.c.id)}" data-i="${x.i}"><b>${esc(fd(x.t.datum))}${x.t.cas?' '+esc(x.t.cas):''}</b><span class="pill ${n!==null&&n<0?'p-bad':n!==null&&n<=7?'p-new':''}">${esc(x.t.typ)}</span><span>${esc(x.c.spz)}</span><span class="meta">${esc(x.t.miesto||'')}${x.t.poznamka?' · '+esc(x.t.poznamka):''}</span><button data-a="doneT">Vybavené</button></div>`}).join('')}</div></div>`:''})()}
@@ -1039,7 +1039,8 @@ function hlasenia(){
   for(const x of C.turnusy)if(x.nahlasil&&!n2(x.sadzba))add(x.od&&x.od<t?x.od:back(0),'y',`${x.nahlasil} nahlásil turnus ${stName(x.stavba)} ${fd(x.od)} – ${fd(x.do)}. Doplňte fakturačnú sadzbu, PHM a ubytovanie.`,'#turnusy','turnus');
   for(const d of dovAll().filter(d=>d.zdroj==='sám'&&!d.sch&&d.do>=t))add(d.zadane||back(0),'y',`${d.meno} žiada o dovolenku ${fd(d.od)} – ${fd(d.do)} (${dlen(d)} dní) – čaká na schválenie`,'#dovolenky','dovolenka');
   for(const d of dovAll().filter(d=>d.zdroj==='vy'||(d.sch&&d.sch.stav==='ok'))){const n=days(d.od);if(n!==null&&n>=0&&n<=14)add(back(Math.min(14,14-n)),'m',`${d.meno} ide na dovolenku ${n===0?'dnes':'o '+n+' dní'} (${fd(d.od)} – ${fd(d.do)})`,'#dovolenky','dovolenka')}
-  for(const c of C.auta)for(const k of Object.keys(AT)){const n=days(c[k]);if(n!==null&&n<=30)add(n<0?c[k]:back(30-n),'y',`${c.spz}: ${AT[k]} ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c[k])+')'}`,'#auta','auto')}
+  for(const c of C.auta){for(const t2 of (c.terminy||[]))if(t2&&t2.zdroj==='vykaz'&&!t2.hotovo)add(t2.vytvorene||t2.datum,t2.stoji?'r':'y',`${c.spz}: ${t2.nahlasil||'Vedúci'} nahlásil ${String(t2.typ||'servis').toLowerCase()}${t2.stoji?' – auto stojí':''}. ${String(t2.poznamka||'').replace(/^Nahlásil [^:]*: /,'')}`,'#auta','auto');
+  for(const k of Object.keys(AT)){const n=days(c[k]);if(n!==null&&n<=AW(k))add(n<0?c[k]:back(Math.max(0,AW(k)-n)),'y',`${c.spz}: ${AT[k]} ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c[k])+')'}`,'#auta','auto')}}
   for(const z of C.zmluvy){const n=days(z.do);if(z.stav!=='Ukončená'&&n!==null&&n>=0&&n<=30)add(back(30-n),'y',`Zmluva ${z.nazov||z.strana} končí o ${n} dní`,'#zmluvy','zmluva');if(z.stav==='Čaká na podpis')add(z.od||back(0),'y',`Zmluva ${z.nazov||z.strana} čaká na podpis`,'#zmluvy','zmluva')}
   {const wk=wkOf();for(const x of C.a1){if(x.zdroj==='vykaz'&&x.pridane&&x.pridane>=back(14))add(x.pridane,'b',`${x.meno} nahral ${x.druh==='Potvrdenie'?'potvrdenie k A1':'formulár A1'} (platné ${fd(x.od)} – ${fd(x.do)})`,'#a1','a1new');if(a1Nahr(x))continue;const n=days(x.do);if(n!==null&&n<=60){add(wk,n<0?'r':'y',n<0?`${x.druh==='Potvrdenie'?'Potvrdenie k A1':'A1 formulár'} – ${x.meno} prepadol pred ${-n} dňami (${fd(x.do)}). Treba vybaviť nový.`:`${x.druh==='Potvrdenie'?'Potvrdenie k A1':'A1 formulár'} – ${x.meno} končí o ${n} dní (${fd(x.do)}). ${x.druh==='Potvrdenie'?'Treba dodať formulár A1.':'Vybavte predĺženie.'}`,'#a1','a1');H[H.length-1].wk=wk}}}
   const nk=x=>String(x).replace(/[\s\u00a0\u202f]+/g,' '),sk=new Set(skryte().map(nk));for(const h of H)h.key=h.druh+'|'+h.href+'|'+h.text.replace(/\d+ (dní|dňami)/g,'#')+(h.wk?'|'+h.wk:'');
@@ -1524,7 +1525,7 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
   if(a==='delD')await del('dopyty',id);
   if(a==='addT'){$('#formT-'+CSS.escape(id)).innerHTML=formT(id);return}
   if(a==='doneT'||a==='delT'){const row=b.closest('[data-i]'),i=+row.dataset.i,car=C.auta.find(x=>x.id===id),T=(car.terminy||[]).map(t=>Object.assign({},t));
-    if(a==='delT'){if(b.textContent!=='Zmazať?'){b.textContent='Zmazať?';return}T.splice(i,1)}else T[i].hotovo=true;
+    if(a==='delT'){if(b.textContent!=='Zmazať?'){b.textContent='Zmazať?';return}if(T[i].hid)T[i].hotovo=true;else T.splice(i,1)}else T[i].hotovo=true;
     await patch('auta',id,{terminy:T});if(a==='doneT')toast('Vybavené. Ak išlo o STK alebo EK, upravte pri aute novú platnosť.');return}
   if(a==='editA'){$('#formA').innerHTML=formA(C.auta.find(x=>x.id===id));window.scrollTo({top:0,behavior:'smooth'})}
   if(a==='freiHide'){if(b.textContent!=='Naozaj odstrániť?'){b.textContent='Naozaj odstrániť?';return}await patch('stavby',id,{freiSkryt:true});toast('Stavba je odstránená z prehľadu. Vrátiť ju môžete dole na stránke.');return}

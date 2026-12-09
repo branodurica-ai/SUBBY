@@ -376,6 +376,17 @@ function vDov(){
   <div class="acts"><button class="pri">Uložiť dovolenku</button></div></form>
   <div class="card" style="margin-top:14px"><h3>Moje dovolenky</h3>${L.length?L.map(d=>`<div class="day" data-d="${esc(d.id)}"><div><b>${esc(fd(d.od))} – ${esc(fd(d.do))}</b>${d.do<t?' <span class="note">prebehla</span>':''}${String(d.id).startsWith('d-')?'':SCHD[d.id]?(SCHD[d.id].stav==='ok'?' <span class="pill" style="background:#d9f2e3;color:#1d7a46">schválená</span>':' <span class="pill" style="background:#fbe1dd;color:#c0392b">zamietnutá</span>'+(SCHD[d.id].pozn?'<div class="note" style="margin:0">'+esc(SCHD[d.id].pozn)+'</div>':'')):' <span class="pill">čaká na schválenie</span>'}${d.poznamka?'<div class="note" style="margin:0">'+esc(d.poznamka)+'</div>':''}</div><span></span>${String(d.id).startsWith('d-')?'<span class="pill">zadalo vedenie</span>':SCHD[d.id]&&SCHD[d.id].stav==='ok'?'<span></span>':'<button data-a="delD">Zmazať</button>'}</div>`).join(''):'<div class="note">Zatiaľ žiadna dovolenka.</div>'}</div>`;
 }
+function vServis(){
+  const S=objL(W.servisy).sort((a,b)=>String(b.vytvorene).localeCompare(String(a.vytvorene)));
+  const hot=s=>{const a=AUTA.find(x=>x.id===s.auto);return !!(a&&(a.sv||[]).includes(s.id))};
+  return `<form class="card" id="fSv" style="margin-top:14px"><h3>Nahlásiť servis auta</h3><div class="note" style="margin-bottom:6px">Niečo s autom nie je v poriadku? Nahlás to tu – vedenie to hneď uvidí a objedná servis.</div><div class="grid">
+  <div><label>Auto</label><select name="auto" required>${AUTA.length?AUTA.map(a=>`<option value="${esc(a.id)}"${a.id===W.auto?' selected':''}>${esc(a.spz)} · ${esc(a.model)}</option>`).join(''):'<option value="">— vedenie ešte nezadalo autá —</option>'}</select></div>
+  <div><label>Čo treba</label><select name="typ">${['Servis','Oprava','Prezutie pneumatík','Iné'].map(x=>`<option>${x}</option>`).join('')}</select></div>
+  <div><label>Stav km (nepovinné)</label><input name="km" inputmode="numeric" placeholder="napr. 188 420"></div>
+  <div><label>Môže auto jazdiť?</label><select name="stoji"><option value="">Áno, jazdí</option><option value="1">Nie, auto stojí</option></select></div></div>
+  <div style="margin-top:10px"><label>Popis</label><input name="popis" required placeholder="napr. svieti kontrolka motora, klepe predné koleso"></div>
+  <div class="acts"><button class="pri">Nahlásiť servis</button></div></form>
+  ${S.length?`<div class="card" style="margin-top:14px"><h3>Moje nahlásené servisy</h3>${S.map(s=>`<div class="day" data-sv="${esc(s.id)}"><div><b>${esc(s.spz||'')} · ${esc(s.typ||'')}</b><div class="note" style="margin:0">${esc(fd(s.datum))} · ${esc(s.popis||'')}${s.stoji?' · auto stojí':''}</div></div>${hot(s)?'<span class="pill" style="background:#d9f2e3;color:#1d7a46">vybavené</span>':'<span class="pill">nahlásené</span>'}<button data-a="delS">Zmazať</button></div>`).join('')}</div>`:''}`}
 function vTur(){
   const L=objL(W.hlasenia).sort((a,b)=>String(b.od).localeCompare(String(a.od)));
   const M=STN.filter(x=>x.uid===uid).sort((a,b)=>String(b.pridane).localeCompare(String(a.pridane)));
@@ -395,7 +406,7 @@ function vTur(){
   <div style="margin-top:10px"><label>Kto ide s tebou (nepovinné)</label><input name="dalsi" placeholder="mená oddelené čiarkou – vidí ich iba vedenie"></div>
   <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka" placeholder="napr. ubytovanie zabezpečené, odchod v nedeľu"></div>
   <div class="acts"><button class="pri">Nahlásiť turnus</button></div></form>
-  <div class="card" style="margin-top:14px"><h3>Moje nahlásené turnusy</h3>${L.length?L.map(h=>`<div class="day" data-h="${esc(h.id)}"><div><b>${esc(h.stavbaNazov||'')}</b><div class="note" style="margin:0">${esc(fd(h.od))} – ${esc(fd(h.do))} · ${esc((h.ludia||[]).join(', '))}${h.spz?' · '+esc(h.spz):''}${h.poznamka?' · '+esc(h.poznamka):''}</div></div><span></span><button data-a="delT">Zmazať</button></div>`).join(''):'<div class="note">Zatiaľ si nič nenahlásil.</div>'}</div>`;
+  <div class="card" style="margin-top:14px"><h3>Moje nahlásené turnusy</h3>${L.length?L.map(h=>`<div class="day" data-h="${esc(h.id)}"><div><b>${esc(h.stavbaNazov||'')}</b><div class="note" style="margin:0">${esc(fd(h.od))} – ${esc(fd(h.do))} · ${esc((h.ludia||[]).join(', '))}${h.spz?' · '+esc(h.spz):''}${h.poznamka?' · '+esc(h.poznamka):''}</div></div><span></span><button data-a="delT">Zmazať</button></div>`).join(''):'<div class="note">Zatiaľ si nič nenahlásil.</div>'}</div>${vServis()}`;
 }
 async function expW(){const D={app:'hodiny',kedy:new Date().toISOString(),data:{}};for(const n of ['vykazy','schvalenia','zmluvy','zmluvy_u','ciselnik','nove_stavby','partie_info']){try{const s=await db.collection(n).get();const a=Array.isArray(s)?s:(s.docs||[]);D.data[n]=a.map(d=>Object.assign({},dataOf(d),{id:d.id}))}catch(_){D.data[n]=[]}}
   try{const dl=await claude.use('downloads');if(!dl)throw new Error('sťahovanie nie je dostupné');await dl.save({filename:'subby-export-hodiny.json',data:JSON.stringify(D)});toast('Export stiahnutý.')}catch(e){toast('Export zlyhal: '+(e.message||e.code))}}
@@ -460,6 +471,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(A==='sigClear'){const c=$('#sig');c.getContext('2d').clearRect(0,0,c.width,c.height);c._dirty=false;return}
   if(A==='firmaReset'){FIRMA=Object.assign({},FIRMA,{podpis:''});render(true);return}
   if(b.dataset.a==='delA1'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const id=b.closest('[data-a1]').dataset.a1,o=Object.assign({},W.a1);delete o[id];try{await saveMe({a1:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
+  if(b.dataset.a==='delS'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const id=b.closest('[data-sv]').dataset.sv,o=Object.assign({},W.servisy);delete o[id];try{await saveMe({servisy:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
   if(b.dataset.a==='delD'||b.dataset.a==='delT'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const isD=b.dataset.a==='delD',key=isD?'dovolenky':'hlasenia',id=b.closest(isD?'[data-d]':'[data-h]').dataset[isD?'d':'h'],o=Object.assign({},W[key]);delete o[id];try{await saveMe({[key]:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
   if(b.dataset.a==='del'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const k=b.closest('[data-k]').dataset.k,dni=Object.assign({},W.dni);delete dni[k];try{await saveMe({dni});render(true);toast('Deň zmazaný.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}}});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
@@ -494,6 +506,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(allSt().some(x=>String(x.nazov).toLowerCase()===nazov.toLowerCase())){toast('Táto stavba už v zozname je.');return}
     const id='p-'+Date.now().toString(36);const o={nazov,klient:kl,adresa:ul+', '+(ps?ps+' ':'')+me,mesto:me,od:v.od||today(),poznamka:String(v.poznamka||'').trim(),pridal:W.meno||'',uid,pridane:new Date().toISOString().slice(0,16)};
     try{await db.collection('nove_stavby').doc(id).set(o);STN=STN.concat([Object.assign({id},o)]);await saveMe({posledna:id});try{await setPartiaStavba(id)}catch(_){}tab='hod';render(true);toast('Stavba pridaná: '+nazov+'. Pracovníci ju už vidia.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}return}
+  if(f.id==='fSv'){const au=AUTA.find(a=>a.id===v.auto),popis=String(v.popis||'').trim();if(!au){toast('Vyber auto.');return}if(!popis){toast('Napíš, čo sa deje s autom.');return}
+    const id='s'+Date.now().toString(36),km=Math.round(n2(String(v.km||'').replace(/[^\d,.]/g,'')));
+    try{await saveMe({servisy:Object.assign({},W.servisy,{[id]:{auto:au.id,spz:au.spz||'',typ:v.typ||'Servis',popis,km:km>0?km:0,stoji:v.stoji==='1',datum:today(),vytvorene:new Date().toISOString()}})});f.reset();render(true);toast('Servis nahlásený. Vedenie to už vidí.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}return}
   if(f.id==='fTu'){if(!v.od||!v.do||v.do<v.od){toast('Skontroluj dátumy od – do.');return}const s=allSt().find(x=>x.id===v.stavba),au=AUTA.find(a=>a.id===v.auto);
     const ludia=[W.meno||''].concat(String(v.dalsi||'').split(',').map(x=>x.trim()).filter(Boolean)).filter(Boolean);
     const id=Date.now().toString(36);try{await saveMe({hlasenia:Object.assign({},W.hlasenia,{[id]:{stavba:v.stavba||'',stavbaNazov:s?s.nazov:'',od:v.od,do:v.do,ludia,auto:au?au.id:'',spz:au?au.spz:'',poznamka:String(v.poznamka||'').trim(),vytvorene:new Date().toISOString()}})});render(true);toast('Turnus nahlásený.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}return}
