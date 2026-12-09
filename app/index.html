@@ -1026,6 +1026,7 @@ function openFakW(f){const d=f.doklad;if(!d){toast('K tejto faktúre nemáme dok
 function hlasenia(){
   const t=today(),H=[],add=(ts,ikona,text,href,druh)=>{if(ts)H.push({ts:tsOf(ts),ikona,text,href,druh})};
   const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
+  for(const w of C.vykazy)for(const o of Object.values(w.podnety||{}))if(o&&o.cas&&String(o.cas).slice(0,10)>=back(60))add(o.cas,'b',`${w.meno||'Pracovník'} napísal: „${String(o.text||'').slice(0,240)}“`,'#hodiny','podnet');
   for(const x of C.stavby)if(x.zdroj==='partak'&&(x.pridane||'')>=back(30))add(x.pridane,'b',`${x.pridal||'Vedúci partie'} pridal novú stavbu: ${x.nazov}${x.adresa?' ('+x.adresa+')':''} – skontrolujte firmu a sadzbu`,'#stavby','stavba');
   for(const f of C.faktury){
     if(f.typ==='prijatá'&&(f.pridane||f.datum)>=back(30))add(f.pridane||f.datum,'b',`Nová došlá faktúra od ${f.partner||'dodávateľa'}${f.pracovnik?' ('+f.pracovnik+')':''} – ${eur(f.suma)}${f.cislo?' · č. '+f.cislo:''}`,'#dosle','faktura');

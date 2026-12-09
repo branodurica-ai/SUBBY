@@ -42,7 +42,7 @@
         if(!eq({meno:cur.meno||'',tel:cur.tel||'',stavba:cur.stavba||'',stavbaNazov:cur.stavbaNazov||''},want))put(w('partie_info').doc(p.veduci),Object.assign(want,{zmenene:now()}))}
       for(const id of Object.keys(PI))if(!ids.includes(id)&&!pIds.has(id))del(w('partie_info').doc(id));
       // 1 – hodiny pracovníkov → vedenie
-      for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene'])if(x[k]!==undefined)want[k]=x[k];
+      for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene','podnety'])if(x[k]!==undefined)want[k]=x[k];
         const cur=(D.vykazy||{})[id];if(!cur||Object.keys(want).some(k=>!eq(cur[k],want[k])))put(d('vykazy').doc(id),want)}
       // 2 – faktúry pracovníkov
       const FK=D.faktury||{};const seen=new Set();
