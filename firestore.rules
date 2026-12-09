@@ -13,9 +13,10 @@ service cloud.firestore {
     // Predplatné firmy: billing/{f}. Firma bez záznamu (staré firmy) je aktívna.
     function billPath(f) { return /databases/$(database)/documents/billing/$(f); }
     function active(f) {
-      let b = get(billPath(f)).data;
-      return !exists(billPath(f))
-        || b.status in ['internal', 'free', 'active']
+      return !exists(billPath(f)) || activeB(get(billPath(f)).data);
+    }
+    function activeB(b) {
+      return b.status in ['internal', 'free', 'active']
         || (b.status == 'trial' && request.time < b.trialEnd)
         || (b.status == 'past_due' && request.time < b.graceUntil)
         || (b.status == 'canceled' && request.time < b.paidUntil);
