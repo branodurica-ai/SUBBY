@@ -1,5 +1,5 @@
 /* SUBBY – balíky predplatného (jediný zdroj pravdy pre web aj appku).
-   Ceny sú bez DPH. Ročná platba = 12 × mesačná cena − 20 %.
+   Ceny sú bez DPH. Ročná platba = 12 × mesačná cena − ZLAVA.
    s: 1 = funguje dnes, 0 = pripravujeme (zákazníkom sa zobrazí ako „Čoskoro“). */
 (function(){
   const PLANS=[
@@ -8,7 +8,7 @@
     {id:'professional',nazov:'Professional',cena:79.90,limit:50,popis:'Pre etablované spoločnosti s viacerými partiami.'},
     {id:'enterprise',nazov:'Enterprise',cena:149.90,limit:150,popis:'Pre veľké spoločnosti.'}
   ];
-  const ZLAVA=0.20;
+  const ZLAVA=0.11;const ZL=Math.round(ZLAVA*100)+' %';
   const rocne=p=>Math.round(p.cena*12*(1-ZLAVA)*100)/100;
   // Funkcie: [názov, od ktorého balíka, s]
   const F=[
@@ -55,14 +55,14 @@
       return `<div class="spc${p.odporucany?' spc-r':''}">${p.odporucany?'<div class="spc-b">Odporúčaný</div>':''}
       <h3>${esc(p.nazov)}</h3><p class="spc-d">${esc(p.popis)}</p>
       <div class="spc-p"><b>${eur(m)}</b><span>/ mesiac</span></div>
-      <div class="spc-y">${iv==='rocne'?`Ročne ${eur(r)} · ušetríte ${eur(us)}`:`alebo ${eur(r)} ročne (−20 %)`}</div>
+      <div class="spc-y">${iv==='rocne'?`Ročne ${eur(r)} · ušetríte ${eur(us)}`:`alebo ${eur(r)} ročne (−${ZL})`}</div>
       <div class="spc-l">do <b>${p.limit}</b> aktívnych pracovníkov</div>
       <ul>${prev?`<li class="ok">Všetko z balíka ${esc(PLANS[ORD.indexOf(prev)].nazov)}</li>`:''}${fs.map(f=>`<li class="${f[2]?'ok':'soon'}">${esc(f[0])}${f[2]?'':' <em>čoskoro</em>'}</li>`).join('')}</ul>
       ${o.cta?o.cta(p,iv):''}</div>`}
     function table(){return `<div class="spt-w"><table class="spt"><thead><tr><th>Funkcia</th>${PLANS.map(p=>`<th>${esc(p.nazov)}</th>`).join('')}</tr></thead><tbody>
       <tr><td>Aktívni pracovníci</td>${PLANS.map(p=>`<td>do ${p.limit}</td>`).join('')}</tr>
       <tr><td>Mesačne (bez DPH)</td>${PLANS.map(p=>`<td>${eur(p.cena)}</td>`).join('')}</tr>
-      <tr><td>Ročne (bez DPH, −20 %)</td>${PLANS.map(p=>`<td>${eur(rocne(p))}</td>`).join('')}</tr>
+      <tr><td>Ročne (bez DPH, −${ZL})</td>${PLANS.map(p=>`<td>${eur(rocne(p))}</td>`).join('')}</tr>
       ${F.map(f=>`<tr><td>${esc(f[0])}${f[2]?'':' <em>čoskoro</em>'}</td>${PLANS.map(p=>`<td>${ma(p.id,f[1])?(f[2]?'<span class="y">✓</span>':'<span class="s">čoskoro</span>'):'<span class="n">–</span>'}</td>`).join('')}</tr>`).join('')}
       </tbody></table></div>`}
     function draw(){el.innerHTML=`<style>
@@ -86,7 +86,7 @@
       .spt th:first-child,.spt td:first-child{text-align:left}.spt thead th{background:${dark?'rgba(124,92,255,.15)':'#f6f4ff'}}
       .spt .y{color:${C.acc};font-weight:800}.spt .n{color:${C.mut}}.spt .s{color:${C.mut};font-size:12px}
       .sp-ent{text-align:center;margin-top:22px;color:${C.mut}}.sp-ent a{color:${C.acc};font-weight:700}
-      </style><div class="spw"><div style="text-align:center"><div class="spt-tg" role="group" aria-label="Spôsob platby"><button type="button" data-iv="mesacne" aria-pressed="${iv==='mesacne'}">Mesačne</button><button type="button" data-iv="rocne" aria-pressed="${iv==='rocne'}">Ročne <em>−20 %</em></button></div></div>
+      </style><div class="spw"><div style="text-align:center"><div class="spt-tg" role="group" aria-label="Spôsob platby"><button type="button" data-iv="mesacne" aria-pressed="${iv==='mesacne'}">Mesačne</button><button type="button" data-iv="rocne" aria-pressed="${iv==='rocne'}">Ročne <em>−${ZL}</em></button></div></div>
       <div class="spg">${PLANS.map(card).join('')}</div>
       <div class="sp-ent">Viac ako 150 pracovníkov? <a href="mailto:info@subby.eu?subject=SUBBY%20pre%20viac%20ako%20150%20pracovn%C3%ADkov">Kontaktujte nás</a> – pripravíme individuálnu ponuku. Všetky ceny sú bez DPH.</div>
       ${o.table===false?'':table()}</div>`;
