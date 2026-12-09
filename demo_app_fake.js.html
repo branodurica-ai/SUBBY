@@ -29,6 +29,7 @@
     dni.forEach((d,i)=>{const k='k'+d.replace(/-/g,'');const h=(id==='u3'&&i===dni.length-2)?13:10;D[k]={datum:d,stavba:st,stavbaNazov:S.stavby[st].nazov,od:'07:00',do:h===13?'21:00':'18:00',pauza:1,hodiny:h,cas:d+'T18:30'};
       if(d<cut)A[k]={stav:'ok',pozn:'',kedy:d+'T19:00'}});
     S.vykazy[id]={meno,sadzba,dni:D};S.schvalenia[id]={partia:st==='s1'?'u1':'u4',dni:A}}
+  [['u7','Adam Kučera',21],['u8','Róbert Mráz',20],['u9','Filip Baláž',19],['u10','Martin Sloboda',22]].forEach(([id,meno,sadzba])=>{S.vykazy[id]={meno,sadzba,dni:{}}});
   S.partie={p1:{nazov:'Partia Novák',veduci:'u1',stavbaId:'s1',stavba:S.stavby.s1.nazov,zameranie:'elektroinštalácie',pocet:3,clenovia:L.slice(0,3).map(x=>({uid:x[0],meno:x[1],tel:'',rezim:''})),ubAdresa:'Pension Am Park, Parkstraße 12, 10115 Berlin',ubOd:dni[0],ubDo:ds(new Date(Y,M+1,0))},
             p2:{nazov:'Partia Horváth',veduci:'u4',stavbaId:'s2',stavba:S.stavby.s2.nazov,zameranie:'montáž športových podláh',pocet:3,clenovia:L.slice(3).map(x=>({uid:x[0],meno:x[1],tel:'',rezim:''}))}};
   S.nastavenia={veduci:{ids:['u1','u4'],tel:{u1:'+421 900 111 222',u4:'+421 900 333 444'}}};
