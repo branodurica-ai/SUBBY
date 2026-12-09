@@ -877,6 +877,10 @@ function formTu(t={}){
   <div><label>Ubytovanie (€)</label><input name="ubytovanie" inputmode="decimal" value="${esc(t.ubytovanie)}"></div>
   <div><label>Iné náklady (€)</label><input name="ine" inputmode="decimal" value="${esc(t.ine)}"></div></div>
   <div class="note" style="margin-top:10px">Hodiny pracovníkov sa započítajú automaticky podľa stavby a obdobia. Do nákladov idú hodiny × hodinovka pracovníka (zadáva si ju sám vo svojej appke). Fakturačná sadzba slúži iba na výpočet tržieb a zisku. Ľudí bez účtu doplňte ručne aj s ich hodinovkou:</div>
+  <div style="margin-top:14px;padding:12px 14px;border:2px solid #5a31f4;border-radius:14px"><b>Ubytovanie na tento turnus</b><div class="note" style="margin:2px 0 6px">Vedúci a pracovníci partie ho uvidia v appke s upozornením. Platí od–do podľa turnusu.</div><div class="grid">
+   <div><label>Pre partiu</label><select name="partia"><option value="">— partie na tejto stavbe —</option>${C.partie.map(p=>`<option value="${esc(p.id)}"${p.id===t.partia?' selected':''}>${esc(p.nazov)}</option>`).join('')}</select></div>
+   <div><label>Adresa ubytovania</label><input name="ubAdresa" value="${esc(t.ubAdresa)}" placeholder="ulica, PSČ, mesto"></div>
+   <div><label>Kontakt / kľúče</label><input name="ubKontakt" value="${esc(t.ubKontakt)}" placeholder="meno a telefón domáceho"></div><div><label>Poznámka</label><input name="ubPozn" value="${esc(t.ubPozn)}" placeholder="kód od dverí, parkovanie…"></div></div></div>
   <div id="rr">${(t.rucne||[]).map(rRow).join('')}</div><button type="button" id="addR" style="margin-top:8px">+ Pridať ručne hodiny</button>
   <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka" value="${esc(t.poznamka)}"></div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(t.id)}"></form>`;
@@ -1667,6 +1671,7 @@ document.addEventListener('submit',async e=>{
   if(f.getAttribute('id')==='fTu'){const id=v.id||nid();delete v.id;for(const k of ['sadzba','phm','ubytovanie','ine'])v[k]=v[k]===''?0:n2(v[k]);
     v.rucne=[...f.querySelectorAll('.rr')].map(r=>({meno:r.querySelector('[data-r=meno]').value.trim(),hodiny:n2(r.querySelector('[data-r=hodiny]').value),sadzba:r.querySelector('[data-r=sadzba]').value.trim()})).filter(m=>m.meno||m.hodiny);
     const old=C.turnusy.find(x=>x.id===id);if(old)for(const k of ['nahlasil','ludia','spz','auto','zdroj'])if(old[k]!=null)v[k]=old[k];
+    {const o=old||{};if(['ubAdresa','ubKontakt','ubPozn','od','do','partia'].some(k=>String(v[k]||'')!==String(o[k]||''))&&v.ubAdresa)v.ubZmenene=new Date().toISOString();else if(o.ubZmenene)v.ubZmenene=o.ubZmenene}
     await save('turnusy',id,v);f.remove();render(true);toast('Turnus uložený.')}
   if(f.getAttribute('id')==='fS'){const id=v.id||nid();delete v.id;await save('stavby',id,v);f.remove();render(true);toast('Stavba uložená.')}
   if(f.getAttribute('id')==='fF'){v.pridane=new Date().toISOString().slice(0,16);v.suma=parseFloat(String(v.suma).replace(/\s/g,'').replace(',','.'))||0;v.hodiny=v.hodiny?parseFloat(String(v.hodiny).replace(',','.')):null;v.uhradene=false;await save('faktury',nid(),v);f.remove();render(true);toast('Faktúra uložená.')}

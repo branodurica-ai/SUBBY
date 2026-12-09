@@ -40,7 +40,10 @@
       function stNorm(p){return p.stavba||stN(p.stavbaId)}
       const pIds=new Set();for(const p of P)if(String(p.veduci||'').startsWith('p-')){pIds.add(p.veduci);const want={meno:p.veduciMeno||'',tel:p.veduciTel||'',stavba:p.stavbaId||'',stavbaNazov:p.stavba||''},cur=PI[p.veduci]||{};
         if(!eq({meno:cur.meno||'',tel:cur.tel||'',stavba:cur.stavba||'',stavbaNazov:cur.stavbaNazov||''},want))put(w('partie_info').doc(p.veduci),Object.assign(want,{zmenene:now()}))}
-      for(const p of P){if(!p.veduci||!PI[p.veduci])continue;const ub=(p.ubAdresa||p.ubOd)?{adresa:p.ubAdresa||'',od:p.ubOd||'',do:p.ubDo||'',kontakt:p.ubKontakt||'',pozn:p.ubPozn||'',zmenene:p.ubZmenene||''}:null;if(!eq(PI[p.veduci].ub||null,ub))put(w('partie_info').doc(p.veduci),{ub},true)}
+      const TU=Object.values(D.turnusy||{}).filter(x=>x&&x.ubAdresa&&(!x.do||x.do>=now().slice(0,10)));
+      for(const p of P){if(!p.veduci||!PI[p.veduci])continue;
+        const tu=TU.filter(x=>x.partia?x.partia===p.id:(x.stavba&&x.stavba===p.stavbaId)).sort((a,b)=>String(a.od).localeCompare(String(b.od)))[0];
+        const ub=tu?{adresa:tu.ubAdresa||'',od:tu.od||'',do:tu.do||'',kontakt:tu.ubKontakt||'',pozn:tu.ubPozn||'',zmenene:tu.ubZmenene||''}:(p.ubAdresa||p.ubOd)?{adresa:p.ubAdresa||'',od:p.ubOd||'',do:p.ubDo||'',kontakt:p.ubKontakt||'',pozn:p.ubPozn||'',zmenene:p.ubZmenene||''}:null;if(!eq(PI[p.veduci].ub||null,ub))put(w('partie_info').doc(p.veduci),{ub},true)}
       for(const id of Object.keys(PI))if(!ids.includes(id)&&!pIds.has(id))del(w('partie_info').doc(id));
       // 1 – hodiny pracovníkov → vedenie
       for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene','podnety','jazdy'])if(x[k]!==undefined)want[k]=x[k];
