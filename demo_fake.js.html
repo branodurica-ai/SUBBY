@@ -6,9 +6,9 @@
    onSnapshot:(cb)=>{const f=()=>cb(snap(id,(S[c]||{})[id]));(subs[c]=subs[c]||[]).push(f);f();return()=>{}},delete:async()=>{delete (S[c]||{})[id];fire(c)}}),
    onSnapshot:(cb)=>{const f=()=>cb({docs:Object.entries(S[c]||{}).map(([id,d])=>snap(id,d))});(subs[c]=subs[c]||[]).push(f);f();return()=>{}}});
  window.__S=S;
- S.ciselnik={stavby:{zoznam:[{id:'s1',nazov:'Výrobná hala – Berlín'},{id:'s2',nazov:'Športová hala – Lipsko'}]},auta:{zoznam:[{id:'a1',spz:'BA123XY',model:'Ford Transit Custom'}]},veduci:{ids:[]},firma:{nazov:'Stavby Horizont s.r.o.'}};
+ S.ciselnik={stavby:{zoznam:[{id:'s1',nazov:'Výrobná hala – Berlín'},{id:'s2',nazov:'Športová hala – Lipsko'}]},auta:{zoznam:[{id:'a1',spz:'BA123XY',model:'Ford Transit Custom'}]},veduci:{ids:/veduci/.test(location.search)?['u1']:[]},firma:{nazov:'Stavby Horizont s.r.o.'}};
  S.schvalenia={u1:{partia:'p1',dni:{}}};
- S.partie_info={p1:{meno:'Peter Vedúci',tel:'+421 900 000 000',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín'}};
+ S.partie_info=/veduci/.test(location.search)?{u1:{meno:'Ján Novák',tel:'',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín'}}:{p1:{meno:'Peter Vedúci',tel:'+421 900 000 000',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín'}};
  window.claude={use:async n=>n==='db'?{collection:coll}:n==='user'?{id:async()=>'u1',isOwner:async()=>false}:{upload:async()=>({id:'x'})}};
 })();
 </script>
