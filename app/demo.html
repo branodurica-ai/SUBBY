@@ -73,7 +73,7 @@ bar.innerHTML='<div class="w"><b>Ukážka pre majiteľa<i>Demo</i></b><span clas
 document.body.prepend(bar);
 const txt=(sel,re)=>[...document.querySelectorAll(sel)].find(x=>re.test(x.textContent));
 const STEPS=[
- {h:'#hodiny',el:()=>{const s=txt('#view summary',/Upraviť jednotlivé/);return s&&s.closest('details')&&s.closest('details').parentElement},t:'Hodiny od pracovníkov',p:'Pracovníci si hodiny zapisujú v mobile. Vy ich tu vidíte po týždňoch – kto, na ktorej stavbe a koľko hodín.'},
+ {h:'#hodiny',el:()=>{const s=txt('#view summary',/Upraviť jednotlivé/);return s&&s.closest('details')&&s.closest('details').parentElement},t:'Hodiny od pracovníkov',p:'Pracovníci si hodiny zapisujú v mobile. Vy ich tu vidíte po dňoch alebo týždňoch, ako si to nastavíte – kto, na ktorej stavbe a koľko hodín.'},
  {h:'#hodiny',el:()=>txt('#view button',/Schváliť všetko/),t:'Schválenie jedným klikom',p:'SUBBY samo označí podozrivé dni (červené). Všetko ostatné schválite naraz – kliknite na zelené tlačidlo.',klik:1},
  {h:'#vysle',el:()=>txt('#view button',/Faktúra z hodín/),t:'Faktúra klientovi z hodín',p:'Zo schválených hodín vystavíte faktúru klientovi – po slovensky, nemecky aj anglicky. Hodiny ani sadzby na nej nevidno.'},
  {h:'#partie',el:()=>document.querySelector('#view .card'),t:'Partie a ubytovanie',p:'Kto je v partii, kto je vedúci, na akej stavbe a kde bývajú. Vedúci dostane ubytovanie rovno do mobilu.'},
