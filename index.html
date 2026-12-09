@@ -146,9 +146,10 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
 </div></section>
 
 <section id="cena" class="how"><div class="w">
-  <div class="sh"><span class="k">Cenník</span><h2>Jednoduché ceny podľa veľkosti firmy</h2><p>Prvých 30 dní zdarma so všetkými funkciami, bez záväzkov.</p></div>
-  <div class="price" style="max-width:1180px;grid-template-columns:repeat(4,1fr)"><div class="pr"><h3>Štart</h3><p style="color:var(--mute)">do 10 pracovníkov</p><div class="big">29,90 €</div><p style="color:var(--mute);margin-top:-12px">mesačne bez DPH</p><ul class="ch"><li>Všetky funkcie</li><li>Appka pre pracovníkov</li><li>Faktúry, hodiny, partie</li></ul><a class="btn s" href="/app/">Vyskúšať 30 dní zdarma</a></div><div class="pr h"><h3>Firma</h3><p>do 30 pracovníkov</p><div class="big">49,90 €</div><p style="margin-top:-12px">mesačne bez DPH</p><ul class="ch"><li>Všetky funkcie</li><li>Pomoc s presunom údajov z Excelu</li><li>Podpora e-mailom</li></ul><a class="btn" href="/app/">Vyskúšať 30 dní zdarma</a></div><div class="pr"><h3>Rast</h3><p style="color:var(--mute)">do 50 pracovníkov</p><div class="big">79,90 €</div><p style="color:var(--mute);margin-top:-12px">mesačne bez DPH</p><ul class="ch"><li>Všetky funkcie</li><li>Pomoc pri spustení</li><li>Prednostná podpora</li></ul><a class="btn s" href="/app/">Vyskúšať 30 dní zdarma</a></div><div class="pr"><h3>Veľká firma</h3><p style="color:var(--mute)">nad 50 pracovníkov</p><div class="big">99,90 €</div><p style="color:var(--mute);margin-top:-12px">mesačne bez DPH</p><ul class="ch"><li>Všetky funkcie</li><li>Neobmedzene pracovníkov</li><li>Podpora po slovensky, česky aj nemecky</li></ul><a class="btn s" href="/app/">Vyskúšať 30 dní zdarma</a></div></div>
+  <div class="sh"><span class="k">Cenník</span><h2>Jeden systém. Celá vaša firma.</h2><p>Vyberte si plán, ktorý rastie spolu s vašou firmou. Vyskúšajte všetky funkcie na 30 dní zadarmo.</p></div>
+  <div id="cennik" style="max-width:1240px;margin:0 auto"></div>
 </div></section>
+<script src="/plans.js"></script><script>SUBBY_PLANS.render(document.getElementById('cennik'),{theme:'dark',cta:(p,iv)=>'<a class="btn" href="/app/?balik='+p.id+'&platba='+iv+'">Vyskúšať 30 dní zdarma</a>'})</script>
 
 <section><div class="w">
   <div class="sh"><span class="k">Otázky</span><h2>Časté otázky</h2></div>

@@ -89,6 +89,7 @@
         const b=fs.batch();
         b.set(fs.collection('firms').doc(fid),Object.assign(firma,{vypnute:['dopyty','banka'],owner:u.uid,plan:'trial',trialDo:trial,vytvorene:now.toISOString()}));
         b.set(fs.collection('users').doc(u.uid),{firm:fid,role:'owner',wid:u.uid,email:u.email||'',meno:u.displayName||firma.nazov,vytvorene:now.toISOString()});
+        b.set(fs.collection('billing').doc(fid),{plan:'trial',status:'trial',trialEnd:firebase.firestore.Timestamp.fromDate(new Date(now.getTime()+30*864e5)),vytvorene:now.toISOString()});
         await b.commit();location.reload()}
       catch(e){btn.disabled=false;btn.textContent='Založiť firmu';bx.querySelector('#sbE').textContent='Nepodarilo sa: '+(e.message||e.code)}};
   }
@@ -115,10 +116,37 @@
       try{S.firma=(await fs.collection('firms').doc(S.firm).get()).data()||{}}catch(_){S.firma={}}
       applyFirma();
       if(APP==='subby'&&!['owner','admin'].includes(S.role)){location.replace('/hodiny/');return}
+      S.sup=(u.email||'').toLowerCase()==='brano.durica@gmail.com'&&u.emailVerified;
+      try{fs.collection('billing').doc(S.firm).onSnapshot(s=>{S.billing=s.exists?s.data():null;billUI()},()=>{})}catch(_){}
       const el=document.getElementById('sbL');if(el)el.remove();
       resolveReady();
     }catch(e){noAccess('Chyba prístupu: '+(e.message||e.code))}
   });
+
+  /* ---------- predplatné: stav firmy a upozornenie ---------- */
+  const ms=v=>v&&typeof v.toMillis==='function'?v.toMillis():v?new Date(v).getTime():0;
+  S.billState=function(){const b=S.billing,n=Date.now();
+    if(!b)return {active:true,status:'legacy'};
+    const st=b.status;const dni=t=>Math.ceil((ms(t)-n)/864e5);
+    if(['internal','free','active'].includes(st))return {active:true,status:st,plan:b.plan};
+    if(st==='trial')return ms(b.trialEnd)>n?{active:true,status:'trial',dni:dni(b.trialEnd),do:ms(b.trialEnd)}:{active:false,status:'trial_end'};
+    if(st==='past_due')return ms(b.graceUntil)>n?{active:true,status:'past_due',dni:dni(b.graceUntil)}:{active:false,status:'past_due_end'};
+    if(st==='canceled')return ms(b.paidUntil)>n?{active:true,status:'canceled',dni:dni(b.paidUntil)}:{active:false,status:'canceled_end'};
+    return {active:false,status:st||'paused'}};
+  function billUI(){const st=S.billState();let el=document.getElementById('sbBill');
+    let html='';
+    if(APP==='subby'){
+      if(st.status==='trial')html=`<span>Vaše skúšobné obdobie – zostáva <b>${st.dni} ${st.dni===1?'deň':st.dni<5?'dni':'dní'}</b>.</span><a href="#predplatne">Vybrať predplatné</a>`;
+      else if(st.status==='past_due')html=`<span>Platba za predplatné sa nepodarila. Aktualizujte platobnú metódu – inak sa o ${st.dni} ${st.dni===1?'deň':st.dni<5?'dni':'dní'} účet prepne iba na čítanie.</span><a href="#predplatne">Vyriešiť platbu</a>`;
+      else if(st.status==='canceled')html=`<span>Predplatné je zrušené. Appka funguje ešte ${st.dni} ${st.dni===1?'deň':st.dni<5?'dni':'dní'}.</span><a href="#predplatne">Obnoviť predplatné</a>`;
+      else if(!st.active)html=`<span><b>${st.status==='trial_end'?'Vaše skúšobné obdobie skončilo.':st.status==='paused'?'Účet je pozastavený.':'Predplatné nie je aktívne.'}</b> Všetky vaše údaje sú bezpečne uložené. Aktivujte si predplatné a pokračujte tam, kde ste skončili.</span><a href="#predplatne">Aktivovať predplatné</a>`;
+    }else if(!st.active)html=`<span><b>Zápis je dočasne nedostupný.</b> Firma nemá aktívne predplatné. Tvoje údaje sú v bezpečí – ozvi sa vedeniu firmy.</span>`;
+    if(!html){if(el)el.remove();return}
+    if(!el){el=document.createElement('div');el.id='sbBill';document.body.prepend(el);
+      const css=document.createElement('style');css.textContent='#sbBill{position:sticky;top:0;z-index:60;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;font:500 14px/1.4 system-ui,sans-serif;text-align:center}#sbBill a{font-weight:800;padding:6px 14px;border-radius:999px;text-decoration:none;white-space:nowrap}#sbBill.ok{background:#f1eefc;color:#2a2155}#sbBill.ok a{background:#5a31f4;color:#fff}#sbBill.bad{background:#2a1a3f;color:#fff}#sbBill.bad a{background:#fff;color:#5a31f4}';document.head.appendChild(css)}
+    el.className=st.active?'ok':'bad';el.innerHTML=html;
+    document.documentElement.classList.toggle('sb-ro',!st.active)}
+  S.billUI=billUI;setInterval(()=>{if(S.billing)billUI()},6e5);
 
   /* ---------- db: rovnaké API ako v artifactoch ---------- */
   const pref=APP==='hodiny'?'w_':'';

@@ -940,8 +940,8 @@ function formDv(){
   <div class="note">Ak vyberiete človeka z appky pracovníkov, dovolenku hneď uvidí vo svojej appke.</div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div></form>`;
 }
-const GROUPS_ALL=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','K dispozícii'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Majetok',[['auta','Autá'],['naradie','Náradie']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]];
-Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0]))]).filter(([g,L])=>L.length)}});
+const GROUPS_ALL=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','K dispozícii'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Majetok',[['auta','Autá'],['naradie','Náradie']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['predplatne','Predplatné a platby'],['historia','História a záloha'],['superadmin','Super Admin']]]];
+Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];const su=!!(window.SUBBY&&SUBBY.sup),ow=!!(window.SUBBY&&(SUBBY.role==='owner'||SUBBY.sup));return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0])&&(x[0]!=='superadmin'||su)&&(x[0]!=='predplatne'||ow))]).filter(([g,L])=>L.length)}});
 const lastTab={};
 const ICO={'Prehľad':'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/>',Hlásenia:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',Dopyty:'<path d="M4 4h16v12H7l-3 3z"/>',Personalistika:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.7 2 5.5 5.4"/>',Majetok:'<path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',Plánovanie:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',Fakturácia:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`;
@@ -961,7 +961,7 @@ dosle:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M14.5 8.5l-5 5M13.5 13.5
 financie:'<path d="M4 20h16"/><path d="M7 16v-4M12 16V8M17 16v-6"/>',
 a1:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><circle cx="12" cy="10" r="3.5"/><path d="M8.5 10h7M12 6.5c-1.2 1-1.2 6 0 7M12 6.5c1.2 1 1.2 6 0 7M8.5 17h7"/>',
 banka:'<path d="M3 9.5 12 4l9 5.5"/><path d="M4.5 10v8M9 10v8M15 10v8M19.5 10v8"/><path d="M3 20.5h18"/>',
-freistellung:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',pristupy:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8h5M19.5 5.5v5"/>',historia:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>'};
+freistellung:'<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',pristupy:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 8h5M19.5 5.5v5"/>',predplatne:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19M6.5 14.5h4"/>',superadmin:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',historia:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/>'};
 const ric=r=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RICO[r]||''}</svg>`;
 function bnav(r){const el=$('#bnav');if(!el)return;const g=GROUPS.find(x=>x[1].some(t=>t[0]===r));el.innerHTML=`<a href="#prehlad"${r==='prehlad'?' aria-current="page"':''}>${ic('Prehľad')}Prehľad</a>`+GROUPS.map(x=>`<a href="#${lastTab[x[0]]||x[1][0][0]}"${g&&x[0]===g[0]?' aria-current="page"':''}>${ic(x[0])}${x[0]==='Personalistika'?'Ľudia':x[0]==='Plánovanie'?'Plán':x[0]==='Fakturácia'?'Faktúry':x[0]}</a>`).join('')}
 function side(r){bnav(r);const el=$('#side');if(!el)return;let hn=0;try{const v=videne();hn=hlasenia().filter(h=>h.ts>v).length}catch(_){}
@@ -1465,7 +1465,7 @@ function vHlasenia(){
   const now=new Date().toISOString();if(ready.nastavenia&&H.length&&H[0].ts>videne())setTimeout(()=>saveHl({videne:now}),1500);
   return out;
 }
-function route(){return ['prehlad','dopyty','partie','doma','auta','naradie','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy'].includes(location.hash.slice(1))?location.hash.slice(1):location.hash==='#faktury'?'vysle':'prehlad'}
+function route(){return ['prehlad','dopyty','partie','doma','auta','naradie','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy','predplatne','superadmin'].includes(location.hash.slice(1))?location.hash.slice(1):location.hash==='#faktury'?'vysle':'prehlad'}
 let pending=false;
 function busy(){const a=document.activeElement;return !!document.querySelector('#view form:not(.keep)')||!!(a&&a.closest&&(a.closest('#view .det')||a.closest('#view form.keep'))&&/TEXTAREA|INPUT|SELECT/.test(a.tagName))}
 function render(force){
@@ -1479,7 +1479,7 @@ function render(force){
   if(!mode){$('#view').innerHTML='<div class="empty">Načítavam…</div>';return}
   if(mode==='worker'){$('#view').innerHTML=vMoje();return}
   const f=document.activeElement&&document.activeElement.id;
-  $('#view').innerHTML=r==='prehlad'?vPrehlad():r==='banka'?vBanka():r==='auta'?vAuta():r==='naradie'?vNaradie():r==='doma'?vDoma():r==='stavby'?vStavby():r==='hlasenia'?vHlasenia():r==='zmluvy'?vZmluvy():r==='a1'?vA1():r==='hodiny'?vHodiny():r==='dovolenky'?vDovolenky():r==='turnusy'?vTurnusy():r==='freistellung'?vFrei():r==='vysle'?vFakt('vydaná'):r==='dosle'?vFakt('prijatá'):r==='financie'?vFin():r==='historia'?vHistoria():r==='pristupy'?vPristupy():r==='partie'?vPartie():r==='uchadzaci'?vUch():r==='doklady'?vDok():vDopyty();
+  $('#view').innerHTML=r==='prehlad'?vPrehlad():r==='banka'?vBanka():r==='auta'?vAuta():r==='naradie'?vNaradie():r==='doma'?vDoma():r==='stavby'?vStavby():r==='hlasenia'?vHlasenia():r==='zmluvy'?vZmluvy():r==='a1'?vA1():r==='hodiny'?vHodiny():r==='dovolenky'?vDovolenky():r==='turnusy'?vTurnusy():r==='freistellung'?vFrei():r==='vysle'?vFakt('vydaná'):r==='dosle'?vFakt('prijatá'):r==='financie'?vFin():r==='historia'?vHistoria():r==='pristupy'?vPristupy():r==='predplatne'?vPredplatne():r==='superadmin'?vSuper():r==='partie'?vPartie():r==='uchadzaci'?vUch():r==='doklady'?vDok():vDopyty();
   if(f==='fq'){const e=$('#fq');e.focus();e.setSelectionRange(e.value.length,e.value.length)}
 }
 window.addEventListener('hashchange',()=>render(true));
@@ -1720,5 +1720,5 @@ render();
 })();
 }
 </script>
-<script>function fitA4(){document.querySelectorAll('.a4w').forEach(w=>{const f=w.querySelector('.fak');if(!f)return;f.style.zoom=1;const z=Math.min(1,(w.clientWidth-4)/f.offsetWidth);f.style.zoom=z<1?z:''})}addEventListener('resize',fitA4);new MutationObserver(()=>requestAnimationFrame(fitA4)).observe(document.documentElement,{childList:true,subtree:true});</script><script src="/pristupy.js"></script><script src="/sync.js"></script></body>
+<script>function fitA4(){document.querySelectorAll('.a4w').forEach(w=>{const f=w.querySelector('.fak');if(!f)return;f.style.zoom=1;const z=Math.min(1,(w.clientWidth-4)/f.offsetWidth);f.style.zoom=z<1?z:''})}addEventListener('resize',fitA4);new MutationObserver(()=>requestAnimationFrame(fitA4)).observe(document.documentElement,{childList:true,subtree:true});</script><script src="/plans.js"></script><script src="/pristupy.js"></script><script src="/billing.js"></script><script src="/sync.js"></script></body>
 </html>
