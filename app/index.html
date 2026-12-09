@@ -493,6 +493,10 @@ function formP(p={}){
   <div><label>Zameranie (PV, KNX, rozvádzače…)</label><input name="zameranie" value="${esc(p.zameranie)}"></div>
   <div><label>Prvý deň turnusu na stavbe</label><input type="date" name="turnusOd" value="${esc(p.turnusOd)}"></div>
   <div><label>Dní na stavbe / dní doma</label><div style="display:flex;gap:6px"><input name="turnusNa" inputmode="numeric" value="${esc(p.turnusNa||10)}" aria-label="Dní na stavbe"><input name="turnusDoma" inputmode="numeric" value="${esc(p.turnusDoma||4)}" aria-label="Dní doma"></div></div></div>
+  <div style="margin-top:14px;padding:12px 14px;border:2px solid #5a31f4;border-radius:14px"><b>Ubytovanie partie</b><div class="note" style="margin:2px 0 6px">Vedúci aj pracovníci partie to uvidia v appke a pri zmene dostanú upozornenie.</div><div class="grid">
+   <div style="grid-column:1/-1"><label>Adresa ubytovania</label><input name="ubAdresa" value="${esc(p.ubAdresa)}" placeholder="ulica, PSČ, mesto"></div>
+   <div><label>Od</label><input type="date" name="ubOd" value="${esc(p.ubOd)}"></div><div><label>Do</label><input type="date" name="ubDo" value="${esc(p.ubDo)}"></div>
+   <div><label>Kontakt / kľúče</label><input name="ubKontakt" value="${esc(p.ubKontakt)}" placeholder="meno a telefón domáceho"></div><div><label>Poznámka</label><input name="ubPozn" value="${esc(p.ubPozn)}" placeholder="kód od dverí, parkovanie…"></div></div></div>
   <div id="pNew" style="display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px"><b>Nová stavba</b><div class="grid" style="margin-top:6px">
    <div><label>Firma (klient)</label><select name="nKl">${[...new Set(['TOP SPORT GmbH','Elektro Gernhardt GmbH',...C.stavby.map(x=>x.klient).filter(Boolean)])].map(k=>`<option>${esc(k)}</option>`).join('')}</select></div>
    <div><label>Ulica a číslo</label><input name="nUl" placeholder="napr. Schulstraße 8"></div><div><label>PSČ</label><input name="nPsc" inputmode="numeric"></div><div><label>Mesto</label><input name="nMe"></div>
@@ -1631,6 +1635,7 @@ document.addEventListener('submit',async e=>{
     else{const so=C.stavby.find(x=>x.id===v.stavbaId),op=C.partie.find(x=>x.id===id)||{};v.stavba=so?so.nazov:(op.stavbaId?'':(op.stavba||''))}
     for(const k of ['nKl','nUl','nPsc','nMe','nKr','nOd','nPo'])delete v[k];
     const vtel=String(v.vtel||'').trim();delete v.vtel;
+    {const op=C.partie.find(x=>x.id===id)||{};if(['ubAdresa','ubOd','ubDo','ubKontakt','ubPozn'].some(k=>String(v[k]||'')!==String(op[k]||''))){if(v.ubAdresa||v.ubOd)v.ubZmenene=new Date().toISOString()}else if(op.ubZmenene)v.ubZmenene=op.ubZmenene}
     if(String(v.veduci||'').startsWith('m:')){const mn=v.veduci.slice(2),mm=v.clenovia.find(m=>m.meno===mn)||{};v.veduciMeno=mn;v.veduciTel=vtel||mm.tel||'';v.veduci='p-'+id}
     else{delete v.veduciMeno;delete v.veduciTel}
     if(v.veduci&&!v.veduci.startsWith('p-')){const vd=C.nastavenia.find(y=>y.id==='veduci')||{},ids=(vd.ids||[]).includes(v.veduci)?vd.ids:[...(vd.ids||[]),v.veduci],tel=Object.assign({},vd.tel||{});if(vtel)tel[v.veduci]=vtel;await save('nastavenia','veduci',{ids,tel,zmenene:new Date().toISOString()})}
