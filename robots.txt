@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /hodiny/
+Sitemap: https://www.subby.eu/sitemap.xml
