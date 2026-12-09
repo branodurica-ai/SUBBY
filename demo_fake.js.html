@@ -11,4 +11,5 @@
  S.partie_info=/veduci/.test(location.search)?{u1:{meno:'Ján Novák',tel:'',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín'}}:{p1:{meno:'Peter Vedúci',tel:'+421 900 000 000',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín'}};
  window.claude={use:async n=>n==='db'?{collection:coll}:n==='user'?{id:async()=>'u1',isOwner:async()=>false}:{upload:async()=>({id:'x'})}};
 })();
-</script>
+</script><script>document.addEventListener('DOMContentLoaded',()=>{const v=/veduci/.test(location.search);const b=document.createElement('div');b.style.cssText='position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:#17162a;color:#fff;font:600 13px system-ui,sans-serif';
+b.innerHTML='<span style="opacity:.75">Ukážka · nič sa neukladá</span><a href="/hodiny/demo" style="padding:5px 12px;border-radius:999px;text-decoration:none;color:#fff;'+(v?'background:rgba(255,255,255,.12)':'background:#5a31f4')+'">Pracovník</a><a href="/hodiny/demo?veduci" style="padding:5px 12px;border-radius:999px;text-decoration:none;color:#fff;'+(v?'background:#5a31f4':'background:rgba(255,255,255,.12)')+'">Vedúci partie</a>';document.body.prepend(b)})</script>
