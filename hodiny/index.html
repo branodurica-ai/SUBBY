@@ -338,7 +338,7 @@ function vMe(){
   if(tab==='a1')return H2+vA1();
   if(tab==='odk')return H2+vOdkaz();
   if(tab==='tur'&&isV)return H2+vTur();
-  if(tab==='voz'&&isV)return H2+vServis();
+  if(tab==='voz'&&isV)return H2+vJazdy()+vServis();
   const E=ent(W).filter(e=>String(e.datum).startsWith(hm)),tot=E.reduce((a,e)=>a+n2(e.hodiny),0);
   const opt=allSt().map(s=>`<option value="${esc(s.id)}"${s.id===W.posledna?' selected':''}>${esc(s.nazov)}</option>`).join('');
   const P=myPartia(),lock=!isV&&P&&P.stavba;
@@ -386,6 +386,22 @@ function vDov(){
   <div class="acts"><button class="pri">Uložiť dovolenku</button></div></form>
   <div class="card" style="margin-top:14px"><h3>Moje dovolenky</h3>${L.length?L.map(d=>`<div class="day" data-d="${esc(d.id)}"><div><b>${esc(fd(d.od))} – ${esc(fd(d.do))}</b>${d.do<t?' <span class="note">prebehla</span>':''}${String(d.id).startsWith('d-')?'':SCHD[d.id]?(SCHD[d.id].stav==='ok'?' <span class="pill" style="background:#d9f2e3;color:#1d7a46">schválená</span>':' <span class="pill" style="background:#fbe1dd;color:#c0392b">zamietnutá</span>'+(SCHD[d.id].pozn?'<div class="note" style="margin:0">'+esc(SCHD[d.id].pozn)+'</div>':'')):' <span class="pill">čaká na schválenie</span>'}${d.poznamka?'<div class="note" style="margin:0">'+esc(d.poznamka)+'</div>':''}</div><span></span>${String(d.id).startsWith('d-')?'<span class="pill">zadalo vedenie</span>':SCHD[d.id]&&SCHD[d.id].stav==='ok'?'<span></span>':'<button data-a="delD">Zmazať</button>'}</div>`).join(''):'<div class="note">Zatiaľ žiadna dovolenka.</div>'}</div>`;
 }
+function lastKm(aid){let m=0;for(const j of Object.values((W&&W.jazdy)||{}))if(j.auto===aid&&+j.kmDo>m)m=+j.kmDo;const a=AUTA.find(x=>x.id===aid);if(a&&+a.km>m)m=+a.km;return m||''}
+function vJazdy(){
+  const J=objL(W.jazdy).sort((a,b)=>String(b.datum+b.kmDo).localeCompare(String(a.datum+a.kmDo))).slice(0,15);
+  const au=W.jAuto||W.auto||(AUTA[0]||{}).id||'';const kmS=lastKm(au);
+  const miesta=['Ubytovanie','Domov'].concat(allSt().map(s=>s.nazov));
+  return `<form class="card" id="fJz" style="margin-bottom:14px"><h3>Kniha jázd – zapísať jazdu</h3><div class="note" style="margin-bottom:6px">Po každej jazde zapíš, kam si išiel a stav tachometra. Na konci mesiaca z toho firma dostane hotovú knihu jázd.</div>
+  <datalist id="mstL">${miesta.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div class="grid ug">
+  <div><label>Auto</label><select name="auto" id="jzAuto" required>${AUTA.length?AUTA.map(a=>`<option value="${esc(a.id)}"${a.id===au?' selected':''}>${esc(a.spz)} · ${esc(a.model)}</option>`).join(''):'<option value="">— firma ešte nezadala autá —</option>'}</select></div>
+  <div><label>Dátum</label><input type="date" name="datum" required value="${today()}"></div>
+  <div><label>Odkiaľ</label><input name="odkial" list="mstL" required placeholder="napr. Ubytovanie"></div>
+  <div><label>Kam</label><input name="kam" list="mstL" required placeholder="napr. ${esc((allSt()[0]||{}).nazov||'stavba')}"></div>
+  <div><label>Stav km na začiatku</label><input name="kmOd" id="jzOd" inputmode="numeric" required value="${esc(kmS)}"></div>
+  <div><label>Stav km na konci</label><input name="kmDo" inputmode="numeric" required></div>
+  <div style="grid-column:1/-1"><label>Účel jazdy</label><select name="ucel">${['Cesta na stavbu','Cesta zo stavby','Nákup materiálu','Servis / STK','Cesta domov (turnus)','Iné služobné'].map(x=>`<option>${x}</option>`).join('')}</select></div></div>
+  <div class="acts"><button class="pri">Uložiť jazdu</button></div>
+  ${J.length?'<div style="margin-top:10px">'+J.map(j=>`<div class="day" data-jz="${esc(j.id)}"><div><b>${esc(fd(j.datum))} · ${esc(j.spz||'')}</b><div class="note" style="margin:0">${esc(j.odkial)} → ${esc(j.kam)} · ${esc(j.ucel||'')}</div></div><b>${(+j.kmDo-+j.kmOd).toLocaleString('sk-SK')} km</b><button type="button" data-a="delJz">Zmazať</button></div>`).join('')+'</div>':''}</form>`}
 function vServis(){
   const S=objL(W.servisy).sort((a,b)=>String(b.vytvorene).localeCompare(String(a.vytvorene)));
   const hot=s=>{const a=AUTA.find(x=>x.id===s.auto);return !!(a&&(a.sv||[]).includes(s.id))};
@@ -456,7 +472,8 @@ const KRK={'Slovensko':'SK','Česká republika':'CZ','Nemecko':'DE','Poľsko':'P
 document.addEventListener('change',e=>{const t=e.target;if(t.name!=='stat'||!t.closest('#fU'))return;const k=KRK[t.value];if(!k)return;const f=t.closest('form'),ib=f.elements.iban,ic=f.elements.icdph;
   const v=String(ib.value||'').replace(/\s/g,'').toUpperCase();if(/^[A-Z]{0,2}$/.test(v))ib.value=k;else if(v.slice(0,2)!==k)toast('Pozor: IBAN začína '+v.slice(0,2)+', ale štát je '+t.value+'. Skontroluj, či je to správny účet.');ib.placeholder=k+'..';
   if(ic){const w=String(ic.value||'').trim().toUpperCase();if(/^[A-Z]{1,2}$/.test(w))ic.value=k;ic.placeholder=k+'..'}});
-document.addEventListener('change',async e=>{  if(e.target.id==='ptSt'){try{await setPartiaStavba(e.target.value);toast('Stavba partie nastavená.')}catch(err){toast('Nepodarilo sa: '+(err.message||err.code))}return}
+document.addEventListener('change',async e=>{  if(e.target.id==='jzAuto'){const o=document.getElementById('jzOd');if(o)o.value=lastKm(e.target.value);return}
+  if(e.target.id==='ptSt'){try{await setPartiaStavba(e.target.value);toast('Stavba partie nastavená.')}catch(err){toast('Nepodarilo sa: '+(err.message||err.code))}return}
   if(e.target.id==='hm'){hm=e.target.value;render(true)}
   if(e.target.dataset&&e.target.dataset.ved!=null&&owner){const id=e.target.dataset.ved,on=e.target.checked,L=VED.filter(x=>x!==id);if(on)L.push(id);try{await db.collection('ciselnik').doc('veduci').set({ids:L});VED=L;toast(on?'Označený ako vedúci.':'Už nie je vedúci.')}catch(err){e.target.checked=!on;toast('Uloženie zlyhalo: '+(err.message||err.code))}}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -482,6 +499,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(A==='firmaReset'){FIRMA=Object.assign({},FIRMA,{podpis:''});render(true);return}
   if(b.dataset.a==='delA1'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const id=b.closest('[data-a1]').dataset.a1,o=Object.assign({},W.a1);delete o[id];try{await saveMe({a1:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
   if(b.dataset.a==='delPod'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const id=b.closest('[data-pod]').dataset.pod,o=Object.assign({},W.podnety);delete o[id];try{await saveMe({podnety:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
+  if(b.dataset.a==='delJz'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const id=b.closest('[data-jz]').dataset.jz,o=Object.assign({},W.jazdy);delete o[id];try{await saveMe({jazdy:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
   if(b.dataset.a==='delS'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const id=b.closest('[data-sv]').dataset.sv,o=Object.assign({},W.servisy);delete o[id];try{await saveMe({servisy:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
   if(b.dataset.a==='delD'||b.dataset.a==='delT'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const isD=b.dataset.a==='delD',key=isD?'dovolenky':'hlasenia',id=b.closest(isD?'[data-d]':'[data-h]').dataset[isD?'d':'h'],o=Object.assign({},W[key]);delete o[id];try{await saveMe({[key]:o});render(true);toast('Zmazané.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}return}
   if(b.dataset.a==='del'){if(b.textContent!=='Naozaj?'){b.textContent='Naozaj?';return}const k=b.closest('[data-k]').dataset.k,dni=Object.assign({},W.dni);delete dni[k];try{await saveMe({dni});render(true);toast('Deň zmazaný.')}catch(err){toast('Nepodarilo sa zmazať: '+(err.message||err.code))}}});
@@ -517,6 +535,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     if(allSt().some(x=>String(x.nazov).toLowerCase()===nazov.toLowerCase())){toast('Táto stavba už v zozname je.');return}
     const id='p-'+Date.now().toString(36);const o={nazov,klient:kl,adresa:ul+', '+(ps?ps+' ':'')+me,mesto:me,od:v.od||today(),poznamka:String(v.poznamka||'').trim(),pridal:W.meno||'',uid,pridane:new Date().toISOString().slice(0,16)};
     try{await db.collection('nove_stavby').doc(id).set(o);STN=STN.concat([Object.assign({id},o)]);await saveMe({posledna:id});try{await setPartiaStavba(id)}catch(_){}tab='hod';render(true);toast('Stavba pridaná: '+nazov+'. Pracovníci ju už vidia.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}return}
+  if(f.id==='fJz'){const au=AUTA.find(a=>a.id===v.auto);const num=x=>Math.round(n2(String(x||'').replace(/[^\d,.]/g,'')));const od=num(v.kmOd),dk=num(v.kmDo);
+    if(!au){toast('Vyber auto.');return}if(!v.datum){toast('Zadaj dátum.');return}if(!String(v.odkial||'').trim()||!String(v.kam||'').trim()){toast('Zadaj odkiaľ a kam.');return}
+    if(!(od>0)||!(dk>od)){toast('Stav km na konci musí byť väčší ako na začiatku.');return}if(dk-od>2500){toast('Jazda dlhšia ako 2 500 km? Skontroluj stav tachometra.');return}
+    const id='j'+Date.now().toString(36);try{await saveMe({jAuto:au.id,jazdy:Object.assign({},W.jazdy,{[id]:{auto:au.id,spz:au.spz||'',datum:v.datum,odkial:String(v.odkial).trim(),kam:String(v.kam).trim(),ucel:v.ucel||'',kmOd:od,kmDo:dk,vodic:W.meno||'',zapisane:new Date().toISOString()}})});render(true);toast('Jazda uložená: '+(dk-od)+' km.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}return}
   if(f.id==='fPod'){const tx=String(v.text||'').trim();if(!tx){toast('Napíš odkaz.');return}const id='o'+Date.now().toString(36);try{await saveMe({podnety:Object.assign({},W.podnety,{[id]:{text:tx.slice(0,2000),cas:new Date().toISOString()}})});render(true);toast('Ďakujeme, odkaz sme dostali.')}catch(err){toast('Odoslanie zlyhalo: '+(err.message||err.code))}return}
   if(f.id==='fSv'){const au=AUTA.find(a=>a.id===v.auto),popis=String(v.popis||'').trim();if(!au){toast('Vyber auto.');return}if(!popis){toast('Napíš, čo sa deje s autom.');return}
     const id='s'+Date.now().toString(36),km=Math.round(n2(String(v.km||'').replace(/[^\d,.]/g,'')));

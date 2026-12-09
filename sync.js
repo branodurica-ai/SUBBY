@@ -42,7 +42,7 @@
         if(!eq({meno:cur.meno||'',tel:cur.tel||'',stavba:cur.stavba||'',stavbaNazov:cur.stavbaNazov||''},want))put(w('partie_info').doc(p.veduci),Object.assign(want,{zmenene:now()}))}
       for(const id of Object.keys(PI))if(!ids.includes(id)&&!pIds.has(id))del(w('partie_info').doc(id));
       // 1 – hodiny pracovníkov → vedenie
-      for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene','podnety'])if(x[k]!==undefined)want[k]=x[k];
+      for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene','podnety','jazdy'])if(x[k]!==undefined)want[k]=x[k];
         const cur=(D.vykazy||{})[id];if(!cur||Object.keys(want).some(k=>!eq(cur[k],want[k])))put(d('vykazy').doc(id),want)}
       // 2 – faktúry pracovníkov
       const FK=D.faktury||{};const seen=new Set();
@@ -68,6 +68,7 @@
        for(const [aid,T] of Object.entries(AT2))if(T._new)put(d('auta').doc(aid),{terminy:T.slice()},true)}
       // 5 – km áut
       const km={};for(const x of Object.values(V))for(const e of Object.values(x.dni||{}))if(e.auto&&+e.km>0){const c=km[e.auto];if(!c||e.datum>c.kmDatum||(e.datum===c.kmDatum&&+e.km>c.km))km[e.auto]={km:+e.km,kmDatum:e.datum,kmZapisal:x.meno||''}}
+      for(const x of Object.values(V))for(const j of Object.values(x.jazdy||{}))if(j.auto&&+j.kmDo>0){const c=km[j.auto];if(!c||j.datum>c.kmDatum||(j.datum===c.kmDatum&&+j.kmDo>c.km))km[j.auto]={km:+j.kmDo,kmDatum:j.datum,kmZapisal:x.meno||''}}
       for(const [aid,k] of Object.entries(km)){const a=(D.auta||{})[aid];if(a&&(!a.km||+a.km<k.km||String(a.kmDatum||'')<k.kmDatum))put(d('auta').doc(aid),k,true)}
       // 5b – A1 a potvrdenia
       for(const [uid,x] of Object.entries(V))for(const [k,a] of Object.entries(x.a1||{})){const did='w-'+uid+'-'+k,cur=(D.a1||{})[did];
@@ -76,7 +77,7 @@
         else{const ch={};for(const f of ['druh','od','do','krajina'])if(cur[f]!==a[f])ch[f]=a[f]||'';if(sub&&(!cur.subor||cur.subor.zdrojId!==sub.id))ch.subor=sub;if(Object.keys(ch).length)put(d('a1').doc(did),ch,true)}}
       // 6 – zoznamy pre pracovníkov
       const L={stavby:Object.entries(S2).filter(([,s])=>s.stav!=='Ukončená').map(([id,s])=>({id,nazov:s.nazov||''})).sort((a,b)=>a.nazov.localeCompare(b.nazov)),
-        auta:Object.entries(D.auta||{}).map(([id,a])=>({id,spz:a.spz||'',model:a.model||'',sv:(a.terminy||[]).filter(q=>q&&q.hid&&q.hotovo).map(q=>q.hid)})),
+        auta:Object.entries(D.auta||{}).map(([id,a])=>({id,spz:a.spz||'',model:a.model||'',km:+a.km||0,sv:(a.terminy||[]).filter(q=>q&&q.hid&&q.hotovo).map(q=>q.hid)})),
         ludia:Object.entries(V).filter(([,x])=>x.meno).map(([id,x])=>({id,meno:x.meno})).sort((a,b)=>a.meno.localeCompare(b.meno))};
       for(const [k,z] of Object.entries(L))if(!eq(((W.ciselnik||{})[k]||{}).zoznam,z))put(w('ciselnik').doc(k),{zoznam:z});
       // zápis po dávkach

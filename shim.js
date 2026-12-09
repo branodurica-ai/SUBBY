@@ -177,7 +177,7 @@
     try{
       if(b.id==='fakPdf'){const root=b.closest('#fakOv')||document;const el=root.querySelector('#printArea')||root.querySelector('.a4w')||root.querySelector('.fak');
         const tx=(el&&el.innerText)||'';const m=tx.match(/(Faktúra|Faktura|Rechnung)\s*(?:č\.|Nr\.)?\s*([^\s]+)/i);const z=/zmluv|smlouv|Vertrag/i.test(tx.slice(0,400))&&!m;
-        await pdf(el,m?('Faktura '+m[2]):z?'Zmluva':'Dokument',false)}
+        const kj=tx.match(/^\s*Kniha jázd\s+(\S+)[\s\S]*?(\d{2}\/\d{4})/);await pdf(el,kj?('Kniha jazd '+kj[1]+' '+kj[2].replace('/','-')):m?('Faktura '+m[2]):z?'Zmluva':'Dokument',false)}
       else if(b.id==='prtPdf2'){const card=b.closest('.card');const y=((document.querySelector('#view h2')||{}).textContent||'').match(/\d{4}/);const box=document.createElement('div');box.style.cssText='padding:24px 28px;font:14px/1.55 system-ui,sans-serif';const pre=card.querySelector('#frep');box.innerHTML='<h2 style="margin:0 0 14px;font-size:20px">Übersicht Bautätigkeiten in Deutschland '+(y?y[0]:'')+'</h2>';const p2=pre.cloneNode(true);p2.style.cssText='white-space:pre-wrap;font:13px/1.55 system-ui,sans-serif;margin:0;background:none;padding:0';box.appendChild(p2);await pdf(box,'Freistellung Uebersicht '+(y?y[0]:''),false)}
       else if(b.id==='prtPdf'){const h=document.querySelector('#view h2');await pdf(document.getElementById('view'),(h?h.textContent:'Freistellung prehlad stavieb'),false)}
       else if(b.id==='tjlPdf'){const el=document.querySelector('#tjl .tjpage');const y=(document.querySelector('#tjl .tjbar b')||{}).textContent||'';await pdf(el,'Prehlad stavieb tabulka '+(y.match(/\d{4}/)||[''])[0],true)}

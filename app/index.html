@@ -399,7 +399,7 @@ function vAuta(){
   ${c.poznamka?'<div class="note">'+esc(c.poznamka)+'</div>':''}
   ${(c.terminy||[]).length?'<ul class="ulist">'+(c.terminy||[]).map((t,i)=>`<li data-id="${esc(c.id)}" data-i="${i}" style="${t.hotovo?'opacity:.55;text-decoration:line-through':''}">${esc(t.typ)} · ${esc(fd(t.datum))}${t.cas?' '+esc(t.cas):''}${t.miesto?' · '+esc(t.miesto):''}${t.poznamka?' · '+esc(t.poznamka):''} <button data-a="delT" style="min-height:32px;padding:0 8px">✕</button></li>`).join('')+'</ul>':''}
   <div id="formT-${esc(c.id)}"></div>
-  <div class="acts"><button class="pri" data-a="addT">+ Termín (STK, EK, servis…)</button><button data-a="editA">Upraviť</button><button data-a="delA">Zmazať</button></div></article>`}).join('')+'</div>'
+  <div class="acts"><button class="pri" data-a="addT">+ Termín (STK, EK, servis…)</button><button data-a="kniha">Kniha jázd</button><button data-a="editA">Upraviť</button><button data-a="delA">Zmazať</button></div></article>`}).join('')+'</div>'
   :'<div class="empty">Zatiaľ žiadne auto. Pridajte firemné autá a appka vás upozorní pred STK, poistením a známkou.</div>'}`;
 }
 function formA(c={}){
@@ -1348,6 +1348,28 @@ function fakHtmlK(f){const d=f.doklad||{},P='#5a31f4',kadr=d.klientAdresa||KADR[
   <div class="g2" style="border-top:1px solid #e8e6f1;margin-top:24px;padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
     <div>${lab('BANKVERBINDUNG')}<table style="border-collapse:collapse">${tr('IBAN:','<span style="white-space:nowrap">'+EQB.iban+'</span>',1)}${tr('BIC/SWIFT:',EQB.bic)}${tr('Bank:',EQB.banka)}${tr('Verwendungszweck:','Rechnung '+esc(f.cislo),1)}</table></div>
     <div style="color:#555">${ODB.nazov}<br>${ODB.email} · ${ODB.tel}<br>Handelsregister: ${EQB.sz}</div></div></div>`}
+function knihaRows(aid,ym){const R=[];
+  for(const w of C.vykazy){for(const j of Object.values(w.jazdy||{}))if(j&&j.auto===aid&&String(j.datum).startsWith(ym))R.push({datum:j.datum,vodic:j.vodic||w.meno||'',odkial:j.odkial||'',kam:j.kam||'',ucel:j.ucel||'',od:+j.kmOd||0,do:+j.kmDo||0,typ:'j'});
+    for(const e of Object.values(w.dni||{}))if(e&&e.auto===aid&&+e.km>0&&String(e.datum).startsWith(ym))R.push({datum:e.datum,vodic:w.meno||'',odkial:'',kam:e.stavbaNazov||'',ucel:'Stav tachometra pri zápise hodín',od:0,do:+e.km,typ:'s'})}
+  const J=R.filter(r=>r.typ==='j');const S=R.filter(r=>r.typ==='s'&&!J.some(j=>j.datum===r.datum&&j.do>=r.do));
+  return J.concat(S).sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||(a.do-b.do))}
+function knihaHtml(aid,ym){const c=C.auta.find(x=>x.id===aid)||{},R=knihaRows(aid,ym),F=window.__EQB||{};
+  const [y,m]=ym.split('-');const nf=n=>Number(n||0).toLocaleString('sk-SK');let prev=null,tot=0,gap=0;const rows=[];
+  for(const r of R){if(prev!==null&&r.typ==='j'&&r.od>prev){const g=r.od-prev;gap+=g;rows.push(`<tr style="background:#fff4d6"><td colspan="7" style="padding:4px 6px;color:#8a5a00">⚠ Nezapísaná jazda: ${nf(g)} km medzi stavom ${nf(prev)} a ${nf(r.od)}</td></tr>`)}
+    const km=r.typ==='j'?r.do-r.od:0;tot+=km;
+    rows.push(`<tr><td>${esc(fd(r.datum))}</td><td>${esc(r.vodic)}</td><td>${r.typ==='j'?esc(r.odkial)+' → '+esc(r.kam):esc(r.kam)}</td><td>${esc(r.ucel)}</td><td style="text-align:right">${r.typ==='j'?nf(r.od):''}</td><td style="text-align:right">${nf(r.do)}</td><td style="text-align:right"><b>${r.typ==='j'?nf(km):''}</b></td></tr>`);
+    if(r.do>(prev||0))prev=r.do}
+  const st=R.find(r=>r.typ==='j');const start=st?st.od:(R[0]?R[0].do:0);
+  return `<div class="fak" style="font-size:12px"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:22px;font-weight:800">Kniha jázd</div><div style="font-size:14px;margin-top:4px"><b>${esc(c.spz||'')}</b> · ${esc(c.model||'')}</div></div><div style="text-align:right"><b>${esc(m+'/'+y)}</b><div>${esc(F.nazov||'')}</div></div></div>
+  <table class="fit" style="width:100%;border-collapse:collapse;margin-top:16px"><thead><tr style="border-bottom:2px solid #17162a;text-align:left"><th>Dátum</th><th>Vodič</th><th>Trasa</th><th>Účel</th><th style="text-align:right">Km od</th><th style="text-align:right">Km do</th><th style="text-align:right">Najazdené</th></tr></thead>
+  <tbody>${rows.join('')||'<tr><td colspan="7" style="padding:14px 0;color:#6e6c85">V tomto mesiaci nie sú pri aute zapísané žiadne jazdy.</td></tr>'}</tbody></table>
+  <table style="margin-top:16px;margin-left:auto"><tr><td>Stav tachometra na začiatku:</td><td style="text-align:right;padding-left:18px"><b>${nf(start)} km</b></td></tr><tr><td>Stav tachometra na konci:</td><td style="text-align:right;padding-left:18px"><b>${nf(prev||start)} km</b></td></tr><tr><td>Najazdené v zapísaných jazdách:</td><td style="text-align:right;padding-left:18px"><b>${nf(tot)} km</b></td></tr>${gap?`<tr><td style="color:#8a5a00">Nezapísané km:</td><td style="text-align:right;padding-left:18px;color:#8a5a00"><b>${nf(gap)} km</b></td></tr>`:''}</table>
+  <div style="margin-top:28px;color:#6e6c85;font-size:10.5px">Vygenerované v SUBBY z jázd zapísaných vodičmi. Požiadavky na knihu jázd si overte s účtovníkom.</div></div>`}
+function openKniha(aid){const now=new Date();let ym=now.toISOString().slice(0,7);const c=C.auta.find(x=>x.id===aid)||{};
+  openDoc(knihaHtml(aid,ym),'Kniha jazd '+(c.spz||'')+' '+ym);const o=document.getElementById('fakOv');if(!o)return;const bar=o.querySelector('.bar2');
+  const ms=[];for(let i=0;i<13;i++){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+  const sel=document.createElement('select');sel.setAttribute('aria-label','Mesiac');sel.style.cssText='margin-left:auto;max-width:160px';sel.innerHTML=ms.map(x=>`<option value="${x}">${x.slice(5)}/${x.slice(0,4)}</option>`).join('');bar.appendChild(sel);
+  sel.addEventListener('change',()=>{o.querySelector('.a4w').innerHTML=knihaHtml(aid,sel.value);if(typeof fitA4==='function')try{fitA4()}catch(_){}})}
 function openDoc(html,title){const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<div class="bar2"><button class="pri" id="fakPdf">Stiahnuť PDF</button><button id="fakPr">Vytlačiť</button><button id="fakX">Zavrieť</button></div><div class="a4w" style="max-width:820px;margin:0 auto">${html}</div>`;
   o.addEventListener('click',e=>{if(e.target.id==='fakX'||e.target===o){o.remove();document.body.classList.remove('fakp')}if(e.target.id==='fakPr'){const t0=document.title;document.title=title;document.body.classList.add('fakp');try{window.print()}catch(_){toast('Tlač tu nie je povolená – otvorte SUBBY v novom okne.')}setTimeout(()=>{document.title=t0;document.body.classList.remove('fakp')},800)}});
   document.body.appendChild(o);if(typeof fitA4==='function')try{fitA4()}catch(_){}}
@@ -1528,6 +1550,7 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
   if(a==='doneT'||a==='delT'){const row=b.closest('[data-i]'),i=+row.dataset.i,car=C.auta.find(x=>x.id===id),T=(car.terminy||[]).map(t=>Object.assign({},t));
     if(a==='delT'){if(b.textContent!=='Zmazať?'){b.textContent='Zmazať?';return}if(T[i].hid)T[i].hotovo=true;else T.splice(i,1)}else T[i].hotovo=true;
     await patch('auta',id,{terminy:T});if(a==='doneT')toast('Vybavené. Ak išlo o STK alebo EK, upravte pri aute novú platnosť.');return}
+  if(a==='kniha'){openKniha(id);return}
   if(a==='editA'){$('#formA').innerHTML=formA(C.auta.find(x=>x.id===id));window.scrollTo({top:0,behavior:'smooth'})}
   if(a==='freiHide'){if(b.textContent!=='Naozaj odstrániť?'){b.textContent='Naozaj odstrániť?';return}await patch('stavby',id,{freiSkryt:true});toast('Stavba je odstránená z prehľadu. Vrátiť ju môžete dole na stránke.');return}
   if(a==='freiShow'){await patch('stavby',id,{freiSkryt:false});toast('Stavba je späť v prehľade.');return}
