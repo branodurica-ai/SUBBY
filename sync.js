@@ -2,7 +2,7 @@
    Je to tá istá logika, ktorú predtým robila hodinová úloha, len hneď pri každej zmene. */
 (function(){
   const SRC=['vykazy','schvalenia','ciselnik','partie_info','nove_stavby','zmluvy'];      // w_* (pracovníci)
-  const DST=['schvalenia','dovolenky','nastavenia','partie','vykazy','faktury','zmluvy','turnusy','stavby','auta','a1']; // vedenie
+  const DST=['schvalenia','dovolenky','nastavenia','partie','vykazy','faktury','zmluvy','turnusy','stavby','auta','a1','naradie']; // vedenie
   const W={},D={},got=new Set();let F=null,timer=null,busy=false;
   const st=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
   const eq=(a,b)=>st(a===undefined?null:a)===st(b===undefined?null:b);
@@ -66,6 +66,11 @@
         const T=AT2[s.auto]||(AT2[s.auto]=(a.terminy||[]).slice());if(T.some(q=>q&&q.hid===hid))continue;
         T.push({typ:s.typ||'Servis',datum:s.datum||now().slice(0,10),cas:'',miesto:'',poznamka:'Nahlásil '+(x.meno||'vedúci')+': '+(s.popis||'')+(s.km?' · '+s.km+' km':'')+(s.stoji?' · AUTO STOJÍ':''),hotovo:false,hid,nahlasil:x.meno||'',stoji:!!s.stoji,vytvorene:s.vytvorene||now(),zdroj:'vykaz'});AT2[s.auto]._new=true}
        for(const [aid,T] of Object.entries(AT2))if(T._new)put(d('auta').doc(aid),{terminy:T.slice()},true)}
+      // 4d – servis náradia nahlásený vedúcim
+      {const NT={};for(const x of Object.values(V))for(const [hid,s] of Object.entries(x.servisyN||{})){const a=(D.naradie||{})[s.nar];if(!a)continue;
+        const T=NT[s.nar]||(NT[s.nar]=(a.terminy||[]).slice());if(T.some(q=>q&&q.hid===hid))continue;
+        T.push({typ:s.typ||'Servis',datum:s.datum||now().slice(0,10),poznamka:'Nahlásil '+(x.meno||'vedúci')+': '+(s.popis||'')+(s.stoji?' · NEDÁ SA POUŽÍVAŤ':''),hotovo:false,hid,nahlasil:x.meno||'',stoji:!!s.stoji,vytvorene:s.vytvorene||now(),zdroj:'vykaz'});NT[s.nar]._new=true}
+       for(const [nid,T] of Object.entries(NT))if(T._new)put(d('naradie').doc(nid),{terminy:T.slice()},true)}
       // 5 – km áut
       const km={};for(const x of Object.values(V))for(const e of Object.values(x.dni||{}))if(e.auto&&+e.km>0){const c=km[e.auto];if(!c||e.datum>c.kmDatum||(e.datum===c.kmDatum&&+e.km>c.km))km[e.auto]={km:+e.km,kmDatum:e.datum,kmZapisal:x.meno||''}}
       for(const x of Object.values(V))for(const j of Object.values(x.jazdy||{}))if(j.auto&&+j.kmDo>0){const c=km[j.auto];if(!c||j.datum>c.kmDatum||(j.datum===c.kmDatum&&+j.kmDo>c.km))km[j.auto]={km:+j.kmDo,kmDatum:j.datum,kmZapisal:x.meno||''}}
@@ -78,6 +83,7 @@
       // 6 – zoznamy pre pracovníkov
       const L={stavby:Object.entries(S2).filter(([,s])=>s.stav!=='Ukončená').map(([id,s])=>({id,nazov:s.nazov||''})).sort((a,b)=>a.nazov.localeCompare(b.nazov)),
         auta:Object.entries(D.auta||{}).map(([id,a])=>({id,spz:a.spz||'',model:a.model||'',km:+a.km||0,sv:(a.terminy||[]).filter(q=>q&&q.hid&&q.hotovo).map(q=>q.hid)})),
+        naradie:Object.entries(D.naradie||{}).map(([id,a])=>({id,nazov:a.nazov||'',cislo:a.cislo||'',partia:a.partia||'',veduci:((D.partie||{})[a.partia]||{}).veduci||'',stav:a.stav||'V poriadku',sv:(a.terminy||[]).filter(q=>q&&q.hid&&q.hotovo).map(q=>q.hid)})).sort((a,b)=>a.nazov.localeCompare(b.nazov)),
         ludia:Object.entries(V).filter(([,x])=>x.meno).map(([id,x])=>({id,meno:x.meno})).sort((a,b)=>a.meno.localeCompare(b.meno))};
       for(const [k,z] of Object.entries(L))if(!eq(((W.ciselnik||{})[k]||{}).zoznam,z))put(w('ciselnik').doc(k),{zoznam:z});
       // zápis po dávkach

@@ -257,7 +257,7 @@ body.tjon{overflow:hidden}
 
 <script>
 {
-const C={dopyty:[],partie:[],doma:[],auta:[],uchadzaci:[],doklady:[],stavby:[],faktury:[],turnusy:[],vykazy:[],pracovnici:[],ciselnik:[],dovolenky:[],zmluvy:[],nastavenia:[],schvalenia:[],a1:[]};let fy=new Date().getFullYear(),ftyp='Všetky';window.addEventListener('hashchange',()=>{ftyp='Všetky'});
+const C={dopyty:[],partie:[],doma:[],auta:[],naradie:[],uchadzaci:[],doklady:[],stavby:[],faktury:[],turnusy:[],vykazy:[],pracovnici:[],ciselnik:[],dovolenky:[],zmluvy:[],nastavenia:[],schvalenia:[],a1:[]};let fy=new Date().getFullYear(),ftyp='Všetky';window.addEventListener('hashchange',()=>{ftyp='Všetky'});
 let db=null,sample=null,mcp=null,assets=null,desk=null,instSt='',ready={},open=new Set(),filt={stav:'Aktívne',q:''};
 const STAVY=['Nové','Zaujímavé','Odpovedané','Ponuka poslaná','Získané','Zamietnuté','Prepadlo'];
 const ACTIVE=['Nové','Zaujímavé','Odpovedané','Ponuka poslaná'];
@@ -402,6 +402,33 @@ function vAuta(){
   <div class="acts"><button class="pri" data-a="addT">+ Termín (STK, EK, servis…)</button><button data-a="kniha">Kniha jázd</button><button data-a="editA">Upraviť</button><button data-a="delA">Zmazať</button></div></article>`}).join('')+'</div>'
   :'<div class="empty">Zatiaľ žiadne auto. Pridajte firemné autá a appka vás upozorní pred STK, poistením a známkou.</div>'}`;
 }
+const NST=['V poriadku','V servise','Poškodené','Stratené','Vyradené'];
+function vNaradie(){
+  const L=C.naradie.slice().sort((a,b)=>String(a.nazov).localeCompare(String(b.nazov)));
+  const T=L.flatMap(c=>(c.terminy||[]).map((t,i)=>({c,t,i}))).filter(x=>!x.t.hotovo);
+  return `<div class="bar"><h2>Náradie (${L.length})</h2><button class="pri" id="addN">+ Pridať náradie</button></div>
+  <div id="formN"></div>
+  ${T.length?`<div class="card" style="margin-bottom:12px;border:2px solid #5a31f4"><h3>Nahlásený servis (${T.length})</h3><div class="list" style="margin-top:8px">${T.map(x=>`<div class="row" data-nid="${esc(x.c.id)}" data-i="${x.i}"><b>${esc(x.c.nazov)}</b><span class="pill ${x.t.stoji?'p-bad':'p-new'}">${esc(x.t.typ||'Servis')}</span><span class="meta">${esc(fd(x.t.datum))} · ${esc(x.t.poznamka||'')}</span><button data-a="doneN">Vybavené</button></div>`).join('')}</div></div>`:''}
+  ${L.length?'<div class="list">'+L.map(c=>{const p=C.partie.find(x=>x.id===c.partia),s=C.stavby.find(x=>x.id===c.stavba),n=days(c.reviziaDo);
+  return `<article class="card" data-nid="${esc(c.id)}" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><div class="row"><h3>${esc(c.nazov)}</h3>${c.cislo?`<span class="meta">č. ${esc(c.cislo)}</span>`:''}<span class="pill ${c.stav&&c.stav!=='V poriadku'?'p-bad':'p-ok'}">${esc(c.stav||'V poriadku')}</span></div>
+  <div class="meta">${c.kto?'Má ho: <b>'+esc(c.kto)+'</b> · ':''}${p?'partia '+esc(p.nazov)+' · ':''}${s?'stavba '+esc(s.nazov):esc(c.kde||'miesto neuvedené')}</div>
+  ${n!==null?`<div class="acts" style="margin-top:8px"><span class="pill ${n<0?'p-bad':n<=30?'p-new':'p-ok'}">Revízia ${n<0?'prepadla':n<=30?'o '+n+' dní':'do '+esc(fd(c.reviziaDo))}</span></div>`:''}
+  ${c.poznamka?'<div class="note">'+esc(c.poznamka)+'</div>':''}
+  ${(c.terminy||[]).filter(t=>t.hotovo).length?'<ul class="ulist">'+(c.terminy||[]).filter(t=>t.hotovo).slice(-3).map(t=>`<li style="opacity:.55;text-decoration:line-through">${esc(t.typ)} · ${esc(fd(t.datum))} · ${esc(t.poznamka||'')}</li>`).join('')+'</ul>':''}
+  <div class="acts"><button data-a="editN">Upraviť</button><button data-a="delN">Zmazať</button></div></article>`}).join('')+'</div>'
+  :'<div class="empty">Zatiaľ žiadne náradie. Pridajte vŕtačky, meracie prístroje, lešenie… a priraďte ich partiám. Vedúci partie potom nahlási servis priamo z appky.</div>'}`}
+function formN(c={}){
+  return `<form class="card" id="fN" style="margin-bottom:14px"><h3>${c.id?'Upraviť náradie':'Nové náradie'}</h3><div class="grid">
+  <div><label>Názov</label><input name="nazov" required value="${esc(c.nazov)}" placeholder="napr. Hilti TE 30 vŕtacie kladivo"></div>
+  <div><label>Inventárne / sériové číslo</label><input name="cislo" value="${esc(c.cislo)}"></div>
+  <div><label>Kto ho má</label><input name="kto" value="${esc(c.kto)}"></div>
+  <div><label>Partia</label><select name="partia"><option value="">—</option>${C.partie.map(p=>`<option value="${esc(p.id)}"${p.id===c.partia?' selected':''}>${esc(p.nazov)}</option>`).join('')}</select></div>
+  <div><label>Stavba</label><select name="stavba"><option value="">—</option>${C.stavby.map(s=>`<option value="${esc(s.id)}"${s.id===c.stavba?' selected':''}>${esc(s.nazov)}</option>`).join('')}</select></div>
+  <div><label>Kde je (ak nie na stavbe)</label><input name="kde" value="${esc(c.kde)}" placeholder="sklad, servis…"></div>
+  <div><label>Stav</label><select name="stav">${NST.map(x=>`<option${x===(c.stav||'V poriadku')?' selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label>Revízia platí do</label><input type="date" name="reviziaDo" value="${esc(c.reviziaDo)}"></div></div>
+  <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka" value="${esc(c.poznamka)}"></div>
+  <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(c.id)}"></form>`}
 function formA(c={}){
   return `<form class="card" id="fA" style="margin-bottom:14px"><h3>${c.id?'Upraviť auto':'Nové auto'}</h3><div class="grid">
   <div><label>ŠPZ</label><input name="spz" required value="${esc(c.spz)}"></div>
@@ -905,7 +932,7 @@ function formDv(){
   <div class="note">Ak vyberiete človeka z appky pracovníkov, dovolenku hneď uvidí vo svojej appke.</div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div></form>`;
 }
-const GROUPS_ALL=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','K dispozícii'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Vozidlá',[['auta','Autá']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]];
+const GROUPS_ALL=[['Dopyty',[['dopyty','Dopyty']]],['Personalistika',[['partie','Partie'],['doma','K dispozícii'],['uchadzaci','Uchádzači'],['hodiny','Hodiny'],['dovolenky','Dovolenky'],['a1','A1 formuláre']]],['Vozidlá',[['auta','Autá'],['naradie','Náradie']]],['Plánovanie',[['stavby','Stavby'],['turnusy','Turnusy'],['zmluvy','Zmluvy']]],['Fakturácia',[['vysle','Faktúry vyšlé'],['dosle','Faktúry došlé'],['financie','Financie'],['banka','Banka'],['freistellung','Freistellung']]],['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]];
 Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0]))]).filter(([g,L])=>L.length)}});
 const lastTab={};
 const ICO={'Prehľad':'<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/>',Hlásenia:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',Dopyty:'<path d="M4 4h16v12H7l-3 3z"/>',Personalistika:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.7 2 5.5 5.4"/>',Vozidlá:'<path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',Plánovanie:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',Fakturácia:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'};
@@ -916,6 +943,7 @@ doma:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 2
 uchadzaci:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.5 3.4-5.5 6.5-5.5 1.5 0 2.9.5 4 1.3"/><path d="M18 14v6M15 17h6"/>',
 hodiny:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
 dovolenky:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+naradie:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.3-.5-.5-2.3z"/>',
 auta:'<path d="M3 13l2-5h11l3 5v4H3z"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
 stavby:'<path d="M3 20h18"/><path d="M5 20V10l7-5 7 5v10"/><path d="M9.5 20v-6h5v6"/>',
 turnusy:'<path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>',
@@ -1040,6 +1068,8 @@ function hlasenia(){
   for(const x of C.turnusy)if(x.nahlasil&&!n2(x.sadzba))add(x.od&&x.od<t?x.od:back(0),'y',`${x.nahlasil} nahlásil turnus ${stName(x.stavba)} ${fd(x.od)} – ${fd(x.do)}. Doplňte fakturačnú sadzbu, PHM a ubytovanie.`,'#turnusy','turnus');
   for(const d of dovAll().filter(d=>d.zdroj==='sám'&&!d.sch&&d.do>=t))add(d.zadane||back(0),'y',`${d.meno} žiada o dovolenku ${fd(d.od)} – ${fd(d.do)} (${dlen(d)} dní) – čaká na schválenie`,'#dovolenky','dovolenka');
   for(const d of dovAll().filter(d=>d.zdroj==='vy'||(d.sch&&d.sch.stav==='ok'))){const n=days(d.od);if(n!==null&&n>=0&&n<=14)add(back(Math.min(14,14-n)),'m',`${d.meno} ide na dovolenku ${n===0?'dnes':'o '+n+' dní'} (${fd(d.od)} – ${fd(d.do)})`,'#dovolenky','dovolenka')}
+  for(const c of C.naradie){for(const t2 of (c.terminy||[]))if(t2&&t2.zdroj==='vykaz'&&!t2.hotovo)add(t2.vytvorene||t2.datum,t2.stoji?'r':'y',`Náradie ${c.nazov}: ${t2.nahlasil||'Vedúci'} nahlásil ${String(t2.typ||'servis').toLowerCase()}${t2.stoji?' – nedá sa používať':''}. ${String(t2.poznamka||'').replace(/^Nahlásil [^:]*: /,'')}`,'#naradie','naradie');
+    const n=days(c.reviziaDo);if(n!==null&&n<=30)add(n<0?c.reviziaDo:back(30-n),'y',`Náradie ${c.nazov}: revízia ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c.reviziaDo)+')'}`,'#naradie','naradie')}
   for(const c of C.auta){for(const t2 of (c.terminy||[]))if(t2&&t2.zdroj==='vykaz'&&!t2.hotovo)add(t2.vytvorene||t2.datum,t2.stoji?'r':'y',`${c.spz}: ${t2.nahlasil||'Vedúci'} nahlásil ${String(t2.typ||'servis').toLowerCase()}${t2.stoji?' – auto stojí':''}. ${String(t2.poznamka||'').replace(/^Nahlásil [^:]*: /,'')}`,'#auta','auto');
   for(const k of Object.keys(AT)){const n=days(c[k]);if(n!==null&&n<=AW(k))add(n<0?c[k]:back(Math.max(0,AW(k)-n)),'y',`${c.spz}: ${AT[k]} ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c[k])+')'}`,'#auta','auto')}}
   for(const z of C.zmluvy){const n=days(z.do);if(z.stav!=='Ukončená'&&n!==null&&n>=0&&n<=30)add(back(30-n),'y',`Zmluva ${z.nazov||z.strana} končí o ${n} dní`,'#zmluvy','zmluva');if(z.stav==='Čaká na podpis')add(z.od||back(0),'y',`Zmluva ${z.nazov||z.strana} čaká na podpis`,'#zmluvy','zmluva')}
@@ -1400,7 +1430,7 @@ function matchApp(meno){const k=nmz(meno);let best=null,bd=3;for(const w of C.vy
 
 /* ===== História a záloha ===== */
 let LOGOFF=false,ME='';const FLB={dni:'hodiny',clenovia:'ľudia',uhradene:'uhradená',datumUhrady:'dátum úhrady',suma:'suma',stav:'stav',partia:'partia',veduci:'vedúci',stavbaId:'stavba',kategoria:'kategória',pracovnik:'pracovník',dovolenky:'dovolenky',faktury:'faktúry',skontrolovane:'skontrolované',upomienka:'upomienka'};const NOLOG=new Set(['log','nastavenia','ciselnik']);
-const KOL={dopyty:'Dopyt',partie:'Partia',doma:'K dispozícii',auta:'Auto',uchadzaci:'Uchádzač',doklady:'Doklad',stavby:'Stavba',faktury:'Faktúra',turnusy:'Turnus',vykazy:'Výkaz',pracovnici:'Sadzba pracovníka',dovolenky:'Dovolenka',zmluvy:'Zmluva',schvalenia:'Schválenie hodín',a1:'A1'};
+const KOL={dopyty:'Dopyt',partie:'Partia',doma:'K dispozícii',auta:'Auto',naradie:'Náradie',uchadzaci:'Uchádzač',doklady:'Doklad',stavby:'Stavba',faktury:'Faktúra',turnusy:'Turnus',vykazy:'Výkaz',pracovnici:'Sadzba pracovníka',dovolenky:'Dovolenka',zmluvy:'Zmluva',schvalenia:'Schválenie hodín',a1:'A1'};
 function logW(n,id,akc,obj){if(LOGOFF||NOLOG.has(n)||!db)return;try{const prev=(C[n]||[]).find(x=>x.id===id)||{};if(obj&&akc==='upravené'){const d={};for(const k of Object.keys(obj)){const nv=x=>x==null||x===''||x===false?'':JSON.stringify(x);if(nv(obj[k])!==nv(prev[k]))d[k]=obj[k]}obj=d;if(!Object.keys(obj).filter(k=>k!=='zmenene').length)return}const o=Object.assign({},prev,obj||{});const p=[o.cislo,o.partner,o.meno,o.nazov,o.spz,o.strana].filter(Boolean).slice(0,2).join(' · ');
   const zm=akc==='upravené'&&obj?Object.keys(obj).filter(k=>k!=='zmenene').map(k=>(FLB[k]||k)+(typeof obj[k]==='object'?'':': '+String(obj[k]).slice(0,40))).join(', ').slice(0,160):'';
   col('log').doc(Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({ts:new Date().toISOString(),kol:n,id,akc,popis:p,zmena:zm,kto:ME||''}).catch(()=>{})}catch(_){}}
@@ -1427,7 +1457,7 @@ function vHlasenia(){
   const now=new Date().toISOString();if(ready.nastavenia&&H.length&&H[0].ts>videne())setTimeout(()=>saveHl({videne:now}),1500);
   return out;
 }
-function route(){return ['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy'].includes(location.hash.slice(1))?location.hash.slice(1):location.hash==='#faktury'?'vysle':'prehlad'}
+function route(){return ['prehlad','dopyty','partie','doma','auta','naradie','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy'].includes(location.hash.slice(1))?location.hash.slice(1):location.hash==='#faktury'?'vysle':'prehlad'}
 let pending=false;
 function busy(){const a=document.activeElement;return !!document.querySelector('#view form:not(.keep)')||!!(a&&a.closest&&(a.closest('#view .det')||a.closest('#view form.keep'))&&/TEXTAREA|INPUT|SELECT/.test(a.tagName))}
 function render(force){
@@ -1441,7 +1471,7 @@ function render(force){
   if(!mode){$('#view').innerHTML='<div class="empty">Načítavam…</div>';return}
   if(mode==='worker'){$('#view').innerHTML=vMoje();return}
   const f=document.activeElement&&document.activeElement.id;
-  $('#view').innerHTML=r==='prehlad'?vPrehlad():r==='banka'?vBanka():r==='auta'?vAuta():r==='doma'?vDoma():r==='stavby'?vStavby():r==='hlasenia'?vHlasenia():r==='zmluvy'?vZmluvy():r==='a1'?vA1():r==='hodiny'?vHodiny():r==='dovolenky'?vDovolenky():r==='turnusy'?vTurnusy():r==='freistellung'?vFrei():r==='vysle'?vFakt('vydaná'):r==='dosle'?vFakt('prijatá'):r==='financie'?vFin():r==='historia'?vHistoria():r==='pristupy'?vPristupy():r==='partie'?vPartie():r==='uchadzaci'?vUch():r==='doklady'?vDok():vDopyty();
+  $('#view').innerHTML=r==='prehlad'?vPrehlad():r==='banka'?vBanka():r==='auta'?vAuta():r==='naradie'?vNaradie():r==='doma'?vDoma():r==='stavby'?vStavby():r==='hlasenia'?vHlasenia():r==='zmluvy'?vZmluvy():r==='a1'?vA1():r==='hodiny'?vHodiny():r==='dovolenky'?vDovolenky():r==='turnusy'?vTurnusy():r==='freistellung'?vFrei():r==='vysle'?vFakt('vydaná'):r==='dosle'?vFakt('prijatá'):r==='financie'?vFin():r==='historia'?vHistoria():r==='pristupy'?vPristupy():r==='partie'?vPartie():r==='uchadzaci'?vUch():r==='doklady'?vDok():vDopyty();
   if(f==='fq'){const e=$('#fq');e.focus();e.setSelectionRange(e.value.length,e.value.length)}
 }
 window.addEventListener('hashchange',()=>render(true));
@@ -1502,6 +1532,11 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
   if(b.dataset.a==='editU'){$('#formU').innerHTML=formU2(C.uchadzaci.find(x=>x.id===b.closest('[data-id]').dataset.id));window.scrollTo({top:0,behavior:'smooth'});return}
   if(b.id==='addU'){$('#formU').innerHTML=formU();$('#cv').focus();return}
   if(b.id==='addK'){$('#formK').innerHTML=formK();return}
+  if(['editN','delN','doneN'].includes(b.dataset.a)){const el=b.closest('[data-nid]'),nid2=el.dataset.nid,c=C.naradie.find(x=>x.id===nid2);if(!c)return;
+    if(b.dataset.a==='editN'){$('#formN').innerHTML=formN(c);window.scrollTo({top:0,behavior:'smooth'});return}
+    if(b.dataset.a==='delN'){if(b.textContent!=='Naozaj zmazať?'){b.textContent='Naozaj zmazať?';return}await del('naradie',nid2);toast('Zmazané.');return}
+    if(b.dataset.a==='doneN'){const i=+el.dataset.i,T=(c.terminy||[]).map(x=>Object.assign({},x));if(T[i])T[i].hotovo=true;await patch('naradie',nid2,{terminy:T});toast('Vybavené.');return}}
+  if(b.id==='addN'){$('#formN').innerHTML=formN();$('#fN input').focus();return}
   if(b.id==='addA'){$('#formA').innerHTML=formA();$('#fA input').focus();return}
   if(b.id==='addH'){$('#formH').innerHTML=formH();$('#fH input').focus();return}
   if(b.id==='addS'){$('#formS').innerHTML=formS();return}
@@ -1631,6 +1666,7 @@ document.addEventListener('submit',async e=>{
   if(f.getAttribute('id')==='fS'){const id=v.id||nid();delete v.id;await save('stavby',id,v);f.remove();render(true);toast('Stavba uložená.')}
   if(f.getAttribute('id')==='fF'){v.pridane=new Date().toISOString().slice(0,16);v.suma=parseFloat(String(v.suma).replace(/\s/g,'').replace(',','.'))||0;v.hodiny=v.hodiny?parseFloat(String(v.hodiny).replace(',','.')):null;v.uhradene=false;await save('faktury',nid(),v);f.remove();render(true);toast('Faktúra uložená.')}
   if(f.getAttribute('id')==='fT'){const id=f.dataset.car,car=C.auta.find(x=>x.id===id);const T=(car.terminy||[]).map(t=>Object.assign({},t));T.push(Object.assign(v,{hotovo:false}));await patch('auta',id,{terminy:T});f.remove();render(true);toast('Termín uložený.')}
+  if(f.getAttribute('id')==='fN'){const id=v.id||nid();delete v.id;const old=C.naradie.find(x=>x.id===id);if(old&&old.terminy)v.terminy=old.terminy;await save('naradie',id,v);f.remove();render(true);toast('Náradie uložené.')}
   if(f.getAttribute('id')==='fA'){const id=v.id||nid();delete v.id;const old=C.auta.find(x=>x.id===id);if(old&&old.terminy)v.terminy=old.terminy;await save('auta',id,v);f.remove();render(true);toast('Auto uložené.')}
   if(f.getAttribute('id')==='fH'){{const k=nmz(v.meno),dup=allNames().find(n=>nmz(n)!==k&&lev(nmz(n),k)<=2);if(dup&&!f.dataset.ok){f.dataset.ok=1;toast('Nemyslíte „'+dup+'“? Ak je to iný človek, kliknite Pridať ešte raz.');return}}v.nemcina=!!v.nemcina;v.anglictina=!!v.anglictina;v.francuzstina=!!v.francuzstina;await save('doma',nid(),v);f.remove();render(true);toast('Pridané.')}
   if(f.getAttribute('id')==='fK'){await save('doklady',nid(),v);f.remove();render(true);toast('Doklad uložený.')}

@@ -14,8 +14,8 @@ def R(s,a,b,n=1):
 # ---- SUBBY (vedenie) ----
 s=open(sys.argv[1]).read()
 s=R(s,'<head>','<head>'+head('subby','<link rel="manifest" href="/app/manifest.json"><meta name="theme-color" content="#5a31f4">'))
-s=R(s,"['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia']",
-      "['prehlad','dopyty','partie','doma','auta','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy']")
+s=R(s,"['prehlad','dopyty','partie','doma','auta','naradie','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia']",
+      "['prehlad','dopyty','partie','doma','auta','naradie','uchadzaci','hlasenia','stavby','hodiny','dovolenky','turnusy','zmluvy','a1','vysle','dosle','financie','banka','freistellung','historia','pristupy']")
 s=R(s,"r==='historia'?vHistoria():","r==='historia'?vHistoria():r==='pristupy'?vPristupy():")
 s=R(s,"['Systém',[['historia','História a záloha']]]","['Systém',[['pristupy','Prístupy a firma'],['historia','História a záloha']]]")
 s=R(s,"historia:'","pristupy:'<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M17 8h5M19.5 5.5v5\"/>',historia:'")
