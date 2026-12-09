@@ -731,7 +731,7 @@ function freiText(){
 async function aiInvoice(file,form){
   const note=document.createElement('div');note.className='note';note.textContent='AI číta faktúru…';form.querySelector('#fimg').after(note);
   try{
-    const r=await sample.json('Prečítaj túto faktúru a vráť JSON s kľúčmi: cislo, partner (kto faktúru vystavil, ak nie je Equilibri; inak odberateľ), datum (YYYY-MM-DD), splatnost (YYYY-MM-DD alebo prázdne), suma (číslo bez DPH v eurách), hodiny (číslo alebo prázdne), typ ("vydaná" ak ju vystavila firma Equilibri, inak "prijatá"), poznamka (krátko čo sa fakturuje). Nevymýšľaj, chýbajúce nechaj prázdne.',{images:[file]});
+    const r=await sample.json('Prečítaj túto faktúru a vráť JSON s kľúčmi: cislo, partner (kto faktúru vystavil, ak to nie je naša firma '+((window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||'')+'; inak odberateľ), datum (YYYY-MM-DD), splatnost (YYYY-MM-DD alebo prázdne), suma (číslo bez DPH v eurách), hodiny (číslo alebo prázdne), typ ("vydaná" ak ju vystavila naša firma '+((window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||'')+', inak "prijatá"), poznamka (krátko čo sa fakturuje). Nevymýšľaj, chýbajúce nechaj prázdne.',{images:[file]});
     for(const k of ['cislo','partner','datum','splatnost','suma','hodiny','poznamka']){const el=form.elements[k];if(el&&r&&r[k]!=null&&r[k]!=='')el.value=r[k]}
     note.textContent='Polia sú vyplnené. Skontrolujte ich a uložte.';
   }catch(e){note.textContent='AI faktúru neprečítala: '+(e.message||e.code)}
@@ -1030,7 +1030,7 @@ function formZ(z={}){
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(z.id)}"></form>`;
 }
 const tsOf=d=>d?String(d).length<=10?d+'T08:00':d:'';
-const ODB={nazov:'Equlibri Invest s.r.o.',ico:'19998830',dic:'CZ19998830',email:'info@equilibri-tech.cz',tel:'+420 770 434 022',stnr:'214/624/08967'};window.__ODB=ODB;
+const ODB={nazov:'',ico:'',dic:'',email:'',tel:'',stnr:''};window.__ODB=ODB;
 const hfW=n=>(Math.round((+n||0)*100)/100).toLocaleString('sk-SK')+'\u00a0h';
 function fakHtmlW(f,paid){const u=f.dodavatel||{},P='#5a31f4',pd=paid,vs=String(f.cislo).replace(/\D/g,''),dph=!!u.platcaDph;
   const lab=t=>`<div style="font-size:10.5px;letter-spacing:.08em;font-weight:700;color:${P};margin-bottom:4px">${t}</div>`;
@@ -1140,7 +1140,7 @@ function bKatOf(t){const p=((t.kat||'')+' '+(t.typ||'')+' '+(t.pozn||'')+' '+(t.
   if(/asfinag|znamka|známka|mýto|myto|maut|vignet|dálni|edalnice|toll/.test(p))return 'Diaľničné známky a mýto';
   if(/aral|shell|omv|slovnaft|orlen|esso|total|\bjet\b|agip|tank|čerpac|cerpac|benzin|\bbp[ -]|\beni\b|\bmol\b|rozvadov|eurowag|avia|\bhem\b/.test(p))return 'PHM';
   if(/booking|hotel|pension|penzion|ferienwohn|unterkunft|airbnb|monteur|zimmer|gasthof|hostel|dormero/.test(p))return 'Ubytovanie';
-  if(/revolut|equlibri invest/.test(p))return 'Interné presuny';
+  if(/revolut/.test(p)||((window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)&&p.includes(String(SUBBY.firma.nazov).toLowerCase().slice(0,14))))return 'Interné presuny';
   if(/servis|pneu|autodiel|\bstk\b|werkstatt|reifen|\batu\b/.test(p))return 'Autá a servis';
   if(/hilti|würth|wurth|\bobi\b|bauhaus|hornbach|toom|hagebau|nářadí|naradie|werkzeug/.test(p))return 'Náradie a materiál';
   if(/restaur|pizz|cafe|mcdonald|bistro|kebab|burger/.test(p))return 'Strava';
@@ -1342,7 +1342,7 @@ function profHtml(y){const S=profS(y),sm=k=>S.reduce((a,x)=>a+x[k],0),T={h:sm('h
   <div class="note" style="margin-top:8px">Pracovníci bez appky sa do nákladov rátajú len vtedy, ak sú zapísaní ručne v Turnusoch.</div></div>`}
 
 /* ===== Faktúra klientovi z hodín ===== */
-const EQB={iban:'CZ35 5500 0000 0082 3183 6004',bic:'RZBCCZPP',banka:'Raiffeisenbank a.s.',adresa:'Školská 689/20, Nové Město',mesto:'110 00 Praha 1',krajina:'Tschechische Republik',sz:'C 395321, Městský soud v Praze'};window.__EQB=EQB;
+const EQB={iban:'',bic:'',banka:'',adresa:'',mesto:'',krajina:'',sz:''};window.__EQB=EQB;
 function nextCislo(){const y=today().slice(0,4);let mx=0;for(const f of C.faktury)if(f.typ==='vydaná'){const m=String(f.cislo||'').match(/(\d+)\s*\/\s*(\d{4})/);if(m&&m[2]===y)mx=Math.max(mx,+m[1])}return String(mx+1).padStart(3,'0')+'/'+y}
 function formFH(){const S=C.stavby.filter(s=>s.stav!=='Ukončená').sort((a,b)=>String(a.nazov).localeCompare(String(b.nazov)));
   const d=new Date(),m0=today().slice(0,8)+'01';
@@ -1417,7 +1417,7 @@ const openFakK=f=>openDoc(fakHtmlK(f),('Rechnung '+String(f.cislo||'').replace(/
 /* ===== Upomienky ===== */
 const KMAIL=()=>((C.nastavenia.find(x=>x.id==='klienti_email')||{}).mail)||{};
 function openUpom(f){const n=-days(f.splatnost),to=KMAIL()[f.partner]||'';
-  const body=`Sehr geehrte Damen und Herren,\n\nunsere Rechnung Nr. ${f.cislo} vom ${dde(f.datum)} über ${eur(f.suma)} war am ${dde(f.splatnost)} fällig. Bis heute konnten wir leider keinen Zahlungseingang feststellen.\n\nWir bitten Sie, den offenen Betrag innerhalb der nächsten 7 Tage auf unser Konto zu überweisen:\nIBAN ${EQB.iban}, BIC ${EQB.bic}, Verwendungszweck: Rechnung ${f.cislo}.\n\nSollte die Zahlung bereits erfolgt sein, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\nBranislav Ďurica\n${ODB.nazov}\n00421 910 907 857`;
+  const body=`Sehr geehrte Damen und Herren,\n\nunsere Rechnung Nr. ${f.cislo} vom ${dde(f.datum)} über ${eur(f.suma)} war am ${dde(f.splatnost)} fällig. Bis heute konnten wir leider keinen Zahlungseingang feststellen.\n\nWir bitten Sie, den offenen Betrag innerhalb der nächsten 7 Tage auf unser Konto zu überweisen:\nIBAN ${EQB.iban}, BIC ${EQB.bic}, Verwendungszweck: Rechnung ${f.cislo}.\n\nSollte die Zahlung bereits erfolgt sein, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n${(window.SUBBY&&SUBBY.meno)||''}\n${ODB.nazov}\n${ODB.tel||''}`;
   const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<form class="card" id="fUp" style="max-width:720px;margin:0 auto"><h3>Upomienka – ${esc(f.partner)}, faktúra ${esc(f.cislo)} (${n} dní po splatnosti)</h3>
   <label>Komu (e-mail klienta)</label><input name="to" type="email" required value="${esc(to)}" placeholder="napr. invoice@firma.de">
   <label style="margin-top:8px">Predmet</label><input name="sub" value="Zahlungserinnerung – Rechnung ${esc(f.cislo)}">
@@ -1488,10 +1488,10 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!busy())ren
 
 async function aiReply(d){
   const crew=C.partie.find(p=>p.id===d.partia);
-  const prompt=`Napíš krátku, zdvorilú odpoveď v nemčine na dopyt sprostredkovateľa Werkportal (oslovenie podľa odosielateľa: ${d.od}). Píše Branislav Ďurica, firma Equilibri elektro (na trhu od 2017, elektroinštalácie silnoprúd aj slaboprúd, KNX, BMA, EDV). Potvrď záujem, ponúkni partiu, uveď kedy môže nastúpiť, že sú to vyučení elektrikári (Facharbeiter) s vlastným autom a náradím, že aspoň jeden hovorí po nemecky, a že Freistellungsbescheinigung a A1 sú k dispozícii a profily pošleme. Nič si nevymýšľaj: ak nejaký údaj chýba, nechaj ho v hranatých zátvorkách na doplnenie.
+  const prompt=`Napíš krátku, zdvorilú odpoveď v nemčine na dopyt sprostredkovateľa Werkportal (oslovenie podľa odosielateľa: ${d.od}). Píše ${(window.SUBBY&&SUBBY.meno)||'[meno]'}, firma ${(window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||'[firma]'}. Potvrď záujem, ponúkni partiu, uveď kedy môže nastúpiť, že sú to vyučení odborníci (Facharbeiter) s vlastným autom a náradím, že aspoň jeden hovorí po nemecky, a že Freistellungsbescheinigung a A1 sú k dispozícii a profily pošleme. Nič si nevymýšľaj: ak nejaký údaj chýba, nechaj ho v hranatých zátvorkách na doplnenie.
 Dopyt: miesto ${d.miesto}; nástup ${d.nastup}; počet ${d.ludia}; práca ${d.druh}; trvanie ${d.trvanie}; sadzba ${d.sadzba??'neuvedená'}; požiadavky ${d.poziadavky}.
 Partia: ${crew?`${crew.nazov}, voľná od ${crew.volnaOd}, ľudia: ${members(crew).map(m=>m.meno+(m.nemcina?' (hovorí po nemecky)':'')+(m.anglictina?' (hovorí po anglicky)':'')+(m.francuzstina?' (hovorí po francúzsky)':'')).join(', ')||'[mená]'}, zameranie ${crew.zameranie||''}`:'zatiaľ nepriradená – mená a termín nechaj ako [doplniť]'}.
-Na konci podpis: Mit freundlichen Grüßen / Branislav Ďurica / Equilibri elektro / 00421 910 907 857. Vráť iba text e-mailu, bez predmetu.`;
+Na konci podpis: Mit freundlichen Grüßen / ${(window.SUBBY&&SUBBY.meno)||'[meno]'} / ${(window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||'[firma]'} / ${(window.SUBBY&&SUBBY.firma&&SUBBY.firma.tel)||'[telefón]'}. Vráť iba text e-mailu, bez predmetu.`;
   const ta=$('#o-'+CSS.escape(d.id));
   try{const r=await sample(prompt,{onText:({text})=>{if(ta)ta.value=text}});await patch('dopyty',d.id,{odpoved:r.text});toast('Odpoveď je pripravená, skontrolujte ju.')}
   catch(e){toast(e.code==='not_granted'?'AI nie je povolená.':'AI zlyhala: '+(e.message||e.code))}

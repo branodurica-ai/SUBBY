@@ -27,7 +27,16 @@ s=R(s,'<small id="sbFirma">Equlibri Invest s.r.o</small>','<small id="sbFirma">$
 s=R(s,"const GROUPS=[['Dopyty'","const GROUPS_ALL=[['Dopyty'")
 s=R(s,"const lastTab={};","Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];const su=!!(window.SUBBY&&SUBBY.sup),ow=!!(window.SUBBY&&(SUBBY.role==='owner'||SUBBY.sup));return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0])&&(x[0]!=='superadmin'||su)&&(x[0]!=='predplatne'||ow))]).filter(([g,L])=>L.length)}});\nconst lastTab={};")
 s=R(s,'</body>','<script src="/plans.js"></script><script src="/pristupy.js"></script><script src="/billing.js"></script><script src="/sync.js"></script></body>')
+import re as _re2
+s=_re2.sub(r"const ODB=\{[^}]*\}","const ODB={nazov:'',ico:'',dic:'',email:'',tel:'',stnr:''}",s,count=1)
+s=_re2.sub(r"const EQB=\{[^}]*\}","const EQB={iban:'',bic:'',banka:'',adresa:'',mesto:'',krajina:'',sz:''}",s,count=1)
 os.makedirs(D+'/app',exist_ok=True);open(D+'/app/index.html','w').write(s)
+# --- ukážka pre majiteľa firmy (vymyslené údaje, nič sa neukladá) ---
+_a=_re2.sub(r'<script src="https://www.gstatic.com[^"]*"></script>','',s)
+for _f in ['shim.js','pristupy.js','billing.js','sync.js']:_a=_a.replace('<script src="/'+_f+'"></script>','').replace('<script src="/'+_f+'" data-app="subby"></script>','')
+_a=_re2.sub(r'<script src="/shim.js"[^>]*></script>','',_a)
+_a=_a.replace('<head>','<head><meta name="robots" content="noindex">'+open('demo_app_fake.js.html').read(),1)
+open(D+'/app/demo.html','w').write(_a)
 
 # ---- Výkaz hodín (pracovníci) ----
 w=open(sys.argv[2]).read()

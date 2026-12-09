@@ -1,0 +1,57 @@
+<script>
+/* Ukážka SUBBY pre majiteľa firmy – vymyslená firma a ľudia, všetko iba v pamäti prehliadača. */
+(function(){
+  const S={};const subs={};
+  const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  const snap=(id,d)=>({id,exists:!!d,data:()=>clone(d)});
+  const fire=c=>(subs[c]||[]).forEach(f=>f());
+  const docRef=(c,id)=>({id,get:async()=>snap(id,(S[c]||{})[id]),
+    set:async(d,o)=>{S[c]=S[c]||{};S[c][id]=o&&o.merge?Object.assign({},S[c][id]||{},clone(d)):clone(d);fire(c)},
+    update:async d=>{S[c]=S[c]||{};S[c][id]=Object.assign({},S[c][id]||{},clone(d));fire(c)},
+    delete:async()=>{if(S[c])delete S[c][id];fire(c)},
+    onSnapshot:cb=>{const f=()=>cb(snap(id,(S[c]||{})[id]));(subs[c]=subs[c]||[]).push(f);f();return()=>{}}});
+  const coll=c=>({doc:id=>docRef(c,id||('x'+Math.random().toString(36).slice(2,9))),
+    add:async d=>{const id='x'+Math.random().toString(36).slice(2,9);await docRef(c,id).set(d);return{id}},
+    get:async()=>({docs:Object.entries(S[c]||{}).map(([id,d])=>snap(id,d))}),
+    where:()=>coll(c),orderBy:()=>coll(c),limit:()=>coll(c),
+    onSnapshot:cb=>{const f=()=>cb({docs:Object.entries(S[c]||{}).map(([id,d])=>snap(id,d))});(subs[c]=subs[c]||[]).push(f);f();return()=>{}}});
+
+  // ---- vymyslené údaje ----
+  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();const pad=n=>String(n).padStart(2,'0');const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const dni=[];for(let d=new Date(Y,M,1);d<=now;d.setDate(d.getDate()+1))if(d.getDay()!==0&&d.getDay()!==6)dni.push(ds(d));
+  if(dni.length<6){for(let d=new Date(Y,M,0),i=0;i<8;d.setDate(d.getDate()-1)){if(d.getDay()!==0&&d.getDay()!==6){dni.unshift(ds(d));i++}}}
+  S.stavby={s1:{nazov:'Výrobná hala – Berlín',klient:'Bauwerk Nord GmbH',adresa:'Industriestraße 14, 12099 Berlin',krajina:'DE',od:dni[0],stav:'Prebieha',partie:'Partia Novák'},
+            s2:{nazov:'Športová hala – Lipsko',klient:'Hallenbau Sachsen GmbH',adresa:'Sportplatzweg 3, 04109 Leipzig',krajina:'DE',od:dni[0],stav:'Prebieha',partie:'Partia Horváth'}};
+  const L=[['u1','Ján Novák',22,'s1'],['u2','Peter Kováč',20,'s1'],['u3','Marek Hudák',19,'s1'],['u4','Lukáš Horváth',22,'s2'],['u5','Michal Šimko',19,'s2'],['u6','Tomáš Bielik',20,'s2']];
+  S.vykazy={};S.schvalenia={};
+  const cut=dni[Math.max(0,dni.length-4)];
+  for(const [id,meno,sadzba,st] of L){const D={},A={};
+    dni.forEach((d,i)=>{const k='k'+d.replace(/-/g,'');const h=(id==='u3'&&i===dni.length-2)?13:10;D[k]={datum:d,stavba:st,stavbaNazov:S.stavby[st].nazov,od:'07:00',do:h===13?'21:00':'18:00',pauza:1,hodiny:h,cas:d+'T18:30'};
+      if(d<cut)A[k]={stav:'ok',pozn:'',kedy:d+'T19:00'}});
+    S.vykazy[id]={meno,sadzba,dni:D};S.schvalenia[id]={partia:st==='s1'?'u1':'u4',dni:A}}
+  S.partie={p1:{nazov:'Partia Novák',veduci:'u1',stavbaId:'s1',stavba:S.stavby.s1.nazov,zameranie:'elektroinštalácie',pocet:3,clenovia:L.slice(0,3).map(x=>({uid:x[0],meno:x[1],tel:'',rezim:''})),ubAdresa:'Pension Am Park, Parkstraße 12, 10115 Berlin',ubOd:dni[0],ubDo:ds(new Date(Y,M+1,0))},
+            p2:{nazov:'Partia Horváth',veduci:'u4',stavbaId:'s2',stavba:S.stavby.s2.nazov,zameranie:'montáž športových podláh',pocet:3,clenovia:L.slice(3).map(x=>({uid:x[0],meno:x[1],tel:'',rezim:''}))}};
+  S.nastavenia={veduci:{ids:['u1','u4'],tel:{u1:'+421 900 111 222',u4:'+421 900 333 444'}}};
+  S.auta={a1:{spz:'BA-123XY',model:'Ford Transit Custom',partia:'p1',stavba:'s1',km:188420,stkDo:ds(new Date(Y,M+2,15)),ekDo:ds(new Date(Y,M+2,15)),poistenieDo:ds(new Date(Y+1,2,1))},
+          a2:{spz:'ZA-456AB',model:'VW Crafter',partia:'p2',stavba:'s2',km:96310,stkDo:ds(new Date(Y+1,5,1)),ekDo:ds(new Date(Y+1,5,1))}};
+  S.naradie={n1:{nazov:'Vŕtacie kladivo 30 mm',cislo:'N-014',partia:'p1',stav:'V poriadku',reviziaDo:ds(new Date(Y,M+1,10))},n2:{nazov:'Merací prístroj revízny',cislo:'N-022',partia:'p1',stav:'V poriadku'},n3:{nazov:'Lešenie 6 m',cislo:'N-031',partia:'p2',stav:'V servise'}};
+  S.turnusy={t1:{stavba:'s1',od:dni[0],do:ds(new Date(Y,M+1,0)),sadzba:38,phm:420,ubytovanie:1350,ine:0,partia:'p1',ubAdresa:'Pension Am Park, Parkstraße 12, 10115 Berlin'},t2:{stavba:'s2',od:dni[0],do:ds(new Date(Y,M+1,0)),sadzba:36,phm:380,ubytovanie:1200,ine:0,partia:'p2'}};
+  S.faktury={f1:{typ:'vydaná',cislo:'2026001',partner:'Bauwerk Nord GmbH',stavba:'s1',datum:ds(new Date(Y,M-1,28)),splatnost:ds(new Date(Y,M,12)),suma:18240,uhradene:true,poznamka:'Montážne práce – Výrobná hala Berlín'},
+            f2:{typ:'vydaná',cislo:'2026002',partner:'Hallenbau Sachsen GmbH',stavba:'s2',datum:ds(new Date(Y,M-1,28)),splatnost:ds(new Date(Y,M+1,5)),suma:15960,poznamka:'Montáž športových podláh – Lipsko'},
+            f3:{typ:'prijatá',cislo:'PH-8812',partner:'Tankstelle Nord',datum:ds(new Date(Y,M,3)),suma:186.4,uhradene:true,kategoria:'PHM'}};
+  ['dopyty','doma','uchadzaci','doklady','pracovnici','ciselnik','dovolenky','zmluvy','a1','log'].forEach(c=>S[c]=S[c]||{});
+  window.__S=S;
+
+  const T=d=>({toMillis:()=>d.getTime(),toDate:()=>d});
+  window.SUBBY={app:'subby',firm:'demo',role:'owner',wid:'own',sup:false,
+    firma:{nazov:'Stavby Horizont s.r.o.',ico:'27654321',dic:'CZ27654321',adresa:'Průmyslová 1520/8',mesto:'150 00 Praha 5',krajina:'Česká republika',email:'fakturacia@example.com',tel:'+420 777 123 456',vypnute:['dopyty','banka','pristupy','predplatne','superadmin','historia','uchadzaci']},
+    billing:{plan:'business',status:'active'},billState:()=>({active:true,status:'active',plan:'business'}),fs:{collection:coll}};
+  window.claude={use:async n=>n==='db'?{collection:coll,raw:coll}:n==='user'?{id:async()=>'own',isOwner:async()=>true,canEdit:async()=>true,name:async()=>'Majiteľ (ukážka)'}:{upload:async()=>({id:'x',url:'#'})}};
+  setTimeout(function f(){if(window.__ODB){Object.assign(window.__ODB,{nazov:'Stavby Horizont s.r.o.',ico:'27654321',dic:'CZ27654321',email:'fakturacia@example.com',tel:'+420 777 123 456',stnr:''});if(window.__EQB)Object.assign(window.__EQB,{nazov:'Stavby Horizont s.r.o.',ulica:'Průmyslová 1520/8',mesto:'150 00 Praha 5',krajina:'Česká republika',ico:'27654321',dic:'CZ27654321',email:'fakturacia@example.com',tel:'+420 777 123 456',iban:'CZ00 0000 0000 0000 0000 0000',bic:'',banka:'Ukážková banka',sz:''})}else setTimeout(f,50)},0);
+})();
+</script>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.title='SUBBY – Demo pre majiteľa firmy';
+const css=document.createElement('style');css.textContent='#dmoA{position:sticky;top:0;z-index:70;background:#f3efff;border-bottom:2px solid #5a31f4;padding:10px 16px}#dmoA .w{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:1240px;margin:0 auto}#dmoA b.t{color:#5a31f4;margin-right:6px}#dmoA b.t i{font-style:normal;background:#5a31f4;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;margin-left:6px}#dmoA a{text-decoration:none;border:2px solid #5a31f4;background:#fff;color:#2a2155;border-radius:12px;padding:7px 12px;font-weight:700;font-size:13.5px}#dmoA a.on{background:#5a31f4;color:#fff}#dmoA a span{font-weight:800;color:#5a31f4;margin-right:4px}#dmoA a.on span{color:#fff}#dmoA .r{margin-left:auto;font-size:12.5px;color:#6e6c85}#dmoA .r a{border:0;background:none;color:#5a31f4;padding:0;font-size:12.5px}@media(max-width:700px){#dmoA .r{margin-left:0;width:100%}}';document.head.appendChild(css);
+const d=document.createElement('div');d.id='dmoA';
+const draw=()=>{const h=location.hash;d.innerHTML='<div class="w"><b class="t">Ukážka pre majiteľa<i>Demo</i></b><a href="#hodiny" class="'+(h==='#hodiny'?'on':'')+'"><span>1</span>Hodiny od pracovníkov</a><a href="#hodiny" data-k="1" class=""><span>2</span>Schválenie jedným klikom</a><a href="#vysle" class="'+(h==='#vysle'?'on':'')+'"><span>3</span>Faktúra klientovi</a><a href="#partie" class="'+(h==='#partie'?'on':'')+'">Partie a ubytovanie</a><a href="#freistellung" class="'+(h==='#freistellung'?'on':'')+'">Freistellung</a><span class="r">Vymyslená firma, nič sa neukladá · <a href="/hodiny/demo">Pohľad pracovníka →</a></span></div>'};
+draw();document.body.prepend(d);addEventListener('hashchange',draw);if(!location.hash)location.hash='#hodiny'});</script>
