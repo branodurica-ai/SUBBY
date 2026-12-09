@@ -655,7 +655,7 @@ function vFrei(){
   const R=freiRows(),tot=R.reduce((a,x)=>a+x.t,0),kl=new Map();for(const x of R)kl.set(x.s.klient||'–',(kl.get(x.s.klient||'–')||0)+x.t);
   const years=[...new Set([new Date().getFullYear(),...C.faktury.map(f=>+yr(f.datum)).filter(Boolean)])].sort((a,b)=>b-a);
   const miss=R.filter(x=>!x.s.adresa||!x.s.klient||!x.s.od);
-  return `<div class="bar"><h2>Freistellung – prehľad stavieb ${fy}</h2><button class="pri" id="tjlGen" style="align-self:end">Vygenerovať tabuľku pre TJ Legal</button><div style="flex:0 1 160px"><label for="fyr">Rok</label><select id="fyr">${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select></div></div>
+  return `<div class="bar"><h2>Freistellung – prehľad stavieb ${fy}</h2><button class="pri" id="prtPdf" style="align-self:end">Stiahnuť PDF</button><button id="tjlGen" style="align-self:end">Vygenerovať tabuľku pre TJ Legal</button><div style="flex:0 1 160px"><label for="fyr">Rok</label><select id="fyr">${years.map(y=>`<option${y===fy?' selected':''}>${y}</option>`).join('')}</select></div></div>
   <div class="note" style="margin:-6px 0 14px">Stavby v Nemecku s objednávateľom, adresou, obdobím a vyfakturovanou sumou (netto, iba vyšlé faktúry). Podklad k žiadosti o Freistellungsbescheinigung – presné požiadavky si overte u daňového poradcu.</div>
   <div class="kpi"><div class="card"><b>${R.length}</b><small>stavieb v Nemecku</small></div><div class="card"><b>${kl.size}</b><small>objednávateľov</small></div><div class="card"><b class="pos">${eur(tot)}</b><small>vyfakturované netto ${fy}</small></div></div>
   ${miss.length?`<div class="warn">Pri ${miss.length} ${miss.length===1?'stavbe':'stavbách'} chýba adresa, objednávateľ alebo začiatok: ${miss.map(x=>esc(x.s.nazov)).join(', ')}. Doplňte ich v Plánovanie → Stavby.</div>`:''}
@@ -665,7 +665,7 @@ function vFrei(){
   ${(()=>{const H=C.stavby.filter(s=>s.freiSkryt);return H.length?`<details class="card" style="margin-top:12px"><summary>Odstránené z prehľadu (${H.length})</summary><table class="stack"><tbody>${H.map(s=>`<tr data-id="${esc(s.id)}"><td>${esc(s.nazov)}<div class="meta">${esc(s.klient||'')}</div></td><td><button data-a="freiShow">Vrátiť do prehľadu</button></td></tr>`).join('')}</tbody></table></details>`:''})()}
   <div class="card" style="margin-top:12px"><h3>Text na odoslanie (nemecky)</h3>
   <pre id="frep" style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:8px;font-size:14px;margin-top:10px">${esc(freiText())}</pre>
-  <div class="acts"><button class="pri" id="cpy">Kopírovať prehľad</button><button id="prtPdf">Stiahnuť PDF</button><button id="prt">Vytlačiť</button></div></div>`;
+  <div class="acts"><button class="pri" id="cpy">Kopírovať prehľad</button><button id="prtPdf2">Stiahnuť PDF</button><button id="prt">Vytlačiť</button></div></div>`;
 }
 const dde=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:''};
 const KADR={'TOP SPORT GmbH':'Südring 125, D-33378 Rheda-Wiedenbrück','Elektro Gernhardt GmbH':'Glasbergstraße 5, D-08428 Langenbernsdorf'};

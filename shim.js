@@ -172,13 +172,13 @@
     finally{host.remove()}
   }
   window.subbyPdf=pdf;
-  document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#fakPdf,#prtPdf,#tjlPdf');if(!b)return;e.preventDefault();e.stopPropagation();
+  document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#fakPdf,#prtPdf,#prtPdf2,#tjlPdf');if(!b)return;e.preventDefault();e.stopPropagation();
     const t0=b.textContent;b.disabled=true;b.textContent='Pripravujem PDF…';
     try{
       if(b.id==='fakPdf'){const root=b.closest('#fakOv')||document;const el=root.querySelector('#printArea')||root.querySelector('.a4w')||root.querySelector('.fak');
         const tx=(el&&el.innerText)||'';const m=tx.match(/(Faktúra|Faktura|Rechnung)\s*(?:č\.|Nr\.)?\s*([^\s]+)/i);const z=/zmluv|smlouv|Vertrag/i.test(tx.slice(0,400))&&!m;
         await pdf(el,m?('Faktura '+m[2]):z?'Zmluva':'Dokument',false)}
-      else if(b.id==='prtPdf'){const h=document.querySelector('#view h2');await pdf(document.getElementById('view'),(h?h.textContent:'Freistellung prehlad stavieb'),false)}
+      else if(b.id==='prtPdf'||b.id==='prtPdf2'){const h=document.querySelector('#view h2');await pdf(document.getElementById('view'),(h?h.textContent:'Freistellung prehlad stavieb'),false)}
       else if(b.id==='tjlPdf'){const el=document.querySelector('#tjl .tjpage');const y=(document.querySelector('#tjl .tjbar b')||{}).textContent||'';await pdf(el,'Freistellung TJ Legal '+(y.match(/\d{4}/)||[''])[0],true)}
     }catch(err){msg('PDF sa nepodarilo vytvoriť: '+(err.message||err)+'. Skúste Vytlačiť → Uložiť ako PDF.')}
     finally{b.disabled=false;b.textContent=t0}},true);
