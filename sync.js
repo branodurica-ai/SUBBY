@@ -46,7 +46,7 @@
         const ub=tu?{adresa:tu.ubAdresa||'',od:tu.od||'',do:tu.do||'',kontakt:tu.ubKontakt||'',pozn:tu.ubPozn||'',zmenene:tu.ubZmenene||''}:(p.ubAdresa||p.ubOd)?{adresa:p.ubAdresa||'',od:p.ubOd||'',do:p.ubDo||'',kontakt:p.ubKontakt||'',pozn:p.ubPozn||'',zmenene:p.ubZmenene||''}:null;if(!eq(PI[p.veduci].ub||null,ub))put(w('partie_info').doc(p.veduci),{ub},true)}
       for(const id of Object.keys(PI))if(!ids.includes(id)&&!pIds.has(id))del(w('partie_info').doc(id));
       // 1 – hodiny pracovníkov → vedenie
-      for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene','podnety','jazdy'])if(x[k]!==undefined)want[k]=x[k];
+      for(const [id,x] of Object.entries(V)){const want={};for(const k of ['meno','sadzba','dni','dovolenky','fakturovane','zmenene','podnety','jazdy'])if(x[k]!==undefined)want[k]=x[k];if(x.udaje&&x.udaje.tel)want.tel=String(x.udaje.tel);
         const cur=(D.vykazy||{})[id];if(!cur||Object.keys(want).some(k=>!eq(cur[k],want[k])))put(d('vykazy').doc(id),want)}
       // 2 – faktúry pracovníkov
       const FK=D.faktury||{};const seen=new Set();
