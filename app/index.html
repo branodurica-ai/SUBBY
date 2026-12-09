@@ -665,7 +665,7 @@ function vFrei(){
   ${(()=>{const H=C.stavby.filter(s=>s.freiSkryt);return H.length?`<details class="card" style="margin-top:12px"><summary>Odstránené z prehľadu (${H.length})</summary><table class="stack"><tbody>${H.map(s=>`<tr data-id="${esc(s.id)}"><td>${esc(s.nazov)}<div class="meta">${esc(s.klient||'')}</div></td><td><button data-a="freiShow">Vrátiť do prehľadu</button></td></tr>`).join('')}</tbody></table></details>`:''})()}
   <div class="card" style="margin-top:12px"><h3>Text na odoslanie (nemecky)</h3>
   <pre id="frep" style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:8px;font-size:14px;margin-top:10px">${esc(freiText())}</pre>
-  <div class="acts"><button class="pri" id="cpy">Kopírovať prehľad</button><button id="prt">Vytlačiť / uložiť PDF</button></div></div>`;
+  <div class="acts"><button class="pri" id="cpy">Kopírovať prehľad</button><button id="prtPdf">Stiahnuť PDF</button><button id="prt">Vytlačiť</button></div></div>`;
 }
 const dde=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'.'+m[2]+'.'+m[1]:''};
 const KADR={'TOP SPORT GmbH':'Südring 125, D-33378 Rheda-Wiedenbrück','Elektro Gernhardt GmbH':'Glasbergstraße 5, D-08428 Langenbernsdorf'};
@@ -677,7 +677,7 @@ function tjlData(){const sv=tjlDoc();if(sv&&sv.rows)return sv;
     return {ag:(x.s.klient||'')+(KADR[x.s.klient]?', '+KADR[x.s.klient]:''),dv:z?dde(z.podpis||z.od):'',bz:x.s.poznamka||'Elektroinstallation',ort:x.s.adresa||'',von:dde(od),bis:dd?dde(dd):'laufend',as:x.s.zakazka?eur(x.s.zakazka):eur(x.t),rs:eur(x.t)}});
   return {firma:ODB.nazov,stnr:ODB.stnr,rows}}
 function vTjl(){const d=tjlData(),n=Math.max(9,d.rows.length),E=(k,v,c)=>`<td class="${c||''}" contenteditable="true" data-k="${k}">${esc(v||'')}</td>`;
-  return `<div id="tjl" role="dialog" aria-label="Tabuľka pre TJ Legal"><div class="tjbar"><b>Tabuľka pre TJ Legal – rok ${fy}</b><span class="meta">Bunky môžete prepísať, zmeny sa uložia.</span><button id="tjlReset">Vyplniť znova zo SUBBY</button><button class="pri" id="tjlPrint">Vytlačiť / uložiť PDF</button><button id="tjlClose">Zavrieť</button></div>
+  return `<div id="tjl" role="dialog" aria-label="Tabuľka pre TJ Legal"><div class="tjbar"><b>Tabuľka pre TJ Legal – rok ${fy}</b><span class="meta">Bunky môžete prepísať, zmeny sa uložia.</span><button id="tjlReset">Vyplniť znova zo SUBBY</button><button class="pri" id="tjlPdf">Stiahnuť PDF</button><button id="tjlPrint">Vytlačiť</button><button id="tjlClose">Zavrieť</button></div>
   <div class="tjpage"><table class="tjt"><colgroup><col style="width:23%"><col style="width:8.5%"><col style="width:15%"><col style="width:15%"><col style="width:6.5%"><col style="width:6.5%"><col style="width:12.5%"><col style="width:13%"></colgroup>
   <tr class="tjh"><td><b>Vorname, Name</b><br><small>Meno, priezvisko</small></td><td colspan="2" contenteditable="true" data-k="firma" class="big">${esc(d.firma)}</td><td colspan="4" class="c"><b>Übersicht Bautätigkeiten in Deutschland für das Kalenderjahr ${fy}</b></td><td rowspan="2" class="c"><b>Prosím, vyplňte všetky údaje!</b></td></tr>
   <tr class="tjh"><td><b>St. Nr.</b><br><small>DE DIČ</small></td><td colspan="2" contenteditable="true" data-k="stnr">${esc(d.stnr)}</td><td colspan="4" class="c">Prehľad stavebných činností v Nemecku za kalendárny rok</td></tr>
@@ -1021,7 +1021,7 @@ function fakHtmlW(f,paid){const u=f.dodavatel||{},P='#5a31f4',pd=paid,vs=String(
     <div style="color:#555">${dph?'Prenesenie daňovej povinnosti – daň odvedie odberateľ (čl. 196 smernice 2006/112/ES).':'Dodávateľ nie je platiteľom DPH.'}<br>Fakturované na základe výkazu hodín potvrdeného odberateľom.</div></div>
   <div style="margin-top:22px;text-align:center;font-size:10.5px;color:#9a96ad">Vystavené v aplikácii SUBBY</div></div>`}
 function openFakW(f){const d=f.doklad;if(!d){toast('K tejto faktúre nemáme doklad.');return}
-  const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<div class="bar2"><button class="pri" id="fakPr">Uložiť ako PDF / vytlačiť</button><button id="fakX">Zavrieť</button></div><div class="a4w" style="max-width:820px;margin:0 auto">${fakHtmlW(d,f.uhradene?{datum:f.datumUhrady||''}:null)}</div>`;document.body.appendChild(o);
+  const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<div class="bar2"><button class="pri" id="fakPdf">Stiahnuť PDF</button><button id="fakPr">Vytlačiť</button><button id="fakX">Zavrieť</button></div><div class="a4w" style="max-width:820px;margin:0 auto">${fakHtmlW(d,f.uhradene?{datum:f.datumUhrady||''}:null)}</div>`;document.body.appendChild(o);
   o.addEventListener('click',e=>{if(e.target.id==='fakX'||e.target===o){o.remove();document.body.classList.remove('fakp')}if(e.target.id==='fakPr'){const t0=document.title;document.title=('Faktura '+String(d.cislo||'').replace(/[\/\\:*?"<>|]+/g,'-')+' '+((d.dodavatel||{}).obchodneMeno||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim();document.body.classList.add('fakp');window.print();setTimeout(()=>{document.body.classList.remove('fakp');document.title=t0},1500)}})}
 function hlasenia(){
   const t=today(),H=[],add=(ts,ikona,text,href,druh)=>{if(ts)H.push({ts:tsOf(ts),ikona,text,href,druh})};
@@ -1347,7 +1347,7 @@ function fakHtmlK(f){const d=f.doklad||{},P='#5a31f4',kadr=d.klientAdresa||KADR[
   <div class="g2" style="border-top:1px solid #e8e6f1;margin-top:24px;padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
     <div>${lab('BANKVERBINDUNG')}<table style="border-collapse:collapse">${tr('IBAN:','<span style="white-space:nowrap">'+EQB.iban+'</span>',1)}${tr('BIC/SWIFT:',EQB.bic)}${tr('Bank:',EQB.banka)}${tr('Verwendungszweck:','Rechnung '+esc(f.cislo),1)}</table></div>
     <div style="color:#555">${ODB.nazov}<br>${ODB.email} · ${ODB.tel}<br>Handelsregister: ${EQB.sz}</div></div></div>`}
-function openDoc(html,title){const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<div class="bar2"><button class="pri" id="fakPr">Uložiť ako PDF / vytlačiť</button><button id="fakX">Zavrieť</button></div><div class="a4w" style="max-width:820px;margin:0 auto">${html}</div>`;
+function openDoc(html,title){const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<div class="bar2"><button class="pri" id="fakPdf">Stiahnuť PDF</button><button id="fakPr">Vytlačiť</button><button id="fakX">Zavrieť</button></div><div class="a4w" style="max-width:820px;margin:0 auto">${html}</div>`;
   o.addEventListener('click',e=>{if(e.target.id==='fakX'||e.target===o){o.remove();document.body.classList.remove('fakp')}if(e.target.id==='fakPr'){const t0=document.title;document.title=title;document.body.classList.add('fakp');try{window.print()}catch(_){toast('Tlač tu nie je povolená – otvorte SUBBY v novom okne.')}setTimeout(()=>{document.title=t0;document.body.classList.remove('fakp')},800)}});
   document.body.appendChild(o);if(typeof fitA4==='function')try{fitA4()}catch(_){}}
 const openFakK=f=>openDoc(fakHtmlK(f),('Rechnung '+String(f.cislo||'').replace(/[\/\\:*?"<>|]+/g,'-')+' '+(f.partner||'')).trim());
