@@ -36,3 +36,10 @@ w=R(w,"banka:'Raiffeisenbank a.s.'}","banka:'Raiffeisenbank a.s.'};window.__ODB=
 w=R(w,'</body>','<div style="text-align:center;margin:24px 0 40px"><button onclick="subbyLogout()" style="background:none;border:0;color:#6e6c85;font:600 14px system-ui;cursor:pointer">Odhlásiť sa</button></div><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})</script></body>')
 os.makedirs(D+'/hodiny',exist_ok=True);open(D+'/hodiny/index.html','w').write(w)
 print('OK')
+
+# --- ukážka appky Freelancer bez prihlásenia (údaje len v pamäti prehliadača) ---
+import re as _re
+_t=open('hodiny/index.html').read()
+_t=_re.sub(r'<script src="https://www.gstatic.com[^"]*"></script>','',_t).replace('<script src="/shim.js"></script>','')
+_t=_t.replace('<head>','<head><meta name="robots" content="noindex">'+open('demo_fake.js.html').read(),1)
+open('hodiny/demo.html','w').write(_t)
