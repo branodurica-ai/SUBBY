@@ -350,7 +350,7 @@ function vMe(){
   ${isV?`<div class="grid"><div><label>Auto, ktorým jazdíš</label><select name="auto"><option value="">— nejazdil som —</option>${AUTA.map(a=>`<option value="${esc(a.id)}"${a.id===W.auto?' selected':''}>${esc(a.spz)} · ${esc(a.model)}</option>`).join('')}</select></div>
   <div><label>Stav tachometra (km)</label><input name="km" inputmode="numeric" placeholder="napr. 184 250"></div></div>
   <div class="note">Km stačí zapísať raz za pár dní, napríklad v pondelok. Podľa nich plánujeme servis.</div>`:''}
-  <div style="margin-top:10px"><label>Poznámka (nepovinné)</label><input name="poznamka" placeholder="napr. pršalo, skončili sme skôr"></div>
+  <div style="margin-top:10px"><label>Poznámka (nepovinné)</label><input name="poznamka"></div>
   <div class="acts"><button class="pri">Uložiť deň</button></div></form>
   <div style="margin-top:18px">${months()}</div>
   <div class="kpi"><div class="card"><b>${hf(tot)}</b><small>spolu za mesiac</small></div><div class="card"><b>${E.length}</b><small>odrobených dní</small></div></div>
