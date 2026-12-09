@@ -75,18 +75,43 @@ const povolene = (povoleni, from) => {
   return povoleni.some(p => p === f || p === dom || (p.startsWith('@') && f.endsWith(p)) || (!p.includes('@') && f.endsWith('@' + p)));
 };
 
+/* Overenie podpisu webhooku z Resend (Svix): v1 = HMAC-SHA256(base64(secret), "id.timestamp.body"). */
+function svixOk(req, body) {
+  const sec = process.env.RESEND_WEBHOOK_SECRET; if (!sec) return false;
+  const id = req.headers['svix-id'], ts = req.headers['svix-timestamp'], sig = String(req.headers['svix-signature'] || '');
+  if (!id || !ts || Math.abs(Date.now() / 1000 - Number(ts)) > 600) return false;
+  const key = Buffer.from(sec.replace(/^whsec_/, ''), 'base64');
+  const exp = crypto.createHmac('sha256', key).update(id + '.' + ts + '.' + body.toString('utf8')).digest('base64');
+  return sig.split(' ').some(s => { const v = s.split(',')[1] || ''; return v.length === exp.length && crypto.timingSafeEqual(Buffer.from(v), Buffer.from(exp)); });
+}
+const najdiAdresu = list => (list || []).map(x => String(x || '').toLowerCase().replace(/^.*<|>.*$/g, '').trim()).find(x => x.endsWith('@' + DOMENA)) || '';
+
 module.exports = async (req, res) => {
   try {
     if (req.method !== 'POST') return json(res, 405, {});
-    if (!process.env.SUBBY_INBOUND_KEY || req.headers['x-subby-key'] !== process.env.SUBBY_INBOUND_KEY) return json(res, 401, {});
-    const to = String(req.headers['x-to'] || '').toLowerCase().trim();
+    const body = await rawBody(req);
+    let to = '', buf;
+    if (req.headers['svix-id']) {
+      // Resend: webhook nesie len id mailu; celý mail si stiahneme cez API.
+      if (!svixOk(req, body)) return json(res, 401, { chyba: 'podpis' });
+      const ev = JSON.parse(body.toString('utf8') || '{}');
+      if (ev.type !== 'email.received') return json(res, 200, { ok: true, ignorovane: ev.type });
+      const r = await fetch('https://api.resend.com/emails/receiving/' + encodeURIComponent(ev.data.email_id), { headers: { authorization: 'Bearer ' + process.env.RESEND_API_KEY } });
+      const em = await r.json(); if (!r.ok) throw new Error('Resend: ' + (em.message || r.status));
+      to = najdiAdresu([].concat(em.to || [], em.received_for || [], em.cc || [], ev.data.to || []));
+      if (!em.raw || !em.raw.download_url) throw new Error('Resend: chýba raw');
+      const rr = await fetch(em.raw.download_url); if (!rr.ok) throw new Error('Resend raw: ' + rr.status);
+      buf = Buffer.from(await rr.arrayBuffer());
+    } else {
+      // Cloudflare Email Worker (záložná cesta).
+      if (!process.env.SUBBY_INBOUND_KEY || req.headers['x-subby-key'] !== process.env.SUBBY_INBOUND_KEY) return json(res, 401, {});
+      to = String(req.headers['x-to'] || '').toLowerCase().trim(); buf = body;
+    }
     const alias = to.split('@')[0].split('+')[0];
     if (!alias || !to.endsWith('@' + DOMENA)) return json(res, 200, { ok: false, dovod: 'zlá adresa' });
     const am = (await db().doc('mail_alias/' + alias).get()).data();
     if (!am) return json(res, 200, { ok: false, dovod: 'neznáma adresa' });
     const firm = am.firm, F = db().doc('firms/' + firm), fd = (await F.get()).data() || {};
-
-    const buf = await rawBody(req);
     const m = await require('mailparser').simpleParser(buf);
     const from = String((m.from && m.from.value && m.from.value[0] && m.from.value[0].address) || req.headers['x-from'] || '').toLowerCase();
     const id = crypto.createHash('sha1').update(String(m.messageId || '') + '|' + from + '|' + (m.subject || '') + '|' + (m.date ? m.date.toISOString() : buf.length)).digest('hex').slice(0, 24);

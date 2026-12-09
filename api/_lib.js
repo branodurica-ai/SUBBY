@@ -39,10 +39,12 @@ const slug = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 
 const json = (res, code, o) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(o)); };
 
+/* Surové telo požiadavky (potrebné na overenie podpisu) – čítame stream skôr, než ho Vercel rozparsuje. */
 async function rawBody(req) {
+  if (req.readable !== false && !req.readableEnded) { const ch = []; for await (const c of req) ch.push(c); if (ch.length) return Buffer.concat(ch); }
   if (Buffer.isBuffer(req.body)) return req.body;
   if (typeof req.body === 'string') return Buffer.from(req.body);
-  const ch = []; for await (const c of req) ch.push(c); return Buffer.concat(ch);
+  return Buffer.from(req.body ? JSON.stringify(req.body) : '');
 }
 
 module.exports = { admin, db, whoIs, maAI, slug, json, rawBody, DOMENA: process.env.SUBBY_MAIL_DOMAIN || 'in.subby.eu' };
