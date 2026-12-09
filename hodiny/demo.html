@@ -188,7 +188,7 @@ function months(){const L=[];const d=new Date();for(let i=0;i<12;i++){const x=ne
 
 function vName(){const w=W||{};return `<form class="card" id="fMe"><h3>${w.meno?'Tvoje údaje':'Vitaj! Najprv vyplň svoje údaje'}</h3><div class="note" style="margin-bottom:10px">Obe polia sú povinné. Bez nich sa hodiny nedajú zapisovať.</div>
 <div class="grid"><div><label for="meno">Meno a priezvisko *</label><input id="meno" name="meno" required autocomplete="name" value="${esc(w.meno||'')}"></div>
-<div><label for="sadzba">Moja hodinovka (€/h) *</label><input id="sadzba" name="sadzba" required inputmode="decimal" placeholder="napr. 18" value="${w.sadzba?esc(w.sadzba):''}"></div></div>
+<div><label for="sadzba">Moja hodinovka (€/h) *</label><input id="sadzba" name="sadzba" required inputmode="decimal" placeholder="napr. 22" value="${w.sadzba?esc(w.sadzba):''}"></div></div>
 <div class="note">Hodinovka je suma, ktorú ti platíme za hodinu. Vidí ju iba firma.</div>
 <div class="acts"><button class="pri">Uložiť a pokračovať</button>${w.meno&&w.sadzba?'<button type="button" id="back">Späť</button>':''}</div></form>`}
 // ===== Faktúry pracovníkov + zmluvy =====
