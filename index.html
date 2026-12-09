@@ -71,7 +71,7 @@ ul.ch li:before{content:"";position:absolute;left:0;top:11px;width:20px;height:2
 .lc{display:flex;gap:16px;align-items:center;border:1px solid rgba(164,139,255,.4);border-radius:20px;padding:20px;text-decoration:none;background:var(--card)}
 .lc:hover{background:var(--soft);border-color:var(--p2)}.lc .lg{color:#fff!important;font-size:18px;flex:none}.lc b{display:block;font-size:18px}.lc span{color:var(--mute);font-size:14px}
 footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-size:14px}footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
-@media(max-width:900px){.hg,.split,.cont,.price{grid-template-columns:1fr}.pg,.fg,.steps{grid-template-columns:1fr 1fr}.nav nav{display:none}.hero{padding-top:30px}.cont{padding:32px}.hv{order:-1;max-width:560px;margin:0 auto}}
+@media(max-width:900px){.hg,.split,.cont,.price{grid-template-columns:1fr!important}.pg,.fg,.steps{grid-template-columns:1fr 1fr}.nav nav{display:none}.hero{padding-top:30px}.cont{padding:32px}.hv{order:-1;max-width:560px;margin:0 auto}}
 @media(max-width:600px){.pg,.fg,.steps,.login{grid-template-columns:1fr}.nav .btn.p{display:none}.logo small{display:none}section{padding:64px 0}h1{font-size:54px}}
 </style></head>
 <body>
@@ -144,13 +144,16 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
 </div></section>
 
 <section id="cena" class="how"><div class="w">
-  <div class="sh"><span class="k">Cena</span><h2>Vyskúšajte SUBBY bez rizika</h2><p>Prvých 30 dní je zadarmo so všetkými funkciami. Potom cena podľa veľkosti vašej firmy.</p></div>
-  <div class="price">
-    <div class="pr h"><h3>Skúšobná doba</h3><div class="big">0 €</div><p>30 dní, všetky funkcie, neobmedzene pracovníkov.</p>
-      <ul class="ch"><li>Partie, stavby, autá, hodiny</li><li>Faktúry, financie, A1, Freistellung</li><li>Appka pre pracovníkov</li></ul>
-      <a class="btn" href="/app/">Založiť firmu zadarmo</a></div>
-    <div class="pr"><h3>Pre vašu firmu</h3><div class="big" style="font-size:30px">Podľa počtu pracovníkov</div><p style="color:var(--mute)">Napíšte nám, koľko ľudí a partií máte, a pripravíme vám ponuku. Pomôžeme aj s presunom údajov z Excelu.</p>
-      <ul class="ch"><li>Presun údajov z vašich tabuliek</li><li>Pomoc pri spustení</li><li>Podpora po slovensky, česky aj nemecky</li></ul>
+  <div class="sh"><span class="k">Cenník</span><h2>Jednoduché ceny podľa veľkosti firmy</h2><p>Prvých 30 dní zdarma so všetkými funkciami. Bez platobnej karty, bez záväzkov.</p></div>
+  <div class="price" style="max-width:1080px;grid-template-columns:repeat(3,1fr)">
+    <div class="pr"><h3>Štart</h3><p style="color:var(--mute)">do 10 pracovníkov</p><div class="big">29,90 €</div><p style="color:var(--mute);margin-top:-12px">mesačne bez DPH</p>
+      <ul class="ch"><li>Všetky funkcie</li><li>Appka pre pracovníkov</li><li>Faktúry, hodiny, partie</li></ul>
+      <a class="btn s" href="/app/">Vyskúšať 30 dní zdarma</a></div>
+    <div class="pr h"><h3>Firma</h3><p>do 30 pracovníkov</p><div class="big">49,90 €</div><p style="margin-top:-12px">mesačne bez DPH</p>
+      <ul class="ch"><li>Všetko zo Štartu</li><li>Viac partií a stavieb</li><li>Pomoc s presunom údajov z Excelu</li></ul>
+      <a class="btn" href="/app/">Vyskúšať 30 dní zdarma</a></div>
+    <div class="pr"><h3>Veľká firma</h3><p style="color:var(--mute)">nad 30 pracovníkov</p><div class="big" style="font-size:32px">Individuálne</div><p style="color:var(--mute)">Pripravíme ponuku podľa počtu ľudí a partií.</p>
+      <ul class="ch"><li>Všetko z balíka Firma</li><li>Pomoc pri spustení</li><li>Podpora po slovensky, česky aj nemecky</li></ul>
       <a class="btn s" href="#kontakt">Vyžiadať ponuku</a></div>
   </div>
 </div></section>
