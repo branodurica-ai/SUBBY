@@ -498,7 +498,7 @@ function formP(p={}){
    <div><label>Od</label><input type="date" name="ubOd" value="${esc(p.ubOd)}"></div><div><label>Do</label><input type="date" name="ubDo" value="${esc(p.ubDo)}"></div>
    <div><label>Kontakt / kľúče</label><input name="ubKontakt" value="${esc(p.ubKontakt)}" placeholder="meno a telefón domáceho"></div><div><label>Poznámka</label><input name="ubPozn" value="${esc(p.ubPozn)}" placeholder="kód od dverí, parkovanie…"></div></div></div>
   <div id="pNew" style="display:none;margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px"><b>Nová stavba</b><div class="grid" style="margin-top:6px">
-   <div><label>Firma (klient)</label><select name="nKl">${[...new Set(['TOP SPORT GmbH','Elektro Gernhardt GmbH',...C.stavby.map(x=>x.klient).filter(Boolean)])].map(k=>`<option>${esc(k)}</option>`).join('')}</select></div>
+   <div><label>Firma (klient)</label><select name="nKl">${[...new Set(C.stavby.map(x=>x.klient).filter(Boolean))].map(k=>`<option>${esc(k)}</option>`).join('')}</select></div>
    <div><label>Ulica a číslo</label><input name="nUl" placeholder="napr. Schulstraße 8"></div><div><label>PSČ</label><input name="nPsc" inputmode="numeric"></div><div><label>Mesto</label><input name="nMe"></div>
    <div><label>Krajina</label><select name="nKr"><option>DE</option><option>AT</option><option>CZ</option><option>SK</option></select></div><div><label>Od</label><input type="date" name="nOd" value="${today()}"></div>
    <div style="grid-column:1/-1"><label>Poznámka (popis prác)</label><input name="nPo" placeholder="napr. Neubau Sporthalle – obklad stien"></div></div></div>
@@ -888,8 +888,9 @@ function formTu(t={}){
 async function syncCis(){
   if(mode!=='admin'||!ready.stavby)return;
   const L=C.stavby.filter(s=>s.stav!=='Ukončená').map(s=>({id:s.id,nazov:s.nazov||''})).sort((a,b)=>a.nazov.localeCompare(b.nazov));
-  const cur=(C.ciselnik.find(x=>x.id==='stavby')||{}).zoznam;
-  if(ready.ciselnik&&JSON.stringify(cur||[])!==JSON.stringify(L)){try{await col('ciselnik').doc('stavby').set({zoznam:L})}catch(e){}}
+  const K=[...new Set(C.stavby.map(s=>String(s.klient||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const cd=C.ciselnik.find(x=>x.id==='stavby')||{};
+  if(ready.ciselnik&&(JSON.stringify(cd.zoznam||[])!==JSON.stringify(L)||JSON.stringify(cd.klienti||[])!==JSON.stringify(K))){try{await col('ciselnik').doc('stavby').set({zoznam:L,klienti:K})}catch(e){}}
 }
 
 const dovSch=(uid,k)=>(((C.schvalenia.find(x=>x.id===uid)||{}).dovolenky||{})[k])||null;
@@ -1634,7 +1635,7 @@ document.addEventListener('submit',async e=>{
     const opr=[];v.clenovia.forEach(m=>{if(!m.uid){const w=C.vykazy.find(w=>nrmN(w.meno)===nrmN(m.meno))||matchApp(m.meno);if(w&&!v.clenovia.some(k=>k!==m&&k.uid===w.id)){if(nrmN(w.meno)!==nrmN(m.meno))opr.push(m.meno+' → '+w.meno);m.uid=w.id;m.meno=w.meno}}});if(opr.length)setTimeout(()=>toast('Prepojené s appkou: '+opr.join(', ')),1500);
     v.pocet=v.clenovia.length;v.nemcina=v.clenovia.some(m=>m.nemcina)?'Áno':'Nie';
     if(v.stavbaId==='__new'){const ul=String(v.nUl||'').trim(),me=String(v.nMe||'').trim();if(!ul||!me){toast('Doplňte ulicu a mesto novej stavby.');return}
-      const kl=v.nKl||'',kr=/top\s*sport/i.test(kl)?'TOP Sport':/gernhardt/i.test(kl)?'Gernhardt':kl.split(' ')[0];const sid='s-'+nid(),naz=kr+' – '+me+', '+ul;
+      const kl=v.nKl||'',kr=kl.replace(/\s+(GmbH|s\.r\.o\.?|a\.s\.|AG|KG|UG|e\.K\.)$/i,'').trim()||kl;const sid='s-'+nid(),naz=kr+' – '+me+', '+ul;
       await save('stavby',sid,{nazov:naz,klient:kl,adresa:ul+', '+(v.nPsc?v.nPsc+' ':'')+me,krajina:v.nKr||'DE',od:v.nOd||today(),do:'',stav:'Prebieha',partie:v.nazov||'',poznamka:String(v.nPo||'').trim()});v.stavbaId=sid;v.stavba=naz}
     else{const so=C.stavby.find(x=>x.id===v.stavbaId),op=C.partie.find(x=>x.id===id)||{};v.stavba=so?so.nazov:(op.stavbaId?'':(op.stavba||''))}
     for(const k of ['nKl','nUl','nPsc','nMe','nKr','nOd','nPo'])delete v[k];

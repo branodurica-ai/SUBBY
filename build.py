@@ -32,7 +32,7 @@ os.makedirs(D+'/app',exist_ok=True);open(D+'/app/index.html','w').write(s)
 # ---- Výkaz hodín (pracovníci) ----
 w=open(sys.argv[2]).read()
 w=R(w,'<head>','<head>'+head('hodiny','<script src="/qr.js"></script><link rel="manifest" href="/hodiny/manifest.json"><meta name="theme-color" content="#5a31f4"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="/icon-192.png">'))
-w=R(w,"banka:'Raiffeisenbank a.s.'}","banka:'Raiffeisenbank a.s.'};window.__ODB=ODB;")
+w=R(w,"iban:'',banka:''};","iban:'',banka:''};window.__ODB=ODB;")
 w=R(w,'</body>','<div style="text-align:center;margin:24px 0 40px"><button onclick="subbyLogout()" style="background:none;border:0;color:#6e6c85;font:600 14px system-ui;cursor:pointer">Odhlásiť sa</button></div><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})</script></body>')
 os.makedirs(D+'/hodiny',exist_ok=True);open(D+'/hodiny/index.html','w').write(w)
 print('OK')

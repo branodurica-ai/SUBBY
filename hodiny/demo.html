@@ -7,8 +7,8 @@
  const coll=c=>({doc:id=>({get:async()=>snap(id,(S[c]||{})[id]),set:async d=>{(S[c]=S[c]||{})[id]=JSON.parse(JSON.stringify(d));fire(c)},
    onSnapshot:(cb)=>{const f=()=>cb(snap(id,(S[c]||{})[id]));(subs[c]=subs[c]||[]).push(f);f();return()=>{}},delete:async()=>{delete (S[c]||{})[id];fire(c)}}),
    onSnapshot:(cb)=>{const f=()=>cb({docs:Object.entries(S[c]||{}).map(([id,d])=>snap(id,d))});(subs[c]=subs[c]||[]).push(f);f();return()=>{}}});
- window.__S=S;
- S.ciselnik={stavby:{zoznam:[{id:'s1',nazov:'Výrobná hala – Berlín'},{id:'s2',nazov:'Športová hala – Lipsko'}]},auta:{zoznam:[{id:'a1',spz:'BA123XY',model:'Ford Transit Custom'}]},naradie:{zoznam:[{id:'n1',nazov:'Hilti TE 30 vŕtacie kladivo',cislo:'N-014',partia:'u1',stav:'V poriadku'},{id:'n2',nazov:'Merací prístroj Fluke 1664',cislo:'N-022',partia:'u1',stav:'V poriadku'},{id:'n3',nazov:'Lešenie Layher 6 m',cislo:'N-031',partia:'u1',stav:'V servise'}]},veduci:{ids:/veduci/.test(location.search)?['u1']:[]},firma:{nazov:'Stavby Horizont s.r.o.'}};
+ window.__S=S;window.__ODBdemo={nazov:'Stavby Horizont s.r.o.',adresa:'Průmyslová 1520/8, 150 00 Praha 5, Česká republika',ico:'27654321',dic:'CZ27654321',email:'fakturacia@example.com',tel:'+420 777 123 456',iban:'',banka:''};setTimeout(function f(){if(window.__ODB)Object.assign(window.__ODB,window.__ODBdemo);else setTimeout(f,50)},0);
+ S.ciselnik={stavby:{zoznam:[{id:'s1',nazov:'Výrobná hala – Berlín'},{id:'s2',nazov:'Športová hala – Lipsko'}],klienti:['Bauwerk Nord GmbH','Hallenbau Sachsen GmbH']},auta:{zoznam:[{id:'a1',spz:'BA123XY',model:'Ford Transit Custom'}]},naradie:{zoznam:[{id:'n1',nazov:'Hilti TE 30 vŕtacie kladivo',cislo:'N-014',partia:'u1',stav:'V poriadku'},{id:'n2',nazov:'Merací prístroj Fluke 1664',cislo:'N-022',partia:'u1',stav:'V poriadku'},{id:'n3',nazov:'Lešenie Layher 6 m',cislo:'N-031',partia:'u1',stav:'V servise'}]},veduci:{ids:/veduci/.test(location.search)?['u1']:[]},firma:{nazov:'Stavby Horizont s.r.o.'}};
  S.schvalenia={u1:{partia:'p1',dni:{}}};
  S.partie_info=/veduci/.test(location.search)?{u1:{meno:'Ján Novák',tel:'',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín',ub:{adresa:'Pension Am Park, Parkstraße 12, 10115 Berlin',od:'2026-12-07',do:'2026-12-18',kontakt:'p. Müller, +49 30 1234567',pozn:'Kľúče v schránke, kód 2468',zmenene:'2026-12-09T08:00:00Z'}}}:{p1:{meno:'Peter Vedúci',tel:'+421 900 000 000',stavba:'s1',stavbaNazov:'Výrobná hala – Berlín',ub:{adresa:'Pension Am Park, Parkstraße 12, 10115 Berlin',od:'2026-12-07',do:'2026-12-18',kontakt:'p. Müller, +49 30 1234567',pozn:'Kľúče v schránke, kód 2468',zmenene:'2026-12-09T08:00:00Z'}}};
  window.claude={use:async n=>n==='db'?{collection:coll}:n==='user'?{id:async()=>'u1',isOwner:async()=>false}:{upload:async()=>({id:'x'})}};
@@ -165,7 +165,7 @@ header .lgm{width:34px;height:34px}
 <div id="toast" role="status"></div>
 <script>
 {
-const KLIENTI=['TOP SPORT GmbH','Elektro Gernhardt GmbH'];const klKr=k=>/top\s*sport/i.test(k)?'TOP Sport':/gernhardt/i.test(k)?'Gernhardt':k;
+let KLIENTI=[];const klKr=k=>String(k||'').replace(/\s+(GmbH|s\.r\.o\.?|a\.s\.|AG|KG|UG|e\.K\.)$/i,'').trim()||k;
 const allSt=()=>{const ids=new Set(CIS.map(s=>s.id));return CIS.concat(STN.filter(s=>!ids.has(s.id)).map(s=>({id:s.id,nazov:s.nazov})))};
 let editMe=false,tab='hod',assets=null,VED=[],LUDIA=[],db=null,user=null,uid=null,owner=false,W=null,CIS=[],STN=[],AUTA=[],NAR=[],ALL=[],hm=null,ready=false;
 const $=s=>document.querySelector(s);
@@ -189,7 +189,7 @@ function vName(){const w=W||{};return `<form class="card" id="fMe"><h3>${w.meno?
 <div class="note">Hodinovka je suma, ktorú ti platíme za hodinu. Vidí ju iba firma.</div>
 <div class="acts"><button class="pri">Uložiť a pokračovať</button>${w.meno&&w.sadzba?'<button type="button" id="back">Späť</button>':''}</div></form>`}
 // ===== Faktúry pracovníkov + zmluvy =====
-const ODB={nazov:'Equlibri Invest s.r.o.',adresa:'Školská 689/20, Nové Město, 110 00 Praha 1, Česká republika',ico:'19998830',dic:'CZ19998830',or:'C 395321 vedená u Městského soudu v Praze',email:'info@equilibri-tech.cz',tel:'+420 770 434 022',iban:'CZ35 5500 0000 0082 3183 6004',banka:'Raiffeisenbank a.s.'};window.__ODB=ODB;;
+const ODB={nazov:'',adresa:'',ico:'',dic:'',or:'',email:'',tel:'',iban:'',banka:''};window.__ODB=ODB;
 let PARTIE=[],SCHP='',SCHF={},SCHD={},SCH={},FIRMA={},ZML=[],fakSel=null,zmlOpen=null;
 const eur=n=>(Math.round((+n||0)*100)/100).toLocaleString('sk-SK',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const addDays=(s,n)=>{const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);const d=new Date(+m[1],m[2]-1,+m[3]+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -335,7 +335,7 @@ function vOwnerZml(){
   if(zmlOpen){const z=ZML.find(x=>x.id===zmlOpen),w=ALL.find(x=>x.id===(z&&z.uid))||{};if(z)return `<div class="acts noprint" style="margin:0 0 12px"><button data-a="zBack">← Späť</button><button class="pri" id="fakPdf">Stiahnuť PDF</button><button data-a="print">Vytlačiť</button></div><div id="printArea">${zmlHtml(z,w.udaje||{},FIRMA,(w.podpisy||{})[z.id])}</div>`}
   return `<div class="card" style="margin-top:14px"><h3>Zmluvy so živnostníkmi</h3>
   ${!FIRMA.podpis||!FIRMA.zastupca?`<form class="card noprint" id="fFirma" style="margin:10px 0;background:var(--bg)"><b>Najprv raz nastavte podpis firmy</b><div class="grid"><div><label>Zastúpená (meno, funkcia)</label><input name="zastupca" required value="${esc(FIRMA.zastupca||'')}" placeholder="napr. Ján Novák, konateľ"></div></div>
-  <div class="note">Podpis za Equlibri Invest s.r.o:</div><canvas id="sig" width="600" height="200" style="width:100%;max-width:600px;height:auto;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:8px;background:#fff;touch-action:none"></canvas><div class="acts"><button class="pri">Uložiť podpis firmy</button><button type="button" data-a="sigClear">Vymazať</button></div></form>`
+  <div class="note">Podpis za ${esc(ODB.nazov||'firmu')}:</div><canvas id="sig" width="600" height="200" style="width:100%;max-width:600px;height:auto;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:8px;background:#fff;touch-action:none"></canvas><div class="acts"><button class="pri">Uložiť podpis firmy</button><button type="button" data-a="sigClear">Vymazať</button></div></form>`
   :`<div class="note">Firmu zastupuje ${esc(FIRMA.zastupca)} · <button type="button" data-a="firmaReset" style="min-height:32px;font-size:14px">Zmeniť podpis firmy</button></div>
   <form id="fNZ" class="grid" style="margin-top:8px"><div><label>Pre koho</label><select name="uid" required>${ALL.filter(w=>w.meno).map(w=>`<option value="${esc(w.id)}">${esc(w.meno)}</option>`).join('')}</select></div><div><label>Hodinová sadzba €/h</label><input name="sadzba" inputmode="decimal" placeholder="jeho hodinovka"></div><div><label>Platná od</label><input type="date" name="od" value="${today()}" required></div><div><label>Platná do (1 rok)</label><input type="date" name="do" value="${addDays(addYear(today()),-1)}" required></div><div><label>Splatnosť faktúr (dní)</label><input name="splatnost" inputmode="numeric" value="14"></div><div style="align-self:end"><button class="pri">Poslať zmluvu na podpis</button></div></form>`}
   ${rows?'<table style="margin-top:10px"><tbody>'+rows+'</tbody></table>':'<div class="note" style="margin-top:8px">Zatiaľ žiadne zmluvy.</div>'}
@@ -454,7 +454,7 @@ function vTur(){
   const L=objL(W.hlasenia).sort((a,b)=>String(b.od).localeCompare(String(a.od)));
   const M=STN.filter(x=>x.uid===uid).sort((a,b)=>String(b.pridane).localeCompare(String(a.pridane)));
   return `<form class="card" id="fNs" style="margin-bottom:14px"><h3>Pridať novú stavbu</h3><div class="note" style="margin-bottom:6px">Keď ideš na novú adresu, zadaj ju tu. Hneď ju uvidia všetci pracovníci pri zápise hodín a vedenie dostane hlásenie.</div><div class="grid">
-  <div><label>Firma</label><select name="klient" required>${KLIENTI.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div>
+  <div><label>Firma</label>${KLIENTI.length?`<select name="klient" required>${KLIENTI.map(k=>`<option>${esc(k)}</option>`).join('')}</select>`:'<input name="klient" required placeholder="názov firmy (objednávateľa)">'}</div>
   <div><label>Od kedy</label><input type="date" name="od" value="${today()}"></div>
   <div><label>Ulica a číslo</label><input name="ulica" required placeholder="napr. Schulstraße 8"></div>
   <div><label>PSČ</label><input name="psc" inputmode="numeric" placeholder="napr. 63868"></div>
@@ -570,7 +570,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
     try{const r=await assets.upload(file);const id=Date.now().toString(36);await saveMe({a1:Object.assign({},W.a1,{[id]:{druh:v.druh==='A1'?'A1':'Potvrdenie',krajina:String(v.krajina||'').trim(),od:v.od,do:v.do,subor:{id:r.id,nazov:file.name},zadane:new Date().toISOString().slice(0,16)}})});render(true);toast('Nahraté. Vedenie to hneď uvidí.')}
     catch(err){bt.disabled=false;bt.textContent='Nahrať';toast('Nahrávanie zlyhalo: '+(err.message||err.code||err))}return}
   if(f.id==='fNs'){const ul=String(v.ulica||'').trim(),me=String(v.mesto||'').trim(),ps=String(v.psc||'').trim();if(!ul||!me){toast('Zadaj ulicu a mesto.');return}
-    const kl=KLIENTI.includes(v.klient)?v.klient:KLIENTI[0];const nazov=klKr(kl)+' – '+me+', '+ul;
+    const kl=String(v.klient||'').trim()||KLIENTI[0]||'';const nazov=klKr(kl)+' – '+me+', '+ul;
     if(allSt().some(x=>String(x.nazov).toLowerCase()===nazov.toLowerCase())){toast('Táto stavba už v zozname je.');return}
     const id='p-'+Date.now().toString(36);const o={nazov,klient:kl,adresa:ul+', '+(ps?ps+' ':'')+me,mesto:me,od:v.od||today(),poznamka:String(v.poznamka||'').trim(),pridal:W.meno||'',uid,pridane:new Date().toISOString().slice(0,16)};
     try{await db.collection('nove_stavby').doc(id).set(o);STN=STN.concat([Object.assign({id},o)]);await saveMe({posledna:id});try{await setPartiaStavba(id)}catch(_){}tab='hod';render(true);toast('Stavba pridaná: '+nazov+'. Pracovníci ju už vidia.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}return}
@@ -598,7 +598,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   try{db=await claude.use('db')}catch(_){}try{assets=await claude.use('assets')}catch(_){}try{user=await claude.use('user')}catch(_){}
   try{owner=user?!!(await user.isOwner()):false}catch(_){}try{uid=user?await user.id():null}catch(_){}
   clearTimeout(t);ready=true;if(!db){render(true);return}
-  try{const cr=db.collection('ciselnik').doc('stavby');const gc=s=>{const d=dataOf(s);CIS=(d&&d.zoznam)||[];render()};typeof cr.onSnapshot==='function'?cr.onSnapshot(gc,()=>{}):gc(await cr.get())}catch(_){}
+  try{const cr=db.collection('ciselnik').doc('stavby');const gc=s=>{const d=dataOf(s);CIS=(d&&d.zoznam)||[];KLIENTI=(d&&d.klienti)||[];render()};typeof cr.onSnapshot==='function'?cr.onSnapshot(gc,()=>{}):gc(await cr.get())}catch(_){}
   for(const [k,fn] of [['veduci',d=>{VED=(d&&d.ids)||[]}]].concat(owner?[['ludia',d=>{LUDIA=(d&&d.zoznam)||[]}]]:[])){try{const r=db.collection('ciselnik').doc(k);const g=s=>{fn(dataOf(s));render()};typeof r.onSnapshot==='function'?r.onSnapshot(g,()=>{}):g(await r.get())}catch(_){}}
   try{db.collection('partie_info').onSnapshot(s=>{const a=Array.isArray(s)?s:(s.docs||[]);PARTIE=a.map(d=>Object.assign({},dataOf(d),{id:d.id})); render()},()=>{})}catch(_){}
   try{db.collection('nove_stavby').onSnapshot(s=>{const a=Array.isArray(s)?s:(s.docs||[]);STN=a.map(d=>Object.assign({},dataOf(d),{id:d.id}));render()},()=>{})}catch(_){}
