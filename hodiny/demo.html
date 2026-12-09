@@ -343,7 +343,7 @@ function vOwnerZml(){
 
 function vMe(){
   const isV=VED.includes(uid);
-  const seg=`<div class="seg" role="group" aria-label="Sekcie"><button type="button" data-tab="hod" aria-pressed="${tab==='hod'}">Hodiny</button><button type="button" data-tab="dov" aria-pressed="${tab==='dov'}">Dovolenka</button><button type="button" data-tab="fak" aria-pressed="${tab==='fak'}">Faktúra</button><button type="button" data-tab="a1" aria-pressed="${tab==='a1'}">A1</button><button type="button" data-tab="odk" aria-pressed="${tab==='odk'}">Odkaz</button>${isV?`<button type="button" data-tab="tur" aria-pressed="${tab==='tur'}">Stavba</button>`:''}</div>`;
+  const seg=`<div class="seg" role="group" aria-label="Sekcie"><button type="button" data-tab="hod" aria-pressed="${tab==='hod'}">Hodiny</button><button type="button" data-tab="dov" aria-pressed="${tab==='dov'}">Dovolenka</button><button type="button" data-tab="fak" aria-pressed="${tab==='fak'}">Faktúra</button><button type="button" data-tab="a1" aria-pressed="${tab==='a1'}">A1</button><button type="button" data-tab="odk" aria-pressed="${tab==='odk'}">Odkaz</button>${isV?`<button type="button" data-tab="tur" aria-pressed="${tab==='tur'}">Stavba</button><button type="button" data-tab="voz" aria-pressed="${tab==='voz'}">Vozidlo</button>`:''}</div>`;
   const hdr=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px"><h2 style="margin:0">Ahoj, ${esc(String(W.meno).split(' ')[0])}</h2>${isV?'<span class="pill">vedúci</span>':''}<button type="button" id="ren" style="margin-left:auto;min-height:34px;padding:0 16px;font-size:14px;font-weight:700;border-radius:999px;background:#5a31f4;color:#fff;border:0;box-shadow:0 4px 14px rgba(90,49,244,.28)">Zmeniť údaje</button></div>`+seg;
   const H2='<div class="noprint">'+hdr+'</div>';
   if(tab==='dov')return H2+vDov();
@@ -351,6 +351,7 @@ function vMe(){
   if(tab==='a1')return H2+vA1();
   if(tab==='odk')return H2+vOdkaz();
   if(tab==='tur'&&isV)return H2+vTur();
+  if(tab==='voz'&&isV)return H2+vServis();
   const E=ent(W).filter(e=>String(e.datum).startsWith(hm)),tot=E.reduce((a,e)=>a+n2(e.hodiny),0);
   const opt=allSt().map(s=>`<option value="${esc(s.id)}"${s.id===W.posledna?' selected':''}>${esc(s.nazov)}</option>`).join('');
   const P=myPartia(),lock=!isV&&P&&P.stavba;
@@ -401,7 +402,7 @@ function vDov(){
 function vServis(){
   const S=objL(W.servisy).sort((a,b)=>String(b.vytvorene).localeCompare(String(a.vytvorene)));
   const hot=s=>{const a=AUTA.find(x=>x.id===s.auto);return !!(a&&(a.sv||[]).includes(s.id))};
-  return `<form class="card" id="fSv" style="margin-top:14px"><h3>Nahlásiť servis auta</h3><div class="note" style="margin-bottom:6px">Niečo s autom nie je v poriadku? Nahlás to tu – vedenie to hneď uvidí a objedná servis.</div><div class="grid">
+  return `<form class="card" id="fSv"><h3>Nahlásiť servis auta</h3><div class="note" style="margin-bottom:6px">Niečo s autom nie je v poriadku? Nahlás to tu – vedenie to hneď uvidí a objedná servis.</div><div class="grid">
   <div><label>Auto</label><select name="auto" required>${AUTA.length?AUTA.map(a=>`<option value="${esc(a.id)}"${a.id===W.auto?' selected':''}>${esc(a.spz)} · ${esc(a.model)}</option>`).join(''):'<option value="">— vedenie ešte nezadalo autá —</option>'}</select></div>
   <div><label>Čo treba</label><select name="typ">${['Servis','Oprava','Prezutie pneumatík','Iné'].map(x=>`<option>${x}</option>`).join('')}</select></div>
   <div><label>Stav km (nepovinné)</label><input name="km" inputmode="numeric" placeholder="napr. 188 420"></div>
@@ -428,7 +429,7 @@ function vTur(){
   <div style="margin-top:10px"><label>Kto ide s tebou (nepovinné)</label><input name="dalsi" placeholder="mená oddelené čiarkou – vidí ich iba vedenie"></div>
   <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka" placeholder="napr. ubytovanie zabezpečené, odchod v nedeľu"></div>
   <div class="acts"><button class="pri">Nahlásiť turnus</button></div></form>
-  <div class="card" style="margin-top:14px"><h3>Moje nahlásené turnusy</h3>${L.length?L.map(h=>`<div class="day" data-h="${esc(h.id)}"><div><b>${esc(h.stavbaNazov||'')}</b><div class="note" style="margin:0">${esc(fd(h.od))} – ${esc(fd(h.do))} · ${esc((h.ludia||[]).join(', '))}${h.spz?' · '+esc(h.spz):''}${h.poznamka?' · '+esc(h.poznamka):''}</div></div><span></span><button data-a="delT">Zmazať</button></div>`).join(''):'<div class="note">Zatiaľ si nič nenahlásil.</div>'}</div>${vServis()}`;
+  <div class="card" style="margin-top:14px"><h3>Moje nahlásené turnusy</h3>${L.length?L.map(h=>`<div class="day" data-h="${esc(h.id)}"><div><b>${esc(h.stavbaNazov||'')}</b><div class="note" style="margin:0">${esc(fd(h.od))} – ${esc(fd(h.do))} · ${esc((h.ludia||[]).join(', '))}${h.spz?' · '+esc(h.spz):''}${h.poznamka?' · '+esc(h.poznamka):''}</div></div><span></span><button data-a="delT">Zmazať</button></div>`).join(''):'<div class="note">Zatiaľ si nič nenahlásil.</div>'}</div>`;
 }
 async function expW(){const D={app:'hodiny',kedy:new Date().toISOString(),data:{}};for(const n of ['vykazy','schvalenia','zmluvy','zmluvy_u','ciselnik','nove_stavby','partie_info']){try{const s=await db.collection(n).get();const a=Array.isArray(s)?s:(s.docs||[]);D.data[n]=a.map(d=>Object.assign({},dataOf(d),{id:d.id}))}catch(_){D.data[n]=[]}}
   try{const dl=await claude.use('downloads');if(!dl)throw new Error('sťahovanie nie je dostupné');await dl.save({filename:'subby-export-hodiny.json',data:JSON.stringify(D)});toast('Export stiahnutý.')}catch(e){toast('Export zlyhal: '+(e.message||e.code))}}
