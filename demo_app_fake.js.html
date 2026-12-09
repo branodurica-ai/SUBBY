@@ -51,15 +51,54 @@
 })();
 </script>
 <script>document.addEventListener('DOMContentLoaded',()=>{document.title='SUBBY – Demo pre majiteľa firmy';
-const css=document.createElement('style');css.textContent='body.tjon #tjl{z-index:80}@keyframes dmoP{0%,100%{box-shadow:0 0 0 0 rgba(90,49,244,.6)}50%{box-shadow:0 0 0 12px rgba(90,49,244,0)}}.dmoPulse{animation:dmoP 1.1s ease-in-out infinite;outline:3px solid #5a31f4;outline-offset:3px}.dmoTip{position:absolute;right:0;top:calc(100% + 10px);background:#5a31f4;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-radius:10px;z-index:5;white-space:nowrap}.dmoHint{background:#f3efff;border:2px solid #5a31f4;border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:700;color:#5a31f4}#dmoA{position:sticky;top:0;z-index:70;background:#f3efff;border-bottom:2px solid #5a31f4;padding:8px 16px 6px}#dmoA .w{display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:1240px;margin:0 auto}#dmoA b.t{color:#5a31f4;margin-right:4px;white-space:nowrap;font-size:14px}#dmoA b.t i{font-style:normal;background:#5a31f4;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;margin-left:6px}#dmoA a{text-decoration:none;border:2px solid #5a31f4;background:#fff;color:#2a2155;border-radius:10px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap}#dmoA a.on{background:#5a31f4;color:#fff}#dmoA a span{font-weight:800;color:#5a31f4;margin-right:4px}#dmoA a.on span{color:#fff}#dmoA .r{margin-left:auto;font-size:12.5px;color:#6e6c85}#dmoA .r a{border:0;background:none;color:#5a31f4;padding:0;font-size:12.5px}@media(max-width:700px){#dmoA .r{margin-left:auto;width:auto;white-space:nowrap}}';document.head.appendChild(css);
-const d=document.createElement('div');d.id='dmoA';
-const draw=()=>{const h=location.hash;d.innerHTML='<div class="w"><b class="t">Ukážka<i>Demo</i></b><a href="#hodiny" class="'+(h==='#hodiny'?'on':'')+'"><span>1</span>Hodiny</a><a href="#hodiny" data-k="1" class=""><span>2</span>Schválenie 1 klikom</a><a href="#vysle" class="'+(h==='#vysle'?'on':'')+'"><span>3</span>Faktúra</a><a href="#partie" class="'+(h==='#partie'?'on':'')+'">Partie a ubytko</a><a href="#freistellung" class="'+(h==='#freistellung'?'on':'')+'">Freistellung</a><span class="r">Vymyslená firma, nič sa neukladá · <a href="/hodiny/demo">Pohľad pracovníka →</a></span></div>'};
-d.addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a)return;e.preventDefault();
-  const go=()=>{const b=[...document.querySelectorAll('main button,button')].find(x=>/Schváliť všetko/.test(x.textContent));
-    d.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));
-    if(!b){const m=document.querySelector('main')||document.body;const n=document.createElement('div');n.className='dmoHint';n.textContent='Všetky hodiny sú už schválené. Obnovte stránku a skúste to znova.';m.prepend(n);setTimeout(()=>n.remove(),4000);return}
-    b.scrollIntoView({behavior:'smooth',block:'center'});b.classList.add('dmoPulse');
-    const tip=document.createElement('div');tip.className='dmoTip';tip.textContent='👆 Kliknite – schválite naraz všetko, čo sedí';b.parentElement.style.position='relative';b.after(tip);
-    setTimeout(()=>{b.classList.remove('dmoPulse');tip.remove()},6000)};
-  if(location.hash!=='#hodiny'){location.hash='#hodiny';setTimeout(go,500)}else go()});
-draw();document.body.prepend(d);addEventListener('hashchange',()=>{const x=document.getElementById('tjl');if(x){x.remove();document.body.classList.remove('tjon')}draw()});if(!location.hash)location.hash='#hodiny'});</script>
+const css=document.createElement('style');css.textContent=`body.tjon #tjl{z-index:80}
+#dmoA{position:sticky;top:0;z-index:70;background:#f3efff;border-bottom:2px solid #5a31f4;padding:8px 16px;font-size:13.5px}
+#dmoA .w{display:flex;gap:10px;align-items:center;max-width:1240px;margin:0 auto;flex-wrap:wrap}
+#dmoA b{color:#5a31f4}#dmoA b i{font-style:normal;background:#5a31f4;color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;margin-left:6px}
+#dmoA .m{color:#6e6c85}#dmoA button{border:2px solid #5a31f4;background:#fff;color:#5a31f4;border-radius:10px;padding:4px 10px;font:inherit;font-weight:800;cursor:pointer;min-height:0;margin-left:auto}
+#dmoA a{color:#5a31f4;font-weight:700;text-decoration:none;white-space:nowrap}
+.dmoS{position:fixed;z-index:90;border-radius:14px;box-shadow:0 0 0 4px #7c5cff,0 0 0 9999px rgba(20,14,50,.55);pointer-events:none;transition:all .25s ease}
+.dmoB{position:fixed;z-index:91;width:min(360px,calc(100vw - 24px));background:#fff;border-radius:16px;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(20,14,50,.35);font:14.5px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:#17162a;transition:top .25s,left .25s}
+.dmoB .s{font-size:12px;font-weight:800;color:#5a31f4;letter-spacing:.06em;text-transform:uppercase}
+.dmoB h4{margin:4px 0 6px;font-size:18px}.dmoB p{margin:0;color:#4a4766}
+.dmoB .f{display:flex;align-items:center;gap:8px;margin-top:14px}.dmoB .dots{display:flex;gap:5px;margin-right:auto}.dmoB .dots i{width:7px;height:7px;border-radius:50%;background:#ddd6fb}.dmoB .dots i.on{background:#5a31f4}
+.dmoB button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:0}.dmoB .nx{background:#5a31f4;color:#fff}.dmoB .sk{background:none;color:#6e6c85;padding:8px 6px}
+.dmoB .x{position:absolute;top:8px;right:10px;background:none;color:#9a97b3;font-size:20px;padding:2px 6px}
+.dmoB.c{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));text-align:center}.dmoB.c .f{justify-content:center;flex-wrap:wrap}.dmoB.c a{text-decoration:none;border-radius:10px;padding:9px 14px;font-weight:800}
+.dmoV{position:fixed;inset:0;z-index:89;background:rgba(20,14,50,.55)}`;document.head.appendChild(css);
+const bar=document.createElement('div');bar.id='dmoA';
+bar.innerHTML='<div class="w"><b>Ukážka pre majiteľa<i>Demo</i></b><span class="m">Vymyslená firma, nič sa neukladá</span><button type="button" id="dmoGo">▶ Prehliadka</button><a href="/hodiny/demo">Pohľad pracovníka →</a></div>';
+document.body.prepend(bar);
+const txt=(sel,re)=>[...document.querySelectorAll(sel)].find(x=>re.test(x.textContent));
+const STEPS=[
+ {h:'#hodiny',el:()=>{const s=txt('#view summary',/Upraviť jednotlivé/);return s&&s.closest('details')&&s.closest('details').parentElement},t:'Hodiny od pracovníkov',p:'Pracovníci si hodiny zapisujú v mobile. Vy ich tu vidíte po týždňoch – kto, na ktorej stavbe a koľko hodín.'},
+ {h:'#hodiny',el:()=>txt('#view button',/Schváliť všetko/),t:'Schválenie jedným klikom',p:'SUBBY samo označí podozrivé dni (červené). Všetko ostatné schválite naraz – kliknite na zelené tlačidlo.',klik:1},
+ {h:'#vysle',el:()=>txt('#view button',/Faktúra z hodín/),t:'Faktúra klientovi z hodín',p:'Zo schválených hodín vystavíte faktúru klientovi – po slovensky, nemecky aj anglicky. Hodiny ani sadzby na nej nevidno.'},
+ {h:'#partie',el:()=>document.querySelector('#view .card'),t:'Partie a ubytovanie',p:'Kto je v partii, kto je vedúci, na akej stavbe a kde bývajú. Vedúci dostane ubytovanie rovno do mobilu.'},
+ {h:'#freistellung',el:()=>document.getElementById('tjlGen'),t:'Freistellung pre Nemecko',p:'Prehľad stavieb a objednávateľov pre Freistellungsbescheinigung máte hotový – ako text, tabuľku aj PDF.'},
+ {c:1,t:'Hotovo – teraz si to vyskúšajte',p:'Klikajte kdekoľvek v ukážke, nič sa neuloží. Alebo sa pozrite, ako to vidí pracovník v mobile.'}];
+let k=-1,S=null,B=null,V=null,tg=null,raf=0;
+const clear=()=>{[S,B,V].forEach(x=>x&&x.remove());S=B=V=null;if(tg&&tg.__dmo){tg.removeEventListener('click',tg.__dmo);tg.__dmo=null}tg=null;cancelAnimationFrame(raf)};
+const place=()=>{if(!tg||!S||!B)return;const r=tg.getBoundingClientRect(),pd=6;Object.assign(S.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:r.height+pd*2+'px'});
+  const bw=B.offsetWidth,bh=B.offsetHeight,vw=innerWidth,vh=innerHeight;let top=r.bottom+16;if(top+bh>vh-10)top=Math.max(10,r.top-bh-16);if(top<70&&r.bottom+16+bh<vh)top=r.bottom+16;
+  let left=Math.min(Math.max(10,r.left+r.width/2-bw/2),vw-bw-10);B.style.top=top+'px';B.style.left=left+'px';raf=requestAnimationFrame(place)};
+const end=()=>{clear();k=-1;try{sessionStorage.setItem('dmoTour','1')}catch(_){}};
+function show(n){clear();k=n;const st=STEPS[n];if(!st)return end();
+  const dots='<span class="dots">'+STEPS.map((_,i)=>'<i class="'+(i===n?'on':'')+'"></i>').join('')+'</span>';
+  B=document.createElement('div');B.className='dmoB'+(st.c?' c':'');
+  if(st.c){V=document.createElement('div');V.className='dmoV';V.onclick=end;document.body.appendChild(V);
+    B.innerHTML='<div class="s">Ukážka SUBBY</div><h4>'+st.t+'</h4><p>'+st.p+'</p><div class="f"><a href="/#cena" style="background:#5a31f4;color:#fff">Vyskúšať 30 dní zdarma</a><a href="/hodiny/demo" style="border:2px solid #5a31f4;color:#5a31f4">Pohľad pracovníka</a></div><div class="f"><button class="sk" data-a="end">Zavrieť a klikať sám</button></div>';
+    document.body.appendChild(B);return}
+  B.innerHTML='<button class="x" data-a="end" aria-label="Zavrieť">×</button><div class="s">Krok '+(n+1)+' z '+(STEPS.length-1)+'</div><h4>'+st.t+'</h4><p>'+st.p+'</p><div class="f">'+dots+'<button class="sk" data-a="end">Preskočiť</button>'+(n?'<button class="sk" data-a="back">← Späť</button>':'')+'<button class="nx" data-a="next">'+(st.klik?'Ďalej':'Ďalej →')+'</button></div>';
+  const go=()=>{tg=st.el();if(!tg){setTimeout(()=>show(n+1),50);return}
+    tg.scrollIntoView({block:'center',behavior:'instant'});S=document.createElement('div');S.className='dmoS';document.body.appendChild(S);document.body.appendChild(B);
+    if(st.klik){tg.__dmo=()=>setTimeout(()=>show(n+1),700);tg.addEventListener('click',tg.__dmo)}place()};
+  if(location.hash!==st.h){location.hash=st.h;setTimeout(go,450)}else setTimeout(go,60)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dmoB [data-a]');if(b){e.preventDefault();const a=b.dataset.a;a==='next'?show(k+1):a==='back'?show(k-1):end();return}
+  if(e.target.id==='dmoGo'){show(0)}});
+document.addEventListener('keydown',e=>{if(k<0)return;if(e.key==='Escape')end();if(e.key==='ArrowRight')show(k+1);if(e.key==='ArrowLeft'&&k>0)show(k-1)});
+addEventListener('hashchange',()=>{const x=document.getElementById('tjl');if(x){x.remove();document.body.classList.remove('tjon')}});
+if(!location.hash)location.hash='#hodiny';
+let seen=false;try{seen=!!sessionStorage.getItem('dmoTour')}catch(_){}
+if(!seen)setTimeout(()=>show(0),900);
+});</script>
