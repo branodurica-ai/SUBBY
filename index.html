@@ -17,7 +17,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(13,10,34,.72);backdrop-f
 .nav{display:flex;align-items:center;gap:22px;height:74px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;text-decoration:none}.logo small{font-weight:500;color:var(--mute);font-size:21px}
 .lg{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--p),#5a31f4);color:#fff;display:grid;place-items:center;font-weight:800;font-style:italic}
-.nav nav{display:flex;gap:26px;margin-left:24px}.nav nav a{text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}.nav nav a:hover{color:#fff}
+.nav nav{display:flex;gap:22px;margin-left:24px}.nav nav a{white-space:nowrap}#dd>button{white-space:nowrap}@media(max-width:1500px){.nav nav{gap:18px}.nav nav a[href='#ako']{display:none}}.nav nav a{text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}.nav nav a:hover{color:#fff}
 .nav .r{margin-left:auto;display:flex;gap:10px;align-items:center}
 .dd{position:relative}.dd>button{background:transparent;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;font:600 15px inherit;color:#fff;cursor:pointer;padding:9px 18px;font-family:inherit}
 .dd .m{display:none;position:absolute;right:0;top:50px;background:#1a1540;border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.5);padding:8px;min-width:250px}
@@ -82,11 +82,22 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
 .hv2-p img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:20px}
 .hv2-m{position:absolute;left:-30px;bottom:-110px;width:320px;height:auto;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 75%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 75%);pointer-events:none}
 @media(max-width:900px){.hv2{padding:0 20px 30px 0;margin-top:10px}.hv2-m{display:none}}
-.de{padding:34px 0 10px}.de .dg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.de .dc{border:2px solid rgba(124,92,255,.45);border-radius:18px;padding:18px;background:rgba(124,92,255,.07)}.de .dc b{display:block;font-size:16px;margin-bottom:4px}.de .dc span{color:var(--mute);font-size:14px;line-height:1.45}.de h2{font-size:clamp(22px,2.4vw,30px);margin:0 0 14px}@media(max-width:900px){.de .dg{grid-template-columns:1fr 1fr}}@media(max-width:520px){.de .dg{grid-template-columns:1fr}}.pain{padding-bottom:40px!important}.pc .ic{width:48px;height:48px;border-radius:14px;background:rgba(124,92,255,.22);display:grid;place-items:center;font-size:0}.pc .ic svg{width:24px;height:24px;fill:none;stroke:#b9a6ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pc p{color:#d9d4f5!important}.pl{text-align:center;margin-top:24px}.pl a{color:#b9a6ff;font-weight:700;text-decoration:none;font-size:17px}.pl a:hover{text-decoration:underline}</style></head>
+.de{padding:34px 0 10px}.de .dg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.de .dc{border:2px solid rgba(124,92,255,.45);border-radius:18px;padding:18px;background:rgba(124,92,255,.07)}.de .dc b{display:block;font-size:16px;margin-bottom:4px}.de .dc span{color:var(--mute);font-size:14px;line-height:1.45}.de h2{font-size:clamp(22px,2.4vw,30px);margin:0 0 14px}@media(max-width:900px){.de .dg{grid-template-columns:1fr 1fr}}@media(max-width:520px){.de .dg{grid-template-columns:1fr}}.pain{padding-bottom:40px!important}.pc .ic{width:48px;height:48px;border-radius:14px;background:rgba(124,92,255,.22);display:grid;place-items:center;font-size:0}.pc .ic svg{width:24px;height:24px;fill:none;stroke:#b9a6ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pc p{color:#d9d4f5!important}.pl{text-align:center;margin-top:24px}.pl a{color:#b9a6ff;font-weight:700;text-decoration:none;font-size:17px}.pl a:hover{text-decoration:underline}.ai .ab{display:inline-block;background:rgba(91,227,162,.14);color:var(--ok);border:1px solid rgba(91,227,162,.4);font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;margin-left:8px;vertical-align:3px}
+.chat{border:2px solid rgba(124,92,255,.45);border-radius:22px;background:linear-gradient(180deg,#1a1442,#120e30);padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.chat-h{display:flex;align-items:center;gap:10px;padding:0 4px 12px;border-bottom:1px solid var(--line);margin-bottom:14px;font-weight:800}
+.chat-h i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--p),#c46bff);display:grid;place-items:center;font-style:normal;font-size:15px}
+.chat-h small{margin-left:auto;color:var(--mute);font-weight:600;font-size:12.5px}
+.bq{margin:0 0 10px auto;max-width:82%;background:var(--p);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;font-size:14.5px;width:fit-content}
+.ba{max-width:92%;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:12px 14px;border-radius:16px 16px 16px 4px;font-size:14.5px;margin-bottom:14px;line-height:1.5}
+.ba ul{margin:6px 0;padding-left:18px}.ba b{color:#fff}.ba .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ba .act span{border:1px solid rgba(164,139,255,.5);color:#d6ccff;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
+.chat-i{display:flex;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--mute);font-size:14px}.chat-i b{margin-left:auto;color:var(--p2)}
+.aiq{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}.aiq span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13.5px}
+</style></head>
 <body>
 <header><div class="w nav">
   <a class="logo" href="/"><span class="lg">S</span>Subby <small>Manager</small></a>
-  <nav><a href="#funkcie">Funkcie</a><a href="#cena">Cenník</a><a href="#ako">Riešenia</a><a href="#pracovnici">Pre pracovníkov</a><a href="#kontakt">Kontakt</a></nav>
+  <nav><a href="#funkcie">Funkcie</a><a href="#cena">Cenník</a><a href="#ako">Riešenia</a><a href="#pracovnici">Pre pracovníkov</a><a href="#ai">AI asistent</a><a href="#kontakt">Kontakt</a></nav>
   <div class="r">
     <div class="dd" id="dd"><button type="button" aria-haspopup="true" aria-expanded="false">Prihlásiť sa ▾</button>
       <div class="m"><a href="/app/"><b>Firemný klient</b><small>vedenie firmy</small></a><a href="/hodiny/"><b>Freelancer</b><small>pracovník – hodiny a faktúry</small></a></div></div>
@@ -135,7 +146,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 5.5"/></svg></div><h3>Partie a stavby</h3><p>Zostavíte partiu kliknutím na mená, priradíte vedúceho, stavbu a turnus. Hneď vidíte, kto je k dispozícii.</p></div>
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Hodiny</h3><p>Pracovník si zapíše hodiny, vy ich pohodlne skontrolujete a potvrdíte. Na základe hodín si pracovník sám vystaví faktúru.</p></div>
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h3>Schválenie jedným klikom</h3><p>SUBBY samo označí podozrivé dni – viac ako 12 hodín, iné hodiny ako vedúci partie. Zvyšok schválite naraz.</p></div>
-    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div><h3>Faktúry bez prepisovania</h3><p>Pracovník si zo schválených dní vystaví faktúru sám. Vy vystavíte faktúru klientovi z hodín – aj po nemecky, s Reverse Charge.</p></div>
+    <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div><h3>Faktúry bez prepisovania</h3><p>Pracovník si zo schválených dní vystaví faktúru sám. Vy vystavíte faktúru klientovi z hodín – po slovensky, nemecky aj anglicky.</p></div>
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16V9M11 16V5M16 16v-6M21 16v-3"/></svg></div><h3>Financie pod kontrolou</h3><p>Otvorené faktúry, faktúry na úhradu, nevyfakturované hodiny a plánovaný zostatok účtu. Zisk podľa stavieb a turnusov.</p></div>
     <div class="fc"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>A1, zmluvy a Freistellung</h3><p>Upozorní vás, keď končí A1 alebo zmluva. Prehľad stavieb pre Freistellungsbescheinigung máte hotový.</p></div>
     <div class="fc fw"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 17h14M6.5 17v2M17.5 17v2M4 17v-4l2-5h12l2 5v4"/><path d="M4 13h16"/><circle cx="8" cy="15" r=".6"/><circle cx="16" cy="15" r=".6"/></svg></div><div><h3>Autá a kniha jázd</h3><p>Zapíšete si údaje vozidla, STK, EK a kilometre. Vedúci stavby nahlási servis priamo z aplikácie. Systém vás 3 mesiace vopred upozorní na blížiacu sa STK a EK a na konci mesiaca dostanete ku každému autu hotovú knihu jázd.</p></div></div>
@@ -151,6 +162,22 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
     <a class="btn s" href="/hodiny/">Prihlásenie pre pracovníkov</a>
   </div>
   <div class="phone2"><div class="ph2-s"><picture><source srcset="/app-freelancer.webp" type="image/webp"><img src="/app-freelancer.jpg" width="780" height="1688" loading="lazy" alt="Appka SUBBY Freelancer v mobile: partia, ubytovanie a zápis dňa"></picture></div><a class="ph2-l" href="/hodiny/demo">Vyskúšať ukážku appky →</a></div>
+</div></section>
+
+<section id="ai" class="ai"><div class="w split">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><span class="k" style="margin:0">AI asistent · balík Professional</span><span class="ab" style="margin:0">Čoskoro</span></div>
+    <h2 style="font-size:clamp(28px,3.6vw,42px);line-height:1.15;margin:0 0 12px">Opýtajte sa svojej firmy</h2>
+    <p style="color:var(--mute);margin:0">Napíšte otázku ako kolegovi v kancelárii. Asistent odpovie z údajov vašej firmy v SUBBY – hodín, faktúr, partií, áut a dokumentov – a pripraví texty, ktoré by ste inak písali sami.</p>
+    <ul class="ch"><li>Prehľad hodín, nevyfakturovaných dní a faktúr po splatnosti</li><li>Upomienky a e-maily klientom po slovensky, nemecky aj anglicky</li><li>Upozorní na podozrivé hodiny a končiace A1, STK či EK</li><li>Mesačné zhrnutie firmy na jedno kliknutie</li><li>Nič nezmení ani neodošle bez vášho potvrdenia</li></ul>
+    <div class="aiq"><span>„Kto nemá platné A1 v januári?“</span><span>„Koľko sme zarobili na stavbe v Lipsku?“</span><span>„Priprav upomienku po nemecky“</span></div>
+  </div>
+  <div class="chat" aria-label="Ukážka rozhovoru s AI asistentom">
+    <div class="chat-h"><i>✦</i>SUBBY asistent<small>Stavby Horizont s.r.o.</small></div>
+    <div class="bq">Ktoré faktúry klientom sú po splatnosti?</div>
+    <div class="ba">Po splatnosti sú <b>2 faktúry</b> spolu za <b>11 480,00 €</b>:<ul><li>Bauwerk Nord GmbH – č. 014/2026, 7 600,00 €, 12 dní po splatnosti</li><li>Novostav Žilina s.r.o. – č. 016/2026, 3 880,00 €, 4 dni po splatnosti</li></ul>Bauwerk Nord ste už raz upomínali 2. decembra.<div class="act"><span>Pripraviť upomienku po nemecky</span><span>Otvoriť faktúry</span></div></div>
+    <div class="chat-i">Opýtajte sa na hodiny, faktúry, partie…<b>➤</b></div>
+  </div>
 </div></section>
 
 <section id="ako"><div class="w">
@@ -174,6 +201,7 @@ footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mute);font-si
     <details><summary>Kde sú uložené naše údaje?</summary><p>Údaje sú v databáze Google Firebase v dátovom centre vo Frankfurte (EÚ). Každá firma vidí iba svoje údaje a pracovník iba svoje hodiny a faktúry.</p></details>
     <details><summary>Musia si pracovníci niečo inštalovať?</summary><p>Nie. Appka beží v prehliadači v mobile. Kto chce, pridá si ju na plochu a otvára sa ako bežná aplikácia.</p></details>
     <details><summary>Dá sa SUBBY používať aj na počítači?</summary><p>Áno. Vedenie firmy pracuje najčastejšie na počítači, pracovníci v mobile. Všetko sa prenáša okamžite.</p></details>
+    <details><summary>Čo vidí AI asistent?</summary><p>Iba údaje vašej firmy a iba vedenie firmy. Pracovníci asistenta nemajú. Údaje sa nepoužívajú na trénovanie AI a asistent nič nezmení ani neodošle bez vášho potvrdenia.</p></details>
     <details><summary>Čo ak máme údaje v Exceli?</summary><p>Pomôžeme vám ich preniesť – partie, stavby, autá aj faktúry.</p></details>
   </div>
 </div></section>

@@ -5,7 +5,7 @@
   const PLANS=[
     {id:'starter',nazov:'Starter',cena:19.90,limit:5,popis:'Pre živnostníkov a malé montážne firmy.',dovod:'Hodiny, faktúry, stavby a autá na jednom mieste'},
     {id:'business',nazov:'Business',cena:39.90,limit:20,popis:'Pre rastúce stavebné, elektrikárske a montážne firmy.',odporucany:true,dovod:'Schvaľovanie hodín, partie, ubytovanie a A1'},
-    {id:'professional',nazov:'Professional',cena:79.90,limit:50,popis:'Pre etablované spoločnosti s viacerými partiami.',dovod:'Viac administrátorov a ziskovosť zákaziek'},
+    {id:'professional',nazov:'Professional',cena:79.90,limit:50,popis:'Pre etablované spoločnosti s viacerými partiami.',dovod:'AI asistent, viac administrátorov a ziskovosť zákaziek'},
     {id:'enterprise',nazov:'Enterprise',cena:149.90,limit:150,popis:'Pre veľké spoločnosti.',dovod:'Až 150 pracovníkov a osobná podpora'}
   ];
   const ZLAVA=0.11;const ZL=Math.round(ZLAVA*100)+' %';
@@ -31,6 +31,7 @@
     ['Export do Excelu','business',0],
     ['Pokročilá evidencia náradia, QR kódy','business',0],
     ['Inventúra majetku a história odovzdávania náradia','business',0],
+    ['AI asistent – odpovede z údajov firmy, upomienky a e-maily','professional',0,1],
     ['Viacero administrátorov','professional',1],
     ['Detailná analýza nákladov a ziskovosti zákaziek','professional',1],
     ['Prioritná zákaznícka podpora','professional',1],
@@ -50,7 +51,7 @@
     const dark=o.theme==='dark';
     const C=dark?{bg:'#1b1640',card:'#201a4a',tx:'#fff',mut:'#b9b2e6',ln:'rgba(255,255,255,.12)',acc:'#7c5cff'}:{bg:'#fff',card:'#fff',tx:'#17162a',mut:'#6e6c85',ln:'#e6e3f3',acc:'#5a31f4'};
     function card(p){const r=rocne(p),m=iv==='rocne'?r/12:p.cena,us=Math.round((p.cena*12-r)*100)/100;
-      const fs=F.filter(f=>f[1]===p.id&&(!o.compact||f[2])).slice(0,o.compact?5:99);
+      const fs=F.filter(f=>f[1]===p.id&&(!o.compact||f[2]||f[3])).slice(0,o.compact?5:99);
       const prev=ORD[ORD.indexOf(p.id)-1];
       return `<div class="spc${p.odporucany?' spc-r':''}">${p.odporucany?'<div class="spc-b">Odporúčaný</div>':''}
       <h3>${esc(p.nazov)}</h3><p class="spc-d">${esc(p.popis)}</p>
