@@ -78,5 +78,11 @@
    "source": "/__/firebase/:path*",
    "destination": "https://subby-6fcde.firebaseapp.com/__/firebase/:path*"
   }
+ ],
+ "crons": [
+  {
+   "path": "/api/imap-sync",
+   "schedule": "15 5 * * *"
+  }
  ]
 }

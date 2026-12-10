@@ -47,9 +47,9 @@ const NASTROJ = {
   }
 };
 
-async function precitajAI(m, prilohy, firma) {
+async function precitajAI(m, prilohy, firma, smer) {
   const text = [`Od: ${m.from && m.from.text || ''}`, `Predmet: ${m.subject || ''}`, `Dátum: ${m.date ? m.date.toISOString().slice(0, 10) : dnes()}`, '', String(m.text || '').slice(0, 30000)].join('\n');
-  const content = [{ type: 'text', text: 'Prečítaj tento e-mail, ktorý prišiel stavebnej / montážnej firme „' + (firma || '') + '“ (naša firma), a zapíš ho nástrojom „zapis“. Ak je v ňom faktúra, urč, či ju vystavila naša firma (vydana) alebo niekto nám (prijata). Vypĺňaj len to, čo v e-maile naozaj je – nič si nevymýšľaj. Texty píš po slovensky.\n\n' + text }];
+  const content = [{ type: 'text', text: 'Prečítaj tento e-mail, ktorý prišiel stavebnej / montážnej firme „' + (firma || '') + '“ (naša firma), a zapíš ho nástrojom „zapis“. Ak je v ňom faktúra, urč, či ju vystavila naša firma (vydana) alebo niekto nám (prijata).' + (smer === 'odoslane' ? ' Tento e-mail naša firma ODOSLALA (je z priečinka Odoslané) – faktúra v ňom je teda vydaná, ak ju nevystavil niekto iný. Dopyty a uchádzačov v odoslaných mailoch nezapisuj (typ ine).' : '') + ' Vypĺňaj len to, čo v e-maile naozaj je – nič si nevymýšľaj. Texty píš po slovensky.\n\n' + text }];
   for (const p of prilohy) content.push(p);
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -94,6 +94,71 @@ function svixOk(req, body) {
 }
 const najdiAdresu = list => (list || []).map(x => String(x || '').toLowerCase().replace(/^.*<|>.*$/g, '').trim()).find(x => x.endsWith('@' + DOMENA)) || '';
 
+/* Spoločné spracovanie jedného mailu (z Resend, Cloudflare aj z pripojenej schránky). */
+async function spracuj({ firm, F, fd, buf, fromHint = '', zdroj = 'e-mail', smer = '', bezFiltra = false }) {
+    const m = await require('mailparser').simpleParser(buf);
+    const from = String((m.from && m.from.value && m.from.value[0] && m.from.value[0].address) || fromHint || '').toLowerCase();
+    const id = crypto.createHash('sha1').update(String(m.messageId || '') + '|' + from + '|' + (m.subject || '') + '|' + (m.date ? m.date.toISOString() : buf.length)).digest('hex').slice(0, 24);
+    const L = F.collection('mail_log').doc(id);
+    if ((await L.get()).exists) return ({ ok: true, duplicita: true });
+    const log = { od: from, predmet: String(m.subject || '').slice(0, 200), kedy: new Date().toISOString() };
+
+    // Potvrdenie preposielania z Gmailu – kód ukážeme firme v appke.
+    if (/forwarding-noreply@google\.com/.test(from) || /forwarding confirmation|potvrdenie preposielania|potvrzení přeposílání/i.test(m.subject || '')) {
+      const kod = (String(m.text || '').match(/\b\d{8,10}\b/) || [''])[0], link = (String(m.text || '').match(/https:\/\/mail[^\s>]*google\.com\/mail\/[^\s>]+/) || [''])[0];
+      await L.set(Object.assign(log, { vysledok: 'potvrdenie', kod, link }));
+      return ({ ok: true, potvrdenie: true });
+    }
+    if (!bezFiltra && !povolene((fd.mail || {}).povoleni, from)) { await L.set(Object.assign(log, { vysledok: 'nepovolený odosielateľ' })); return ({ ok: true }); }
+
+    const den = dnes(), st = fd.mailStat || {};
+    const pocet = st.den === den ? (st.pocet || 0) : 0;
+    if (pocet >= LIMIT_DEN) { await L.set(Object.assign(log, { vysledok: 'denný limit' })); return ({ ok: true }); }
+    if (!(await maAI(firm))) { await L.set(Object.assign(log, { vysledok: 'balík bez AI' })); return ({ ok: true }); }
+    if (!process.env.ANTHROPIC_API_KEY) { await L.set(Object.assign(log, { vysledok: 'AI nie je zapojená' })); return ({ ok: true }); }
+    await F.set({ mailStat: { den, pocet: pocet + 1 } }, { merge: true });
+
+    const { out, subory } = await prilohyPreAI(m.attachments);
+    const { vysl, tokeny } = await precitajAI(m, out, fd.nazov, smer);
+    log.vysledok = vysl.typ; log.dovod = vysl.dovod || ''; log.tokeny = { in: tokeny.input_tokens || 0, out: tokeny.output_tokens || 0 };
+    const clean = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+
+    if (vysl.typ === 'dopyt') {
+      const d = clean(vysl.dopyt);
+      const doc = Object.assign({ miesto: d.miesto || d.klient || (m.subject || 'Dopyt z e-mailu') }, d, { od: d.klient || from, email: from, prijate: den, stav: 'Nové', zdroj, predmet: log.predmet, mailId: id });
+      if (doc.ludia !== undefined) doc.ludia = String(doc.ludia);
+      const ref = F.collection('dopyty').doc('m-' + id); await ref.set(doc); log.zaznam = 'dopyty/m-' + id;
+    } else if (vysl.typ === 'faktura') {
+      const fa = clean(vysl.faktura), typ = fa.smer === 'prijata' ? 'prijatá' : 'vydaná';
+      const partner = String((typ === 'vydaná' ? fa.odberatel : fa.dodavatel) || from).trim();
+      const cislo = String(fa.cislo || '').trim();
+      const dup = cislo ? (await F.collection('faktury').where('cislo', '==', cislo).get()).docs.some(x => (x.data().typ || '') === typ) : false;
+      if (dup) { log.vysledok = 'faktúra už je v SUBBY'; }
+      else {
+        const S = (await F.collection('stavby').get()).docs.map(x => Object.assign({ id: x.id }, x.data()));
+        const nz = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const kand = S.filter(s => s.klient && (nz(partner).includes(nz(s.klient).slice(0, 8)) || nz(s.klient).includes(nz(partner).slice(0, 8))));
+        const st = kand.find(s => fa.miesto && (nz(fa.miesto).includes(nz(s.nazov).slice(0, 6)) || nz(s.adresa).includes(nz(fa.miesto).slice(0, 6)))) || (kand.length === 1 ? kand[0] : null);
+        const doc = { typ, cislo: cislo || ('bez čísla ' + den), partner, datum: fa.datum || den, splatnost: fa.splatnost || '', suma: +fa.suma || 0, hodiny: null, uhradene: false,
+          stavba: st ? st.id : '', poznamka: [fa.predmet, fa.mena && fa.mena !== 'EUR' ? fa.mena : '', fa.vs ? 'VS ' + fa.vs : ''].filter(Boolean).join(' · '),
+          vs: fa.vs || '', obdobieOd: fa.obdobieOd || '', obdobieDo: fa.obdobieDo || '', pridane: new Date().toISOString().slice(0, 16), zdroj, mailId: id };
+        await F.collection('faktury').doc('m-' + id).set(doc); log.zaznam = 'faktury/m-' + id; log.vysledok = typ === 'vydaná' ? 'faktura_vydana' : 'faktura_prijata';
+      }
+    } else if (vysl.typ === 'uchadzac') {
+      const u = clean(vysl.uchadzac);
+      const doc = Object.assign({ meno: u.meno || (m.from && m.from.value && m.from.value[0] && m.from.value[0].name) || from }, u, { kontakt: u.kontakt || from, stav: 'Nový', prijate: den, zdroj, predmet: log.predmet, mailId: id });
+      const cv = subory.find(a => a.content.length <= 700 * 1024);
+      if (cv) {
+        const sid = 'm-' + id;
+        await F.collection('subory').doc(sid).set({ nazov: cv.filename || 'zivotopis', typ: cv.contentType, velkost: cv.content.length, data: 'data:' + cv.contentType + ';base64,' + cv.content.toString('base64'), od: 'e-mail', kedy: log.kedy });
+        doc.zivotopis = { id: sid, nazov: cv.filename || 'Životopis' };
+      }
+      const ref = F.collection('uchadzaci').doc('m-' + id); await ref.set(doc); log.zaznam = 'uchadzaci/m-' + id;
+    }
+    await L.set(log);
+    return ({ ok: true, typ: vysl.typ });
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method !== 'POST') return json(res, 405, {});
@@ -120,70 +185,11 @@ module.exports = async (req, res) => {
     const am = (await db().doc('mail_alias/' + alias).get()).data();
     if (!am) return json(res, 200, { ok: false, dovod: 'neznáma adresa' });
     const firm = am.firm, F = db().doc('firms/' + firm), fd = (await F.get()).data() || {};
-    const m = await require('mailparser').simpleParser(buf);
-    const from = String((m.from && m.from.value && m.from.value[0] && m.from.value[0].address) || req.headers['x-from'] || '').toLowerCase();
-    const id = crypto.createHash('sha1').update(String(m.messageId || '') + '|' + from + '|' + (m.subject || '') + '|' + (m.date ? m.date.toISOString() : buf.length)).digest('hex').slice(0, 24);
-    const L = F.collection('mail_log').doc(id);
-    if ((await L.get()).exists) return json(res, 200, { ok: true, duplicita: true });
-    const log = { od: from, predmet: String(m.subject || '').slice(0, 200), kedy: new Date().toISOString() };
-
-    // Potvrdenie preposielania z Gmailu – kód ukážeme firme v appke.
-    if (/forwarding-noreply@google\.com/.test(from) || /forwarding confirmation|potvrdenie preposielania|potvrzení přeposílání/i.test(m.subject || '')) {
-      const kod = (String(m.text || '').match(/\b\d{8,10}\b/) || [''])[0], link = (String(m.text || '').match(/https:\/\/mail[^\s>]*google\.com\/mail\/[^\s>]+/) || [''])[0];
-      await L.set(Object.assign(log, { vysledok: 'potvrdenie', kod, link }));
-      return json(res, 200, { ok: true, potvrdenie: true });
-    }
-    if (!povolene((fd.mail || {}).povoleni, from)) { await L.set(Object.assign(log, { vysledok: 'nepovolený odosielateľ' })); return json(res, 200, { ok: true }); }
-
-    const den = dnes(), st = fd.mailStat || {};
-    const pocet = st.den === den ? (st.pocet || 0) : 0;
-    if (pocet >= LIMIT_DEN) { await L.set(Object.assign(log, { vysledok: 'denný limit' })); return json(res, 200, { ok: true }); }
-    if (!(await maAI(firm))) { await L.set(Object.assign(log, { vysledok: 'balík bez AI' })); return json(res, 200, { ok: true }); }
-    if (!process.env.ANTHROPIC_API_KEY) { await L.set(Object.assign(log, { vysledok: 'AI nie je zapojená' })); return json(res, 200, { ok: true }); }
-    await F.set({ mailStat: { den, pocet: pocet + 1 } }, { merge: true });
-
-    const { out, subory } = await prilohyPreAI(m.attachments);
-    const { vysl, tokeny } = await precitajAI(m, out, fd.nazov);
-    log.vysledok = vysl.typ; log.dovod = vysl.dovod || ''; log.tokeny = { in: tokeny.input_tokens || 0, out: tokeny.output_tokens || 0 };
-    const clean = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== ''));
-
-    if (vysl.typ === 'dopyt') {
-      const d = clean(vysl.dopyt);
-      const doc = Object.assign({ miesto: d.miesto || d.klient || (m.subject || 'Dopyt z e-mailu') }, d, { od: d.klient || from, email: from, prijate: den, stav: 'Nové', zdroj: 'e-mail', predmet: log.predmet, mailId: id });
-      if (doc.ludia !== undefined) doc.ludia = String(doc.ludia);
-      const ref = F.collection('dopyty').doc('m-' + id); await ref.set(doc); log.zaznam = 'dopyty/m-' + id;
-    } else if (vysl.typ === 'faktura') {
-      const fa = clean(vysl.faktura), typ = fa.smer === 'prijata' ? 'prijatá' : 'vydaná';
-      const partner = String((typ === 'vydaná' ? fa.odberatel : fa.dodavatel) || from).trim();
-      const cislo = String(fa.cislo || '').trim();
-      const dup = cislo ? (await F.collection('faktury').where('cislo', '==', cislo).get()).docs.some(x => (x.data().typ || '') === typ) : false;
-      if (dup) { log.vysledok = 'faktúra už je v SUBBY'; }
-      else {
-        const S = (await F.collection('stavby').get()).docs.map(x => Object.assign({ id: x.id }, x.data()));
-        const nz = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        const kand = S.filter(s => s.klient && (nz(partner).includes(nz(s.klient).slice(0, 8)) || nz(s.klient).includes(nz(partner).slice(0, 8))));
-        const st = kand.find(s => fa.miesto && (nz(fa.miesto).includes(nz(s.nazov).slice(0, 6)) || nz(s.adresa).includes(nz(fa.miesto).slice(0, 6)))) || (kand.length === 1 ? kand[0] : null);
-        const doc = { typ, cislo: cislo || ('bez čísla ' + den), partner, datum: fa.datum || den, splatnost: fa.splatnost || '', suma: +fa.suma || 0, hodiny: null, uhradene: false,
-          stavba: st ? st.id : '', poznamka: [fa.predmet, fa.mena && fa.mena !== 'EUR' ? fa.mena : '', fa.vs ? 'VS ' + fa.vs : ''].filter(Boolean).join(' · '),
-          vs: fa.vs || '', obdobieOd: fa.obdobieOd || '', obdobieDo: fa.obdobieDo || '', pridane: new Date().toISOString().slice(0, 16), zdroj: 'e-mail', mailId: id };
-        await F.collection('faktury').doc('m-' + id).set(doc); log.zaznam = 'faktury/m-' + id; log.vysledok = typ === 'vydaná' ? 'faktura_vydana' : 'faktura_prijata';
-      }
-    } else if (vysl.typ === 'uchadzac') {
-      const u = clean(vysl.uchadzac);
-      const doc = Object.assign({ meno: u.meno || (m.from && m.from.value && m.from.value[0] && m.from.value[0].name) || from }, u, { kontakt: u.kontakt || from, stav: 'Nový', prijate: den, zdroj: 'e-mail', predmet: log.predmet, mailId: id });
-      const cv = subory.find(a => a.content.length <= 700 * 1024);
-      if (cv) {
-        const sid = 'm-' + id;
-        await F.collection('subory').doc(sid).set({ nazov: cv.filename || 'zivotopis', typ: cv.contentType, velkost: cv.content.length, data: 'data:' + cv.contentType + ';base64,' + cv.content.toString('base64'), od: 'e-mail', kedy: log.kedy });
-        doc.zivotopis = { id: sid, nazov: cv.filename || 'Životopis' };
-      }
-      const ref = F.collection('uchadzaci').doc('m-' + id); await ref.set(doc); log.zaznam = 'uchadzaci/m-' + id;
-    }
-    await L.set(log);
-    return json(res, 200, { ok: true, typ: vysl.typ });
+    return json(res, 200, await spracuj({ firm, F, fd, buf, fromHint: req.headers['x-from'] || '' }));
   } catch (e) {
     console.error(e);
     return json(res, 500, { chyba: e.message });
   }
 };
 module.exports.config = { maxDuration: 60 };
+module.exports.spracuj = spracuj;
