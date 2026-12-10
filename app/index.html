@@ -1168,7 +1168,7 @@ function vypMes(){const mo=today().slice(0,7),P=new Map();
   const fz=C.faktury.filter(f=>f.typ==='prijatá'&&!f.uhradene&&katOf(f)==='Pracovníci');
   return{L,sum:L.reduce((a,p)=>a+p.s,0),fz,fzs:fz.reduce((a,f)=>a+(+f.suma||0),0),mo}}
 function phVyplaty(){const V=vypMes(),MN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],hd=n=>(Math.round(n*10)/10).toLocaleString('sk-SK');
-  return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:center">Priebežná fakturácia pracovníkov – ${MN[+V.mo.slice(5)-1]} <b style="white-space:nowrap">${eur(V.sum)}</b></h3>
+  return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:center;margin-top:36px">Priebežná fakturácia pracovníkov – ${MN[+V.mo.slice(5)-1]} <b style="white-space:nowrap">${eur(V.sum)}</b></h3>
   <div class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12);padding:6px 18px">${V.L.length?V.L.map(p=>`<div class="ph-row"><span>${esc(p.meno)}<div class="meta">${hd(p.h)} h × ${p.r!=null?eur(p.r)+'/h':'<span class="neg">chýba hodinovka</span>'}</div></span><b style="white-space:nowrap">${eur(p.s)}</b></div>`).join(''):'<div class="ph-row"><span class="meta">Tento mesiac zatiaľ nikto nezapísal hodiny.</span></div>'}
   ${V.fz.length?`<a class="ph-row" href="#dosle" style="text-decoration:none;color:inherit"><span>Faktúry na úhradu od pracovníkov (${V.fz.length})</span><b>${eur(V.fzs)}</b></a>`:''}</div>
   <div class="meta" style="margin:6px 2px 0">Generované zo zapísaných hodín.</div>`;
