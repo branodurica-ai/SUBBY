@@ -1257,9 +1257,9 @@ function paStat(p){const F=paFakt(p),V=F.filter(f=>f.typ==='vydaná'),D=F.filter
 let apT=null,apBusy=false;function autoPa(){clearTimeout(apT);apT=setTimeout(async()=>{if(apBusy||mode!=='admin'||!ready.faktury||!ready.partneri||!ready.nastavenia||!ready.stavby)return;apBusy=true;
   try{const init=C.nastavenia.find(x=>x.id==='partneri');const nove=new Map();
     const cand=C.faktury.filter(f=>f.partner&&!(f.typ==='prijatá'&&(f.pracovnik||katOf(f)==='Pracovníci'))).sort((a,b)=>String(a.pridane||a.datum).localeCompare(String(b.pridane||b.datum)));
-    const add=(nazov,typ,o)=>{if(paFind(nazov))return;const k=paKey(nazov);if(!k)return;const ex=[...nove.values()].find(x=>paKey(x.nazov)===k);if(ex){if(ex.typ!==typ&&typ)ex.typ='Klient aj dodávateľ';return}nove.set(k,Object.assign({nazov:String(nazov).trim(),typ},o))};
+    const Zm=(init&&init.zmazani)||{};const add=(nazov,typ,o,kedy)=>{if(paFind(nazov))return;const k=paKey(nazov);if(!k)return;if(Zm[k]&&!(kedy&&kedy>Zm[k]))return;const ex=[...nove.values()].find(x=>paKey(x.nazov)===k);if(ex){if(ex.typ!==typ&&typ)ex.typ='Klient aj dodávateľ';return}nove.set(k,Object.assign({nazov:String(nazov).trim(),typ},o))};
     for(const f of cand){const pr=f.protistrana||{},adr=pr.adresa||paAdr(f);
-      add(f.partner,f.typ==='vydaná'?'Klient':'Dodávateľ',aiCut({adresa:adr,ico:pr.ico,dic:pr.dic,email:pr.email,zdroj:init?'faktura':'import',pridane:init?today():(f.datum||today()),faktura:init?{id:f.id,cislo:f.cislo||'',typ:f.typ}:undefined}))}
+      add(f.partner,f.typ==='vydaná'?'Klient':'Dodávateľ',aiCut({adresa:adr,ico:pr.ico,dic:pr.dic,email:pr.email,zdroj:init?'faktura':'import',pridane:init?today():(f.datum||today()),faktura:init?{id:f.id,cislo:f.cislo||'',typ:f.typ}:undefined}),String(f.pridane||'').slice(0,10))}
     for(const s of C.stavby)if(s.klient)add(s.klient,'Klient',aiCut({adresa:s.klientAdresa,zdroj:init?'stavba':'import',pridane:today()}));
     for(const p of C.partneri){const u={};const F=paFakt(p).sort((a,b)=>String(b.datum).localeCompare(String(a.datum)));
       if(!p.adresa){for(const f of F){const a=(f.protistrana&&f.protistrana.adresa)||paAdr(f);if(a){u.adresa=a;break}}if(!u.adresa){const st=C.stavby.find(s=>s.klientAdresa&&paFind(s.klient)===p);if(st)u.adresa=paAdrTxt(st.klientAdresa,p.nazov)}}
@@ -1885,7 +1885,7 @@ document.addEventListener('click',async e=>{const hp=e.target.closest&&e.target.
     const m=/^w-(.+)-([^-]+)$/.exec(id);if(m){const uid=m[1],F=m[2],cur=C.schvalenia.find(x=>x.id===uid)||{};const fk=Object.assign({},cur.faktury||{});if(nu)fk[F]={uhradene:true,datum:today()};else delete fk[F];
       await save('schvalenia',uid,{dni:cur.dni||{},dovolenky:cur.dovolenky||{},faktury:fk,partia:cur.partia||'',zmenene:new Date().toISOString()});toast(nu?'Označené ako zaplatené – pracovník to uvidí vo svojej appke.':'Úhrada zrušená.')}}
   if(a==='editP'){$('#formP').innerHTML=formP(C.partie.find(p=>p.id===id));pRefresh($('#fP'));$('#formP').scrollTop=0}
-  if(['delP','delU','delK','delS','delF','delH','delA','delTu','delDv','delZ','delA1','delPa'].includes(a)){if(b.textContent!=='Naozaj zmazať?'){b.textContent='Naozaj zmazať?';return}await del({delP:'partie',delU:'uchadzaci',delK:'doklady',delS:'stavby',delF:'faktury',delH:'doma',delA:'auta',delTu:'turnusy',delDv:'dovolenky',delZ:'zmluvy',delA1:'a1',delPa:'partneri'}[a],id)}
+  if(['delP','delU','delK','delS','delF','delH','delA','delTu','delDv','delZ','delA1','delPa'].includes(a)){if(b.textContent!=='Naozaj zmazať?'){b.textContent='Naozaj zmazať?';return}if(a==='delPa'){const pa=C.partneri.find(x=>x.id===id);if(pa){const ns=C.nastavenia.find(x=>x.id==='partneri')||{},Z=Object.assign({},ns.zmazani||{});Z[paKey(pa.nazov)]=today();try{await col('nastavenia').doc('partneri').set({zmazani:Z},{merge:true})}catch(_){}}}await del({delP:'partie',delU:'uchadzaci',delK:'doklady',delS:'stavby',delF:'faktury',delH:'doma',delA:'auta',delTu:'turnusy',delDv:'dovolenky',delZ:'zmluvy',delA1:'a1',delPa:'partneri'}[a],id)}
 });
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
