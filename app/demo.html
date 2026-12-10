@@ -1186,7 +1186,7 @@ const hfW=n=>(Math.round((+n||0)*100)/100).toLocaleString('sk-SK')+'\u00a0h';
 function fakHtmlW(f,paid){const u=f.dodavatel||{},P='#5a31f4',pd=paid,vs=String(f.cislo).replace(/\D/g,''),dph=!!u.platcaDph;
   const lab=t=>`<div style="font-size:10.5px;letter-spacing:.08em;font-weight:700;color:${P};margin-bottom:4px">${t}</div>`;
   const tr=(k,v,b)=>`<tr><td style="padding:1px 12px 1px 0;color:#555;white-space:nowrap!important">${k}</td><td style="padding:1px 0;${b?'font-weight:700':''}">${v}</td></tr>`;
-  return `<div class="fak" style="font:14.5px/1.55 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'tnum' 1;color:#17162a;background:#fff;padding:34px 38px;max-width:780px;margin:auto;border:1px solid #e8e6f1;border-radius:6px;position:relative">
+  return `<div class="fak" style="font:13px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#17162a;background:#fff;padding:34px 38px;max-width:780px;margin:auto;border:1px solid #e8e6f1;border-radius:6px;position:relative">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:10px"><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="${P}"/><text x="32" y="44" text-anchor="middle" font-family="Arial,sans-serif" font-size="36" font-weight="800" fill="#fff">S</text></svg><div><b style="font-size:16px">${esc(u.obchodneMeno||'')}</b>${u.cinnost?`<div style="font-size:12px;color:#6e6c85">${esc(u.cinnost)}</div>`:''}</div></div>
     <div style="text-align:right"><div style="font-size:24px;font-weight:800">Faktúra č. ${esc(f.cislo)}</div>
@@ -1273,8 +1273,8 @@ function vypMes(){const mo=today().slice(0,7),P=new Map();
   const fz=C.faktury.filter(f=>f.typ==='prijatá'&&!f.uhradene&&katOf(f)==='Pracovníci');
   return{L,sum:L.reduce((a,p)=>a+p.s,0),fz,fzs:fz.reduce((a,f)=>a+(+f.suma||0),0),mo}}
 function phVyplaty(){const V=vypMes(),MN=['január','február','marec','apríl','máj','jún','júl','august','september','október','november','december'],hd=n=>(Math.round(n*10)/10).toLocaleString('sk-SK');
-  return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:baseline">Priebežná fakturácia pracovníkov – ${MN[+V.mo.slice(5)-1]} <span class="rate" style="font-size:18px">${eur(V.sum)}</span></h3>
-  <div class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12);padding:6px 18px">${V.L.length?V.L.map(p=>`<div class="ph-row"><div><b>${esc(p.meno)}</b><div class="meta">${hd(p.h)} h × ${p.r!=null?eur(p.r)+'/h':'<span class="neg">chýba hodinovka</span>'}</div></div><div class="ph-n"><b>${eur(p.s)}</b></div></div>`).join(''):'<div class="ph-row"><span class="meta">Tento mesiac zatiaľ nikto nezapísal hodiny.</span></div>'}
+  return `<h3 class="ph-h" style="display:flex;justify-content:space-between;align-items:center">Priebežná fakturácia pracovníkov – ${MN[+V.mo.slice(5)-1]} <b style="white-space:nowrap">${eur(V.sum)}</b></h3>
+  <div class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12);padding:6px 18px">${V.L.length?V.L.map(p=>`<div class="ph-row"><span>${esc(p.meno)}<div class="meta">${hd(p.h)} h × ${p.r!=null?eur(p.r)+'/h':'<span class="neg">chýba hodinovka</span>'}</div></span><b style="white-space:nowrap">${eur(p.s)}</b></div>`).join(''):'<div class="ph-row"><span class="meta">Tento mesiac zatiaľ nikto nezapísal hodiny.</span></div>'}
   ${V.fz.length?`<a class="ph-row" href="#dosle" style="text-decoration:none;color:inherit"><span>Faktúry na úhradu od pracovníkov (${V.fz.length})</span><b>${eur(V.fzs)}</b></a>`:''}</div>
   <div class="meta" style="margin:6px 2px 0">Generované zo zapísaných hodín.</div>`;
 }
@@ -1528,30 +1528,30 @@ const FKL={sk:{t:'Faktúra č.',dat:'Dátum vystavenia:',obd:'Obdobie plnenia:',
  en:{t:'Invoice No.',dat:'Invoice date:',obd:'Service period:',spl:'Due date:',odb:'CUSTOMER',stv:'SITE',pred:'Subject',pol:'DESCRIPTION',sum:'AMOUNT',paus:'Lump sum for our services',zak:'Net amount',dph:'VAT',spolu:'Total due',rc:'Reverse charge – VAT to be accounted for by the recipient (Art. 196 Directive 2006/112/EC).',none:'Not registered for VAT.',bank:'BANK DETAILS',vs:'Reference:',reg:'Company register:',ic:'Reg. No.',dic:'VAT ID'}};
 function fakHtmlK(f){const d=f.doklad||{},P='#5a31f4',kadr=d.klientAdresa||KADR[f.partner]||'',L=FKL[d.jazyk]||FKL.de,dp=d.dph||'rc';
   const rate=/^\d+$/.test(String(dp))?+dp:0,net=+f.suma||0,vat=Math.round(net*rate)/100,tot=Math.round((net+vat)*100)/100;
-  const lab=t=>`<div style="font-size:11.5px;letter-spacing:.08em;font-weight:700;color:${P};margin-bottom:4px">${t}</div>`;
-  const tr=(k,v,b)=>`<tr><td style="padding:1px 12px 1px 0;color:#6e6c85;white-space:nowrap!important">${k}</td><td style="padding:1px 0;${b?'font-weight:700':''}">${v}</td></tr>`;
+  const lab=t=>`<div style="font-size:10.5px;letter-spacing:.08em;font-weight:700;color:${P};margin-bottom:4px">${t}</div>`;
+  const tr=(k,v,b)=>`<tr><td style="padding:1px 12px 1px 0;color:#555;white-space:nowrap!important">${k}</td><td style="padding:1px 0;${b?'font-weight:700':''}">${v}</td></tr>`;
   const note=dp==='rc'?(d.jazyk==='de'||!d.jazyk?L.rc:FKL[d.jazyk].rc):dp==='none'?L.none:'';
-  return `<div class="fak" style="font:14.5px/1.55 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-feature-settings:'tnum' 1;color:#17162a;background:#fff;padding:34px 38px;max-width:780px;margin:auto;border:1px solid #e8e6f1;border-radius:6px;position:relative">
+  return `<div class="fak" style="font:13px/1.5 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#17162a;background:#fff;padding:34px 38px;max-width:780px;margin:auto;border:1px solid #e8e6f1;border-radius:6px;position:relative">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
-    <div><b style="font-size:17px">${ODB.nazov}</b><div style="color:#6e6c85">${EQB.adresa}<br>${EQB.mesto}, ${EQB.krajina}<br>${L.ic} ${ODB.ico} · ${L.dic} ${ODB.dic}</div></div>
+    <div><b style="font-size:17px">${ODB.nazov}</b><div style="color:#555">${EQB.adresa}<br>${EQB.mesto}, ${EQB.krajina}<br>${L.ic} ${ODB.ico} · ${L.dic} ${ODB.dic}</div></div>
     <div style="text-align:right"><div style="font-size:24px;font-weight:800">${L.t} ${esc(f.cislo)}</div>
-      <table style="margin:8px 0 0 auto;font-size:14px;border-collapse:collapse">${tr(L.dat,esc(dde(f.datum)))}${tr(L.obd,esc(dde(d.od))+' – '+esc(dde(d.do)))}${tr(L.spl,esc(dde(f.splatnost)),1)}</table></div></div>
+      <table style="margin:8px 0 0 auto;font-size:12.5px;border-collapse:collapse">${tr(L.dat,esc(dde(f.datum)))}${tr(L.obd,esc(dde(d.od))+' – '+esc(dde(d.do)))}${tr(L.spl,esc(dde(f.splatnost)),1)}</table></div></div>
   <div style="height:3px;background:linear-gradient(90deg,${P},#7b5cff);border-radius:3px;margin:18px 0 20px"></div>
   <div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
     <div>${lab(L.odb)}<b>${esc(f.partner)}</b><br>${esc(kadr).replace(/, /g,'<br>')}</div>
     <div>${lab(L.stv)}${esc(d.baustelle||stName(f.stavba)||'')}</div></div>
   <div style="margin-top:22px"><b>${L.pred}:</b> ${esc(d.betreff||'')}</div>
-  <table class="fit" style="width:100%;border-collapse:collapse;margin-top:14px;font-size:14px"><colgroup><col><col style="width:130px"></colgroup><thead><tr style="background:#efeafe;color:${P}">
+  <table class="fit" style="width:100%;border-collapse:collapse;margin-top:14px;font-size:12.5px"><colgroup><col><col style="width:130px"></colgroup><thead><tr style="background:#efeafe;color:${P}">
     <th style="text-align:left;padding:8px 10px;font-weight:700">${L.pol}</th><th style="text-align:right;padding:8px 10px;font-weight:700">${L.sum}</th></tr></thead>
-    <tbody><tr style="border-bottom:1px solid #e8e6f1"><td style="padding:10px">${L.paus} – ${esc(d.betreff||'')}<div style="font-size:13px;color:#6e6c85">${L.obd.replace(':','')} ${esc(dde(d.od))} – ${esc(dde(d.do))}</div></td><td style="text-align:right;padding:10px;white-space:nowrap">${eur(net)}</td></tr></tbody></table>
+    <tbody><tr style="border-bottom:1px solid #e8e6f1"><td style="padding:10px">${L.paus} – ${esc(d.betreff||'')}<div style="font-size:11.5px;color:#6e6c85">${L.obd.replace(':','')} ${esc(dde(d.od))} – ${esc(dde(d.do))}</div></td><td style="text-align:right;padding:10px;white-space:nowrap">${eur(net)}</td></tr></tbody></table>
   <table style="margin:16px 0 0 auto;border-collapse:collapse;font-size:13px;min-width:280px">
-    <tr><td style="padding:3px 18px 3px 0;color:#6e6c85">${L.zak}</td><td style="text-align:right">${eur(net)}</td></tr>
-    ${dp==='none'?'':`<tr><td style="padding:3px 18px 3px 0;color:#6e6c85">${L.dph} ${rate} %${dp==='rc'?' (Reverse Charge)':''}</td><td style="text-align:right">${eur(vat)}</td></tr>`}
+    <tr><td style="padding:3px 18px 3px 0;color:#555">${L.zak}</td><td style="text-align:right">${eur(net)}</td></tr>
+    ${dp==='none'?'':`<tr><td style="padding:3px 18px 3px 0;color:#555">${L.dph} ${rate} %${dp==='rc'?' (Reverse Charge)':''}</td><td style="text-align:right">${eur(vat)}</td></tr>`}
     <tr style="border-top:2px solid ${P}"><td style="padding:8px 18px 0 0;font-weight:800">${L.spolu}</td><td style="text-align:right;padding-top:8px;font-weight:800;font-size:17px;color:${P}">${eur(tot)}</td></tr></table>
-  ${note?`<div style="margin-top:20px;padding:10px 14px;background:#f6f5fb;border-radius:8px;font-size:14px">${note}</div>`:''}
-  <div class="g2" style="border-top:1px solid #e8e6f1;margin-top:24px;padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14px">
+  ${note?`<div style="margin-top:20px;padding:10px 14px;background:#f6f5fb;border-radius:8px;font-size:12.5px">${note}</div>`:''}
+  <div class="g2" style="border-top:1px solid #e8e6f1;margin-top:24px;padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:12.5px">
     <div>${lab(L.bank)}<table style="border-collapse:collapse">${tr('IBAN:','<span style="white-space:nowrap">'+EQB.iban+'</span>',1)}${tr('BIC/SWIFT:',EQB.bic)}${tr(d.jazyk==='sk'?'Banka:':'Bank:',EQB.banka)}${tr(L.vs,(d.jazyk==='sk'?String(f.cislo).replace(/\D/g,''):(d.jazyk==='en'?'Invoice ':'Rechnung ')+esc(f.cislo)),1)}</table></div>
-    <div style="color:#6e6c85">${ODB.nazov}<br>${ODB.email} · ${ODB.tel}<br>${EQB.sz?L.reg+' '+EQB.sz:''}</div></div></div>`}
+    <div style="color:#555">${ODB.nazov}<br>${ODB.email} · ${ODB.tel}<br>${EQB.sz?L.reg+' '+EQB.sz:''}</div></div></div>`}
 function knihaRows(aid,ym){const R=[];
   for(const w of C.vykazy){for(const j of Object.values(w.jazdy||{}))if(j&&j.auto===aid&&String(j.datum).startsWith(ym))R.push({datum:j.datum,vodic:j.vodic||w.meno||'',odkial:j.odkial||'',kam:j.kam||'',ucel:j.ucel||'',od:+j.kmOd||0,do:+j.kmDo||0,typ:'j'});
     for(const e of Object.values(w.dni||{}))if(e&&e.auto===aid&&+e.km>0&&String(e.datum).startsWith(ym))R.push({datum:e.datum,vodic:w.meno||'',odkial:'',kam:e.stavbaNazov||'',ucel:'Stav tachometra pri zápise hodín',od:0,do:+e.km,typ:'s'})}
