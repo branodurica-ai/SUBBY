@@ -33,6 +33,7 @@ const NASTROJ = {
         obdobieOd: { type: 'string', description: 'Obdobie plnenia od YYYY-MM-DD' }, obdobieDo: { type: 'string', description: 'Obdobie plnenia do YYYY-MM-DD' },
         suma: { type: 'number', description: 'Suma na úhradu (celková, vrátane DPH ak je)' }, mena: { type: 'string', description: 'EUR, CZK…' },
         vs: { type: 'string', description: 'Variabilný symbol / Verwendungszweck' }, miesto: { type: 'string', description: 'Stavba alebo miesto plnenia, ak je uvedené' },
+        partnerAdresa: { type: 'string', description: 'Adresa druhej strany (odberateľa pri vydanej, dodávateľa pri prijatej) v jednom riadku' }, partnerIco: { type: 'string', description: 'IČO / Handelsregister druhej strany' }, partnerDic: { type: 'string', description: 'DIČ / IČ DPH / USt-IdNr. druhej strany' }, partnerEmail: { type: 'string' },
         predmet: { type: 'string', description: 'Predmet faktúry krátko' } } },
       uchadzac: { type: 'object', properties: {
         meno: { type: 'string' }, kontakt: { type: 'string', description: 'Telefón a/alebo e-mail' },
@@ -143,7 +144,7 @@ async function spracuj({ firm, F, fd, buf, fromHint = '', zdroj = 'e-mail', smer
         const st = mm.length === 1 ? mm[0] : (kand.length === 1 ? kand[0] : null);
         const doc = { typ, cislo: cislo || ('bez čísla ' + den), partner, datum: fa.datum || den, splatnost: fa.splatnost || '', suma: +fa.suma || 0, hodiny: null, uhradene: false,
           stavba: st ? st.id : '', stavbaVybrat: !st && kand.length > 1 ? kand.map(x => x.id) : null, poznamka: [fa.predmet, fa.mena && fa.mena !== 'EUR' ? fa.mena : '', fa.vs ? 'VS ' + fa.vs : ''].filter(Boolean).join(' · '),
-          vs: fa.vs || '', obdobieOd: fa.obdobieOd || '', obdobieDo: fa.obdobieDo || '', pridane: new Date().toISOString().slice(0, 16), zdroj, mailId: id };
+          vs: fa.vs || '', protistrana: { adresa: fa.partnerAdresa || '', ico: fa.partnerIco || '', dic: fa.partnerDic || '', email: fa.partnerEmail || '' }, obdobieOd: fa.obdobieOd || '', obdobieDo: fa.obdobieDo || '', pridane: new Date().toISOString().slice(0, 16), zdroj, mailId: id };
         await F.collection('faktury').doc('m-' + id).set(doc); log.zaznam = 'faktury/m-' + id; log.vysledok = typ === 'vydaná' ? 'faktura_vydana' : 'faktura_prijata';
       }
     } else if (vysl.typ === 'uchadzac') {

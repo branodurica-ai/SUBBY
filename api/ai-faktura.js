@@ -5,6 +5,8 @@ const LIMIT_MES = 300;
 const NASTROJ = { name: 'faktura', description: 'Údaje vyčítané z faktúry.', input_schema: { type: 'object', properties: {
   smer: { type: 'string', enum: ['vydana', 'prijata'], description: 'vydana = faktúru vystavila naša firma; prijata = faktúru vystavil niekto našej firme' },
   cislo: { type: 'string' }, dodavatel: { type: 'string' }, odberatel: { type: 'string' },
+  dodavatelAdresa: { type: 'string', description: 'Adresa dodávateľa v jednom riadku' }, dodavatelIco: { type: 'string', description: 'IČO / Handelsregister dodávateľa' }, dodavatelDic: { type: 'string', description: 'DIČ / IČ DPH / USt-IdNr. dodávateľa' }, dodavatelEmail: { type: 'string' },
+  odberatelAdresa: { type: 'string', description: 'Adresa odberateľa v jednom riadku' }, odberatelIco: { type: 'string', description: 'IČO / Handelsregister odberateľa' }, odberatelDic: { type: 'string', description: 'DIČ / IČ DPH / USt-IdNr. odberateľa' }, odberatelEmail: { type: 'string' },
   datum: { type: 'string', description: 'Dátum vystavenia YYYY-MM-DD' }, splatnost: { type: 'string', description: 'YYYY-MM-DD' },
   sumaBezDph: { type: 'number', description: 'Základ dane / suma bez DPH' }, sumaSpolu: { type: 'number', description: 'Suma na úhradu' },
   mena: { type: 'string' }, vs: { type: 'string' }, miesto: { type: 'string', description: 'Stavba / miesto plnenia / adresa stavby, ak je uvedená' },
