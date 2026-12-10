@@ -95,5 +95,7 @@
       ${o.table===false?'':o.compact?`<details class="sp-det"><summary>Zobraziť porovnanie všetkých funkcií ▾</summary>${table()}</details>`:table()}</div>`;
       el.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{iv=b.dataset.iv;draw()})}
     draw()}
-  window.SUBBY_PLANS={PLANS,F,ORD,ZLAVA,rocne,eur,render,ma,byId:id=>PLANS.find(p=>p.id===id)};
+  const API={PLANS,F,ORD,ZLAVA,rocne,eur,render,ma,byId:id=>PLANS.find(p=>p.id===id)};
+  if(typeof window!=='undefined')window.SUBBY_PLANS=API;
+  if(typeof module!=='undefined'&&module.exports)module.exports=API;
 })();

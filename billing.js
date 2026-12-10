@@ -8,6 +8,7 @@ const STAV={trial:'Skúšobné obdobie',active:'Aktívne',past_due:'Neúspešná
 async function bilUsers(force){const S=window.SUBBY;if(!S||!S.firm)return;if(!force&&BIL.users&&Date.now()-BIL.t<20000)return;BIL.t=Date.now();
   try{const u=await S.fs.collection('users').where('firm','==',S.firm).get();BIL.users=u.docs.map(d=>d.data());if(location.hash==='#predplatne'&&typeof render==='function')render(true)}catch(e){console.warn(e)}}
 function bilApiReady(){return !!(window.SUBBY_STRIPE&&window.SUBBY_STRIPE.ready)}
+if(!window.SUBBY_STRIPE&&!/demo/.test(location.pathname)){window.SUBBY_STRIPE={ready:false};fetch('/api/stripe-stav').then(r=>r.json()).then(j=>{window.SUBBY_STRIPE=j;if(location.hash==='#predplatne'&&typeof render==='function')render(true)}).catch(()=>{})}
 async function bilApi(path,body){const S=window.SUBBY;const tok=await S.auth.currentUser.getIdToken();
   const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body||{})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Chyba '+r.status));return j}
@@ -54,7 +55,7 @@ async function bilChoose(plan,iv){const S=window.SUBBY,P=window.SUBBY_PLANS,p=P.
   const aktiv=(BIL.users||[]).filter(u=>u.role==='worker'&&!u.archiv).length;
   if(aktiv>p.limit){alert(`Máte ${aktiv} aktívnych pracovníkov, balík ${p.nazov} povoľuje ${p.limit}. Vyberte vyšší balík alebo archivujte pracovníkov.`);return}
   if(!bilApiReady()){location.href='mailto:info@subby.eu?subject='+encodeURIComponent('Aktivácia predplatného SUBBY – '+p.nazov)+'&body='+encodeURIComponent(`Dobrý deň,\n\nchceme aktivovať balík ${p.nazov} (${iv==='rocne'?'ročná platba '+P.eur(P.rocne(p)):'mesačne '+P.eur(p.cena)} bez DPH).\nFirma: ${(S.firma||{}).nazov||''}, IČO ${(S.firma||{}).ico||''}\n\nĎakujeme`);return}
-  try{const j=await bilApi('checkout',{plan,interval:iv});location.href=j.url}catch(e){alert('Platbu sa nepodarilo otvoriť: '+e.message)}}
+  try{const j=await bilApi('checkout',{plan,interval:iv});if(j.zmenene){if(typeof toast==='function')toast('Balík zmenený na '+p.nazov+'. Rozdiel sa zúčtuje v ďalšej faktúre.');BIL.cennik=false;return}location.href=j.url}catch(e){alert('Platbu sa nepodarilo otvoriť: '+e.message)}}
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#bilCen,#bilPortal,#bilZrus,[data-bplan]');if(!t)return;
   if(t.id==='bilCen'){BIL.cennik=true;const w=document.getElementById('bilCenW');if(w){w.style.display='';bilAfter();w.scrollIntoView({behavior:'smooth'})}return}
   if(t.dataset.bplan){bilChoose(t.dataset.bplan,t.dataset.biv);return}
