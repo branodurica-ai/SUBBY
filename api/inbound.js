@@ -138,9 +138,11 @@ async function spracuj({ firm, F, fd, buf, fromHint = '', zdroj = 'e-mail', smer
         const S = (await F.collection('stavby').get()).docs.map(x => Object.assign({ id: x.id }, x.data()));
         const nz = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
         const kand = S.filter(s => s.klient && (nz(partner).includes(nz(s.klient).slice(0, 8)) || nz(s.klient).includes(nz(partner).slice(0, 8))));
-        const st = kand.find(s => fa.miesto && (nz(fa.miesto).includes(nz(s.nazov).slice(0, 6)) || nz(s.adresa).includes(nz(fa.miesto).slice(0, 6)))) || (kand.length === 1 ? kand[0] : null);
+        const ma = s => { const t = nz(fa.miesto); if (!t) return false; const w = (nz(s.nazov) + ' ' + nz(s.adresa)).split(/[^a-z0-9]+/).filter(x => x.length >= 4 && !/^(strasse|stra|gmbh|halle|stavba)$/.test(x)); return w.some(x => t.includes(x)); };
+        const mm = kand.filter(ma);
+        const st = mm.length === 1 ? mm[0] : (kand.length === 1 ? kand[0] : null);
         const doc = { typ, cislo: cislo || ('bez čísla ' + den), partner, datum: fa.datum || den, splatnost: fa.splatnost || '', suma: +fa.suma || 0, hodiny: null, uhradene: false,
-          stavba: st ? st.id : '', poznamka: [fa.predmet, fa.mena && fa.mena !== 'EUR' ? fa.mena : '', fa.vs ? 'VS ' + fa.vs : ''].filter(Boolean).join(' · '),
+          stavba: st ? st.id : '', stavbaVybrat: !st && kand.length > 1 ? kand.map(x => x.id) : null, poznamka: [fa.predmet, fa.mena && fa.mena !== 'EUR' ? fa.mena : '', fa.vs ? 'VS ' + fa.vs : ''].filter(Boolean).join(' · '),
           vs: fa.vs || '', obdobieOd: fa.obdobieOd || '', obdobieDo: fa.obdobieDo || '', pridane: new Date().toISOString().slice(0, 16), zdroj, mailId: id };
         await F.collection('faktury').doc('m-' + id).set(doc); log.zaznam = 'faktury/m-' + id; log.vysledok = typ === 'vydaná' ? 'faktura_vydana' : 'faktura_prijata';
       }

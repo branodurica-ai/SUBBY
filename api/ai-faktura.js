@@ -7,7 +7,8 @@ const NASTROJ = { name: 'faktura', description: 'Údaje vyčítané z faktúry.'
   cislo: { type: 'string' }, dodavatel: { type: 'string' }, odberatel: { type: 'string' },
   datum: { type: 'string', description: 'Dátum vystavenia YYYY-MM-DD' }, splatnost: { type: 'string', description: 'YYYY-MM-DD' },
   sumaBezDph: { type: 'number', description: 'Základ dane / suma bez DPH' }, sumaSpolu: { type: 'number', description: 'Suma na úhradu' },
-  mena: { type: 'string' }, vs: { type: 'string' }, miesto: { type: 'string', description: 'Stavba / miesto plnenia' }, predmet: { type: 'string', description: 'Predmet krátko po slovensky' },
+  mena: { type: 'string' }, vs: { type: 'string' }, miesto: { type: 'string', description: 'Stavba / miesto plnenia / adresa stavby, ak je uvedená' },
+  obdobieOd: { type: 'string', description: 'Obdobie plnenia od YYYY-MM-DD' }, obdobieDo: { type: 'string', description: 'Obdobie plnenia do YYYY-MM-DD' }, predmet: { type: 'string', description: 'Predmet krátko po slovensky' },
   hodiny: { type: 'number', description: 'Počet fakturovaných hodín, ak je uvedený' } } } };
 module.exports = async (req, res) => {
   try {

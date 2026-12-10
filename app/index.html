@@ -385,6 +385,8 @@ function rot(p,m){
   return d<na?{doma:false,txt:'na stavbe, domov '+fd(add(na-d)),home:add(na-d)}:{doma:true,txt:'doma, späť na stavbu '+fd(add(cyc-d)),back:add(cyc-d)};
 }
 const nmz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+let afT=null;function autoFS(){clearTimeout(afT);afT=setTimeout(async()=>{if(mode!=='admin'||!ready.faktury||!ready.vykazy||!ready.schvalenia||!ready.stavby)return;
+  for(const f of C.faktury){if(f.stavba||!(f.stavbaVybrat||[]).length)continue;const g=stavbaPreFakt({partner:f.partner,od:f.obdobieOd,do:f.obdobieDo,datum:f.datum});if(g.id&&f.stavbaVybrat.includes(g.id))await patch('faktury',f.id,{stavba:g.id,stavbaVybrat:null})}},1500)}
 let adT=null,adBusy=false;function autoDoma(){clearTimeout(adT);adT=setTimeout(async()=>{if(adBusy||mode!=='admin'||!ready.doma||!ready.partie||!ready.schvalenia||!ready.vykazy)return;
   const N=new Map();for(const p of C.partie)for(const m of members(p))if(m.meno)N.set(nmz(m.meno),p.nazov||'partia');
   const V=((C.nastavenia.find(x=>x.id==='veduci')||{}).ids)||[];
@@ -656,7 +658,7 @@ function vFakt(typ){
   <div class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12)"><b class="${od.length?'neg':''}">${eur(sum(od))}</b><small>po splatnosti (${od.length})</small></div></div>
   ${!vy?vDosleKat(L):''}
   ${vy&&L.length?'<div class="card" style="border:2px solid #5a31f4;box-shadow:0 4px 16px rgba(90,49,244,.12);padding:6px 18px">'+L.map(f=>{const n=days(f.splatnost);const st=f.uhradene?'<span class="pill p-ok">uhradená</span>':n!==null&&n<0?'<span class="pill p-bad">po splatnosti '+(-n)+' d.</span>':(f.splatnost?'<span class="pill">splatná '+esc(fd(f.splatnost))+'</span>':'<span class="pill">neuhradená</span>');
-  return `<div class="drow vrow" data-id="${esc(f.id)}"><span class="av" aria-hidden="true">${esc(ini(f.partner))}</span><div class="dmain"><b>${esc(f.cislo||'–')} · ${esc(f.partner||'–')}</b><div class="meta">${esc(fd(f.datum))}${f.stavba?' · '+esc(stName(f.stavba)):''}${f.poznamka?' · '+esc(f.poznamka):''}</div></div><div class="dsum"><b class="pos">${eur(f.suma)}</b>${st}</div><div class="dact">${f.subor&&f.subor.id?`<a href="/_blob/${encodeURIComponent(f.subor.id)}" target="_blank" rel="noopener" style="align-self:center;font-weight:700">📎 PDF</a>`:''}${f.doklad&&f.doklad.betreff!=null?'<button data-a="openFK">Otvoriť</button>':''}${!f.uhradene&&n!==null&&n<0?`<button data-a="upom">${f.upomienka?'Upomienka znova':'Upomienka'}</button>`:''}<button data-a="payF">${f.uhradene?'Zrušiť úhradu':'Zaplatená'}</button><button data-a="delF">Zmazať</button></div>${f.upomienka&&!f.uhradene?`<div class="meta" style="flex-basis:100%;text-align:right">upomienka pripravená ${esc(fd(f.upomienka))}</div>`:''}</div>`}).join('')+'</div>'
+  return `<div class="drow vrow" data-id="${esc(f.id)}"><span class="av" aria-hidden="true">${esc(ini(f.partner))}</span><div class="dmain"><b>${esc(f.cislo||'–')} · ${esc(f.partner||'–')}</b><div class="meta">${esc(fd(f.datum))}${f.stavba?' · '+esc(stName(f.stavba)):''}${f.poznamka?' · '+esc(f.poznamka):''}</div></div>${!f.stavba&&(f.stavbaVybrat||[]).length?`<select data-f="fStav" aria-label="Stavba" style="border:2px solid #d97706"><option value="">⚠️ vyberte stavbu</option>${C.stavby.filter(x=>f.stavbaVybrat.includes(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.nazov)}</option>`).join('')}</select>`:''}<div class="dsum"><b class="pos">${eur(f.suma)}</b>${st}</div><div class="dact">${f.subor&&f.subor.id?`<a href="/_blob/${encodeURIComponent(f.subor.id)}" target="_blank" rel="noopener" style="align-self:center;font-weight:700">📎 PDF</a>`:''}${f.doklad&&f.doklad.betreff!=null?'<button data-a="openFK">Otvoriť</button>':''}${!f.uhradene&&n!==null&&n<0?`<button data-a="upom">${f.upomienka?'Upomienka znova':'Upomienka'}</button>`:''}<button data-a="payF">${f.uhradene?'Zrušiť úhradu':'Zaplatená'}</button><button data-a="delF">Zmazať</button></div>${f.upomienka&&!f.uhradene?`<div class="meta" style="flex-basis:100%;text-align:right">upomienka pripravená ${esc(fd(f.upomienka))}</div>`:''}</div>`}).join('')+'</div>'
   :L.length?'':`<div class="empty">${ftyp!=='Všetky'?'V tomto filtri nie sú žiadne faktúry.':vy?'Zatiaľ žiadne vyšlé faktúry.':'Zatiaľ žiadne došlé faktúry. Pridajte faktúry od pracovníkov, za ubytovanie, PHM a ďalšie náklady.'}</div>`}`;
 }
 function frow(f,vy){const n=days(f.splatnost);const st=f.uhradene?'<span class="pill p-ok">uhradená</span>':n!==null&&n<0?'<span class="pill p-bad">po splatnosti '+(-n)+' dní</span>':(f.splatnost?'<span class="pill">splatná '+esc(fd(f.splatnost))+'</span>':'<span class="pill">neuhradená</span>');
@@ -666,7 +668,7 @@ function vDosleKat(L){
   const chips=`<div class="katg">${['Všetky',...KAT].map(k=>{const X=k==='Všetky'?L:by[k];return `<button type="button" data-kat="${esc(k)}" aria-pressed="${dkat===k}"><span>${esc(k)}</span><b>${eur(sm(X))}</b><small>${X.length} ${X.length===1?'faktúra':X.length>=2&&X.length<=4?'faktúry':'faktúr'}</small></button>`}).join('')}</div>`;
   if(!L.length)return chips+'<div class="empty">Zatiaľ žiadne došlé faktúry.</div>';
   const st=f=>{const n=days(f.splatnost);return f.uhradene?'<span class="pill p-ok">uhradená</span>':n!==null&&n<0?'<span class="pill p-bad">po splatnosti '+(-n)+' d.</span>':(f.splatnost?'<span class="pill">splatná '+esc(fd(f.splatnost))+'</span>':'<span class="pill">neuhradená</span>')};
-  const tbl=F=>`<div class="card" style="margin-bottom:10px;padding:6px 18px">${F.map(f=>`<div class="drow" data-id="${esc(f.id)}"><span class="av" aria-hidden="true">${esc(ini(f.partner))}</span><div class="dmain"><b>${esc(f.partner||'–')}</b><div class="meta">${esc(fd(f.datum))}${f.cislo?' · č. '+esc(f.cislo):''}${f.stavba?' · '+esc(stName(f.stavba)):''}${f.zdroj==='email'?' · z e-mailu':''}${f.poznamka?' · '+esc(f.poznamka):''}</div></div><select data-f="kat" aria-label="Kategória">${KAT.map(k=>`<option${k===katOf(f)?' selected':''}>${k}</option>`).join('')}</select><div class="dsum"><b>${eur(f.suma)}</b>${st(f)}</div><div class="dact">${f.doklad?'<button data-a="openFW">Otvoriť</button>':''}<button data-a="payF">${f.uhradene?'Zrušiť úhradu':'Zaplatili sme'}</button><button data-a="delF">Zmazať</button></div></div>`).join('')}</div>`;
+  const tbl=F=>`<div class="card" style="margin-bottom:10px;padding:6px 18px">${F.map(f=>`<div class="drow" data-id="${esc(f.id)}"><span class="av" aria-hidden="true">${esc(ini(f.partner))}</span><div class="dmain"><b>${esc(f.partner||'–')}</b><div class="meta">${esc(fd(f.datum))}${f.cislo?' · č. '+esc(f.cislo):''}${f.stavba?' · '+esc(stName(f.stavba)):''}${f.zdroj==='email'?' · z e-mailu':''}${f.poznamka?' · '+esc(f.poznamka):''}</div></div><select data-f="kat" aria-label="Kategória">${KAT.map(k=>`<option${k===katOf(f)?' selected':''}>${k}</option>`).join('')}</select>${!f.stavba&&(f.stavbaVybrat||[]).length?`<select data-f="fStav" aria-label="Stavba" style="border:2px solid #d97706"><option value="">⚠️ vyberte stavbu</option>${C.stavby.filter(x=>f.stavbaVybrat.includes(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(x.nazov)}</option>`).join('')}</select>`:''}<div class="dsum"><b>${eur(f.suma)}</b>${st(f)}</div><div class="dact">${f.doklad?'<button data-a="openFW">Otvoriť</button>':''}<button data-a="payF">${f.uhradene?'Zrušiť úhradu':'Zaplatili sme'}</button><button data-a="delF">Zmazať</button></div></div>`).join('')}</div>`;
   if(dkat==='Pracovníci')return chips+(by['Pracovníci'].length?vDosleGroups(by['Pracovníci'],tbl):'<div class="empty">V tejto kategórii zatiaľ nič nie je.</div>');
   if(dkat!=='Všetky')return chips+(by[dkat].length?tbl(by[dkat]):'<div class="empty">V tejto kategórii zatiaľ nič nie je.</div>');
   return chips+KAT.filter(k=>by[k].length).map(k=>`<h3 style="margin:18px 2px 8px;display:flex;justify-content:space-between;gap:10px"><span>${esc(k)}</span><span class="rate" style="font-size:16px">${eur(sm(by[k]))}</span></h3>`+(k==='Pracovníci'?vDosleGroups(by[k],tbl):tbl(by[k]))).join('');
@@ -679,6 +681,17 @@ function vDosleGroups(L,tbl){const rows=F=>tbl?tbl(F).replace('class="card" styl
     ${rows(F)}</details>`}).join('')+`<datalist id="plist2">${peopleNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
 }
 function peopleNames(){const S=new Set();C.vykazy.forEach(w=>w.meno&&S.add(w.meno));C.partie.forEach(p=>members(p).forEach(m=>m.meno&&S.add(m.meno)));C.doma.forEach(d=>d.meno&&S.add(d.meno));C.faktury.forEach(f=>f.pracovnik&&S.add(f.pracovnik));return [...S].sort((a,b)=>a.localeCompare(b))}
+/* Zaradenie faktúry k stavbe: 1) klient, 2) miesto/adresa z faktúry, 3) schválené hodiny v období. Ak nejasné → kand (vyberie človek). */
+function stavbaPreFakt(o){const nz=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),p=nz(o.partner);if(!p)return {id:'',kand:[]};
+  const K=C.stavby.filter(x=>x.klient&&(p.includes(nz(x.klient).slice(0,8))||nz(x.klient).includes(p.slice(0,8))));if(!K.length)return {id:'',kand:[]};
+  const t=nz(o.miesto);if(t){const M=K.filter(s=>(nz(s.nazov)+' '+nz(s.adresa)).split(/[^a-z0-9]+/).filter(x=>x.length>=4&&!/^(strasse|gmbh|halle|stavba)$/.test(x)).some(x=>t.includes(x)));if(M.length===1)return {id:M[0].id,kand:K.map(x=>x.id),preco:'miesto'}}
+  if(K.length===1)return {id:K[0].id,kand:[K[0].id],preco:'klient'};
+  let od=String(o.od||'').slice(0,7),d0=String(o.do||'').slice(0,7);if(!od){const d=new Date((o.datum||today())+'T12:00');d.setDate(1);d.setMonth(d.getMonth()-1);od=d.toISOString().slice(0,7);d0=String(o.datum||today()).slice(0,7)}if(!d0)d0=od;
+  const H={};for(const w of C.vykazy)for(const e of entries(w)){const m=String(e.datum||e.k).slice(0,7);if(m<od||m>d0||!e.stavba||!K.some(x=>x.id===e.stavba))continue;const sc=schOf(w.id,e.k);if(sc&&sc.stav==='vratene')continue;H[e.stavba]=(H[e.stavba]||0)+(+e.hodiny||0)}
+  const S=Object.keys(H).filter(k=>H[k]>0);if(S.length===1)return {id:S[0],kand:K.map(x=>x.id),preco:'hodiny'};
+  return {id:'',kand:(S.length?S:K.map(x=>x.id))}}
+function splDni(f){const d=f.elements.datum.value,n=parseInt(f.elements.splDni.value,10);if(!d||!(n>=0))return;const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);f.elements.splatnost.value=x.toISOString().slice(0,10)}
+function splZDat(f){const d=f.elements.datum.value,s=f.elements.splatnost.value;if(!d||!s){return}f.elements.splDni.value=Math.round((new Date(s+'T12:00')-new Date(d+'T12:00'))/864e5)}
 function formF(typ){
   const vy=typ!=='prijatá';
   return `<form class="card" id="fF" style="margin-bottom:14px"><h3>${vy?'Nová vyšlá faktúra':'Nová došlá faktúra'}</h3>
@@ -693,7 +706,7 @@ function formF(typ){
   <div><label>${vy?'Odberateľ (klient)':'Dodávateľ (kto fakturuje)'}</label><input name="partner" required></div>
   <div><label>Stavba</label><select name="stavba"><option value="">— bez stavby —</option>${C.stavby.map(s=>`<option value="${esc(s.id)}">${esc(s.nazov)}</option>`).join('')}</select></div>
   <div><label>Dátum vystavenia</label><input type="date" name="datum" required value="${today()}"></div>
-  <div><label>Splatnosť</label><input type="date" name="splatnost"></div>
+  <div style="grid-column:span 2"><label>Splatnosť – počet dní (dátum sa dopočíta)</label><div style="display:flex;gap:8px;align-items:center"><input name="splDni" inputmode="numeric" placeholder="napr. 14" style="flex:0 0 110px;min-width:0" aria-label="Splatnosť v dňoch"><span class="meta" style="white-space:nowrap;flex:0 0 auto">dní → splatná</span><input type="date" name="splatnost" style="flex:1 1 auto;min-width:150px" aria-label="Dátum splatnosti"></div></div>
   <div><label>Suma bez DPH (€)</label><input name="suma" inputmode="decimal" required></div>
   <div><label>Hodiny (ak sa fakturuje réžia)</label><input name="hodiny" inputmode="decimal"></div></div>
   <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka"></div>
@@ -1078,13 +1091,15 @@ document.addEventListener('change',async e=>{if(e.target.id!=='fFile')return;con
     const res=await fetch('/api/ai-faktura',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify({subor:r.id})});
     const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.chyba||('chyba '+res.status));const z=j.faktura||{};let n=0;
     const set=(k,val)=>{const el=f.elements[k];if(el&&val!=null&&val!==''&&!el.value){el.value=val;el.classList.add('aifill');n++}};
-    set('cislo',z.cislo);set('partner',vy?z.odberatel:z.dodavatel);if(z.datum){f.elements.datum.value=z.datum;f.elements.datum.classList.add('aifill');n++}set('splatnost',z.splatnost);
+    set('cislo',z.cislo);set('partner',vy?z.odberatel:z.dodavatel);if(z.datum){f.elements.datum.value=z.datum;f.elements.datum.classList.add('aifill');n++}set('splatnost',z.splatnost);if(z.splatnost)splZDat(f);
     const su=z.sumaBezDph||z.sumaSpolu;if(su){f.elements.suma.value=String(su).replace('.',',');f.elements.suma.classList.add('aifill');n++}set('hodiny',z.hodiny);
     set('poznamka',[z.predmet,z.mena&&z.mena!=='EUR'?z.mena:'',z.vs?'VS '+z.vs:''].filter(Boolean).join(' · '));
-    const p=nmz(vy?z.odberatel:z.dodavatel);if(p){const s=C.stavby.filter(x=>x.klient&&(p.includes(nmz(x.klient).slice(0,8))||nmz(x.klient).includes(p.slice(0,8))));const s1=s.find(x=>z.miesto&&nmz(x.nazov+' '+(x.adresa||'')).includes(nmz(z.miesto).slice(0,6)))||(s.length===1?s[0]:null);if(s1&&!f.elements.stavba.value){f.elements.stavba.value=s1.id;f.elements.stavba.classList.add('aifill')}}
+    let stInfo='';{const g=stavbaPreFakt({partner:vy?z.odberatel:z.dodavatel,miesto:z.miesto,od:z.obdobieOd,do:z.obdobieDo,datum:z.datum});if(g.id&&!f.elements.stavba.value){f.elements.stavba.value=g.id;f.elements.stavba.classList.add('aifill');stInfo=' Stavba: <b>'+esc(stName(g.id))+'</b> ('+(g.preco==='miesto'?'podľa miesta na faktúre':g.preco==='hodiny'?'podľa odpracovaných hodín v tom období':'jediná stavba klienta')+').'}else if(g.kand.length>1&&!f.elements.stavba.value)stInfo=' ⚠️ Klient má viac stavieb – vyberte stavbu.'}
     if((z.smer==='vydana')!==vy&&z.smer)box.innerHTML='Nahratá: <b>'+esc(file.name)+'</b> · ⚠️ Vyzerá to na '+(z.smer==='vydana'?'vyšlú':'došlú')+' faktúru – skontrolujte, či ste v správnej časti.';
-    else box.innerHTML='Nahratá: <b>'+esc(file.name)+'</b> · ✦ AI doplnila '+n+' polí – skontrolujte ich a uložte.'}
+    else box.innerHTML='Nahratá: <b>'+esc(file.name)+'</b> · ✦ AI doplnila '+n+' polí – skontrolujte ich a uložte.'+stInfo}
   catch(err){box.innerHTML='Nahratá: <b>'+esc(file.name)+'</b> · '+esc(err.message||err)+' Doplňte údaje ručne.'}});
+document.addEventListener('input',e=>{const f=e.target.form;if(!f||f.id!=='fF')return;if(e.target.name==='splDni')splDni(f);else if(e.target.name==='splatnost')splZDat(f);else if(e.target.name==='datum'&&f.elements.splDni.value)splDni(f)});
+document.addEventListener('change',e=>{const f=e.target.form;if(!f||f.id!=='fF')return;if(e.target.name==='partner'&&!f.elements.stavba.value){const g=stavbaPreFakt({partner:e.target.value,datum:f.elements.datum.value});if(g.id){f.elements.stavba.value=g.id}}});
 document.addEventListener('change',async e=>{if(e.target.id!=='zFile')return;const f=e.target.form||e.target.closest('form'),file=e.target.files[0],box=f.querySelector('#zAi'),lab=f.querySelector('.zbtn');if(!file)return;
   if(typeof assets==='undefined'||!assets){box.textContent='Nahrávanie súborov tu nie je dostupné.';return}
   lab.textContent='Nahrávam…';let r;try{r=await assets.upload(file)}catch(err){lab.textContent='📄 Nahrať zmluvu (PDF alebo fotka)';box.textContent='Nepodarilo sa nahrať: '+(err.message||err);return}
@@ -1165,6 +1180,7 @@ function hlasenia(){
    const H={};for(const w of C.vykazy)for(const e of entries(w)){if(String(e.datum||e.k).slice(0,7)!==pm||!e.stavba)continue;const s=schOf(w.id,e.k);if(!s||s.stav!=='ok')continue;H[e.stavba]=(H[e.stavba]||0)+(+e.hodiny||0)}
    for(const [st,h] of Object.entries(H)){if(h<=0)continue;const ok=C.faktury.some(f=>f.typ==='vydaná'&&f.stavba===st&&(String(f.datum||'').slice(0,7)>=pm||String((f.doklad&&f.doklad.od)||f.obdobieOd||'').slice(0,7)===pm));
      if(!ok)add(back(0),'y',`${stName(st)||'Stavba'} – ${MNx[+pm.slice(5)-1]}: ${Math.round(h)} schválených hodín, faktúra zatiaľ nevystavená`,'#vysle','nevyfak')}}
+  for(const f of C.faktury)if(!f.stavba&&(f.stavbaVybrat||[]).length)add(f.pridane?String(f.pridane).slice(0,10):back(0),'y',`Faktúra ${f.cislo||''} (${f.partner||''}) – vyberte stavbu, klient ich má viac`,f.typ==='vydaná'?'#vysle':'#dosle','faktura');
   for(const c of C.naradie)if(c.zdroj==='vykaz'&&c.pridane&&c.pridane>=back(14)&&!(c.terminy||[]).length)add(c.pridane,'b',`${c.pridal||'Vedúci'} zapísal nové náradie: ${c.nazov}${c.cislo?' (č. '+c.cislo+')':''}`,'#naradie','naradie');
   for(const c of C.naradie){for(const t2 of (c.terminy||[]))if(t2&&t2.zdroj==='vykaz'&&!t2.hotovo)add(t2.vytvorene||t2.datum,t2.stoji?'r':'y',`Náradie ${c.nazov}: ${t2.nahlasil||'Vedúci'} nahlásil ${String(t2.typ||'servis').toLowerCase()}${t2.stoji?' – nedá sa používať':''}. ${String(t2.poznamka||'').replace(/^Nahlásil [^:]*: /,'')}`,'#naradie','naradie');
     const n=days(c.reviziaDo);if(n!==null&&n<=30)add(n<0?c.reviziaDo:back(30-n),'y',`Náradie ${c.nazov}: revízia ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c.reviziaDo)+')'}`,'#naradie','naradie')}
@@ -1627,6 +1643,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.f==='stav'||t.dataset.f==='partia')await patch('dopyty',id,{[t.dataset.f]:t.value});
   if(t.dataset.f==='odpoved')await patch('dopyty',id,{odpoved:t.value});
   if(t.dataset.f==='ustav')await patch('uchadzaci',id,{stav:t.value});
+  if(t.dataset.f==='fStav'&&t.value){await patch('faktury',id,{stavba:t.value,stavbaVybrat:null});toast('Faktúra zaradená k stavbe '+stName(t.value)+'.');return}
   if(t.dataset.f==='kat'){await patch('faktury',id,{kategoria:t.value});toast('Kategória: '+t.value)}
   if(t.dataset.f==='prac'){await patch('faktury',id,{pracovnik:t.value.trim()});toast(t.value.trim()?'Faktúra priradená: '+t.value.trim():'Pracovník odobratý.')}
   if(t.dataset.f==='wrate'){const v=t.value.trim();try{await col('pracovnici').doc(id).set({sadzba:v===''?null:n2(v)});toast('Sadzba uložená.')}catch(err){toast('Uloženie zlyhalo: '+(err.message||err.code))}}
@@ -1781,7 +1798,7 @@ document.addEventListener('submit',async e=>{
     {const o=old||{};if(['ubAdresa','ubKontakt','ubPozn','od','do','partia'].some(k=>String(v[k]||'')!==String(o[k]||''))&&v.ubAdresa)v.ubZmenene=new Date().toISOString();else if(o.ubZmenene)v.ubZmenene=o.ubZmenene}
     await save('turnusy',id,v);f.remove();render(true);toast('Turnus uložený.')}
   if(f.getAttribute('id')==='fS'){const id=v.id||nid();delete v.id;await save('stavby',id,v);f.remove();render(true);toast('Stavba uložená.')}
-  if(f.getAttribute('id')==='fF'){if(v.subId)v.subor={id:v.subId,nazov:v.subNazov||'faktura.pdf'};delete v.subId;delete v.subNazov;v.pridane=new Date().toISOString().slice(0,16);v.suma=parseFloat(String(v.suma).replace(/\s/g,'').replace(',','.'))||0;v.hodiny=v.hodiny?parseFloat(String(v.hodiny).replace(',','.')):null;v.uhradene=false;await save('faktury',nid(),v);f.remove();render(true);toast('Faktúra uložená.')}
+  if(f.getAttribute('id')==='fF'){delete v.splDni;if(v.subId)v.subor={id:v.subId,nazov:v.subNazov||'faktura.pdf'};delete v.subId;delete v.subNazov;v.pridane=new Date().toISOString().slice(0,16);v.suma=parseFloat(String(v.suma).replace(/\s/g,'').replace(',','.'))||0;v.hodiny=v.hodiny?parseFloat(String(v.hodiny).replace(',','.')):null;v.uhradene=false;await save('faktury',nid(),v);f.remove();render(true);toast('Faktúra uložená.')}
   if(f.getAttribute('id')==='fT'){const id=f.dataset.car,car=C.auta.find(x=>x.id===id);const T=(car.terminy||[]).map(t=>Object.assign({},t));T.push(Object.assign(v,{hotovo:false}));await patch('auta',id,{terminy:T});f.remove();render(true);toast('Termín uložený.')}
   if(f.getAttribute('id')==='fN'){const id=v.id||nid();delete v.id;const old=C.naradie.find(x=>x.id===id);if(old&&old.terminy)v.terminy=old.terminy;await save('naradie',id,v);f.remove();render(true);toast('Náradie uložené.')}
   if(f.getAttribute('id')==='fA'){const id=v.id||nid();delete v.id;const old=C.auta.find(x=>x.id===id);if(old&&old.terminy)v.terminy=old.terminy;await save('auta',id,v);f.remove();render(true);toast('Auto uložené.')}
@@ -1821,7 +1838,7 @@ render();
     render(true);return;
   }
   for(const n of Object.keys(C)){
-    try{col(n).onSnapshot(s=>{C[n]=rows(s);if(n==='doma'){C.domaAll=C.doma;C.doma=C.domaAll.filter(d=>!d.vPartii)}ready[n]=1;render();if(['partie','schvalenia','doma','vykazy','nastavenia'].includes(n))autoDoma();if(n==='stavby'||n==='ciselnik')syncCis()},err=>toast('Chyba načítania: '+(err.message||err.code)))}
+    try{col(n).onSnapshot(s=>{C[n]=rows(s);if(n==='doma'){C.domaAll=C.doma;C.doma=C.domaAll.filter(d=>!d.vPartii)}ready[n]=1;render();if(['partie','schvalenia','doma','vykazy','nastavenia'].includes(n))autoDoma();if(['faktury','vykazy','schvalenia','stavby'].includes(n))autoFS();if(n==='stavby'||n==='ciselnik')syncCis()},err=>toast('Chyba načítania: '+(err.message||err.code)))}
     catch(e){try{C[n]=rows(await col(n).get());ready[n]=1;render()}catch(_){}}
   }
 })();
