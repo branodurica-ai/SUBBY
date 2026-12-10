@@ -1,7 +1,7 @@
 /* Nahratá zmluva → AI vyčíta strany, dátumy a výpovednú lehotu. Len pre balíky s AI (Professional a vyššie). */
 const { db, whoIs, maAI, json } = require('./_lib');
 const MODEL = process.env.SUBBY_AI_MODEL || 'claude-haiku-5-5';
-const LIMIT_MES = 300;
+const LIMIT_MES = 100; // čítanie zmlúv – samostatný limit, neuberá z otázok asistenta
 
 const NASTROJ = { name: 'zmluva', description: 'Údaje vyčítané zo zmluvy.', input_schema: { type: 'object', properties: {
   nazov: { type: 'string', description: 'Krátky názov zmluvy, napr. „Werkvertrag – Neubau Halle Berlin“' },
@@ -26,10 +26,10 @@ module.exports = async (req, res) => {
     const F = db().doc('firms/' + ja.firm);
     const s = (await F.collection('subory').doc(String(body.subor || '')).get()).data();
     if (!s || !s.data) return json(res, 404, { chyba: 'Súbor sa nenašiel.' });
-    const mes = new Date().toISOString().slice(0, 7), st = ((await F.get()).data() || {}).aiStat || {};
+    const mes = new Date().toISOString().slice(0, 7), st = ((await F.get()).data() || {}).aiZmluvy || {};
     const pocet = st.mes === mes ? (st.pocet || 0) : 0;
-    if (pocet >= LIMIT_MES) return json(res, 429, { chyba: 'Mesačný limit AI je vyčerpaný.' });
-    await F.set({ aiStat: { mes, pocet: pocet + 1 } }, { merge: true });
+    if (pocet >= LIMIT_MES) return json(res, 429, { chyba: 'Mesačný limit čítania zmlúv (100) je vyčerpaný.' });
+    await F.set({ aiZmluvy: { mes, pocet: pocet + 1 } }, { merge: true });
     const m = String(s.data).match(/^data:([^;]+);base64,(.*)$/); if (!m) return json(res, 400, { chyba: 'Neznámy formát súboru.' });
     const mt = m[1], b64 = m[2];
     const blok = mt === 'application/pdf' ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: b64 } }
