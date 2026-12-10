@@ -271,7 +271,19 @@ body.tjon{overflow:hidden}
 .vrow .dact button[data-a=delF]{background:transparent;color:var(--mute)}.vrow .dact button[data-a=delF]:hover{background:#fdecec;color:#c0392b}
 .vrow .dmain select{margin-top:6px;min-height:30px;font-size:12.5px;border:2px solid #d97706;border-radius:9px;max-width:260px}
 @media(max-width:900px){.drow.vrow{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"a m s" "a b b"}.vrow .dact{justify-content:flex-start;flex-wrap:wrap}}
-.card:has(>table){overflow-x:auto}</style>
+.card:has(>table){overflow-x:auto}
+#aiBtn{position:fixed;right:22px;bottom:22px;z-index:40;min-height:46px;padding:0 18px 0 14px;border-radius:999px;background:linear-gradient(135deg,#5a31f4,#7b5cff);color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(90,49,244,.35);display:flex;align-items:center;gap:8px}#aiBtn span{font-size:17px}#aiBtn:hover{filter:brightness(1.07)}
+#aiP{position:fixed;right:22px;bottom:22px;z-index:60;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100vh - 44px));background:#fff;border-radius:22px;box-shadow:0 18px 60px rgba(23,22,42,.28);border:2px solid #5a31f4;display:flex;flex-direction:column;overflow:hidden}
+#aiP .aih{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 18px;background:linear-gradient(135deg,#5a31f4,#7b5cff);color:#fff}#aiP .aih b{font-size:15.5px;flex:1}#aiP .aih .pill{background:rgba(255,255,255,.2);color:#fff;font-size:11px}
+#aiP .aih button{min-height:30px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;font-size:12.5px}#aiP .aih button:hover{background:rgba(255,255,255,.3)}
+#aiMsgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#faf9fe}
+.aim{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;white-space:normal;word-wrap:break-word}.aiu{align-self:flex-end;background:#5a31f4;color:#fff;border-bottom-right-radius:5px}.aia{align-self:flex-start;background:#fff;border:1px solid #e6e2f7;border-bottom-left-radius:5px}
+.aiw{display:flex;gap:5px;padding:14px}.aiw i{width:7px;height:7px;border-radius:50%;background:#a99cf2;animation:aiw 1s infinite}.aiw i:nth-child(2){animation-delay:.15s}.aiw i:nth-child(3){animation-delay:.3s}@keyframes aiw{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.aie{display:flex;flex-direction:column;gap:8px;margin:auto 0}.aie b{font-size:15px}.aie span{color:var(--mute);font-size:13px;margin-bottom:6px}.aiq{min-height:0;text-align:left;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid #e6e2f7;font-size:13px;font-weight:600;color:#4a3bb0}.aiq:hover{background:#f1edff}
+#aiF{display:flex;gap:8px;padding:10px;border-top:1px solid #eee;background:#fff;align-items:flex-end}#aiF textarea{flex:1;resize:none;min-height:42px;max-height:140px;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}#aiF button{min-height:42px;width:46px;padding:0;border-radius:12px;font-size:16px;background:#5a31f4;color:#fff}
+@media(max-width:899px){#aiBtn{bottom:96px;right:14px;min-height:42px;padding:0 14px}#aiP{right:6px;left:6px;bottom:6px;width:auto;height:calc(100vh - 12px)}}
+@media print{#aiBtn,#aiP{display:none!important}}
+</style>
 <style>.ph-hero{display:flex;flex-wrap:wrap;gap:18px 28px;justify-content:space-between;align-items:flex-end;background:linear-gradient(135deg,#5a31f4,#7b5cff);color:#fff;border-radius:24px;padding:24px 26px;margin-bottom:12px}
 .ph-hero small{display:block;font-size:13px;opacity:.85;font-weight:600}.ph-l b{display:block;font-size:clamp(38px,5vw,54px);font-weight:800;line-height:1.1;margin:4px 0}.ph-l span{opacity:.9;font-size:14px}
 .ph-r{display:flex;gap:10px 22px;flex-wrap:wrap}.ph-r>div{background:rgba(255,255,255,.14);border-radius:16px;padding:12px 16px;min-width:130px}.ph-r b{font-size:20px;white-space:nowrap}.ph-r .ph-z{color:#b6ffd6}
@@ -1168,6 +1180,50 @@ function fakHtmlW(f,paid){const u=f.dodavatel||{},P='#5a31f4',pd=paid,vs=String(
 function openFakW(f){const d=f.doklad;if(!d){toast('K tejto faktúre nemáme doklad.');return}
   const o=document.createElement('div');o.id='fakOv';o.innerHTML=`<div class="bar2"><button class="pri" id="fakPdf">Stiahnuť PDF</button><button id="fakPr">Vytlačiť</button><button id="fakX">Zavrieť</button></div><div class="a4w" style="max-width:820px;margin:0 auto">${fakHtmlW(d,f.uhradene?{datum:f.datumUhrady||''}:null)}</div>`;document.body.appendChild(o);
   o.addEventListener('click',e=>{if(e.target.id==='fakX'||e.target===o){o.remove();document.body.classList.remove('fakp')}if(e.target.id==='fakPr'){const t0=document.title;document.title=('Faktura '+String(d.cislo||'').replace(/[\/\\:*?"<>|]+/g,'-')+' '+((d.dodavatel||{}).obchodneMeno||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ._-]/g,'').replace(/\s+/g,' ').trim();document.body.classList.add('fakp');window.print();setTimeout(()=>{document.body.classList.remove('fakp');document.title=t0},1500)}})}
+/* ===== AI asistent – otázky o firme (Professional a vyššie) ===== */
+const AIH=[];let aiBusy=false;
+function aiCut(o){const r={};for(const [k,v] of Object.entries(o||{})){if(v==null||v===''||/^(data|subor|zivotopis|mailId|terminy_raw|podpis_img)$/.test(k))continue;
+  if(typeof v==='string')r[k]=v.length>300?v.slice(0,300)+'…':v;else if(typeof v==='number'||typeof v==='boolean')r[k]=v;
+  else{const j=JSON.stringify(v);if(j&&j.length<900)r[k]=v}}return r}
+function aiKontext(){const L=[],J=x=>JSON.stringify(x),sec=(n,a)=>{if(a&&a.length)L.push('## '+n+' ('+a.length+')\n'+a.map(J).join('\n'))};
+  L.push('Firma: '+((window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||(document.getElementById('sbFirma')||{}).textContent||''));
+  sec('Stavby',C.stavby.map(aiCut));
+  const ved=VEDs();sec('Partie',C.partie.map(p=>Object.assign(aiCut(p),{clenovia:members(p).map(m=>m.meno).filter(Boolean),stavbaNazov:stName(p.stavba)||undefined})));
+  sec('Pracovníci v appke',C.vykazy.map(w=>{const sc=C.schvalenia.find(y=>y.id===w.id)||{},l=sc.partia&&C.vykazy.find(y=>y.id===sc.partia),pr=C.pracovnici.find(y=>y.id===w.id)||{};return {meno:w.meno,veduci:ved.includes(w.id)||undefined,partiaVeduceho:l?l.meno:undefined,sadzbaEurH:pr.sadzba||w.sadzba||undefined,profesia:w.profesia||undefined}}));
+  sec('K dispozícii (voľní ľudia)',C.doma.map(aiCut));
+  const od=(()=>{const d=new Date();d.setMonth(d.getMonth()-5);return d.toISOString().slice(0,7)})(),H={};
+  for(const w of C.vykazy)for(const e of entries(w)){const m=String(e.datum||e.k).slice(0,7);if(m<od)continue;const k=(w.meno||'?')+'|'+m+'|'+(e.stavbaNazov||stName(e.stavba)||'bez stavby');const x=H[k]||(H[k]={meno:w.meno,mesiac:m,stavba:k.split('|')[2],hodiny:0,dni:0,schvalene:0,caka:0,vratene:0,vyfakturovane:0});
+    x.hodiny+=+e.hodiny||0;x.dni++;const sc=schOf(w.id,e.k);if(sc&&sc.stav==='ok')x.schvalene++;else if(sc&&sc.stav==='vratene')x.vratene++;else x.caka++;if(typeof fakOf==='function'&&fakOf(w,e.k))x.vyfakturovane++}
+  sec('Odpracované hodiny (súčty za pracovníka, mesiac a stavbu; dni podľa stavu schválenia)',Object.values(H).map(x=>Object.assign(x,{hodiny:Math.round(x.hodiny*10)/10})));
+  const fo=(()=>{const d=new Date();d.setFullYear(d.getFullYear()-2);return d.toISOString().slice(0,10)})();
+  sec('Faktúry',C.faktury.filter(f=>(f.datum||'')>=fo).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))).map(f=>aiCut({typ:f.typ==='vydaná'?'vyšlá (klientovi)':'došlá (náklad)',cislo:f.cislo,partner:f.partner,stavba:stName(f.stavba)||undefined,datum:f.datum,splatnost:f.splatnost,sumaBezDph:+f.suma||0,uhradena:!!f.uhradene,datumUhrady:f.datumUhrady,kategoria:f.typ==='prijatá'&&typeof katOf==='function'?katOf(f):undefined,pracovnik:f.pracovnik,hodiny:f.hodiny,obdobie:f.doklad&&f.doklad.od?f.doklad.od+' – '+f.doklad.do:(f.obdobieOd||undefined),poznamka:f.poznamka})));
+  sec('Turnusy',C.turnusy.map(x=>Object.assign(aiCut(x),{stavbaNazov:stName(x.stavba)||undefined})));
+  sec('Autá',C.auta.map(aiCut));sec('Náradie',C.naradie.map(aiCut));sec('Zmluvy',C.zmluvy.map(aiCut));sec('A1 formuláre',C.a1.map(aiCut));
+  try{sec('Dovolenky',dovAll().map(d=>({meno:d.meno,od:d.od,do:d.do,stav:d.zdroj==='vy'?'zadané firmou':(d.sch&&d.sch.stav)||'čaká na schválenie'})))}catch(_){}
+  sec('Uchádzači',C.uchadzaci.map(aiCut));sec('Dopyty',C.dopyty.map(aiCut));
+  try{sec('Aktuálne hlásenia',hlasenia().slice(0,40).map(h=>h.text))}catch(_){}
+  let t=L.join('\n\n');if(t.length>380000)t=t.slice(0,380000)+'\n…(skrátené)';return t}
+function aiMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-•] /gm,'• ').replace(/\n/g,'<br>')}
+function aiBtn(){if(document.getElementById('aiBtn'))return;const b=document.createElement('button');b.id='aiBtn';b.type='button';b.innerHTML='<span>✦</span> AI asistent';b.onclick=aiOpen;document.body.appendChild(b)}
+function aiDraw(){const box=document.getElementById('aiMsgs');if(!box)return;
+  box.innerHTML=AIH.length?AIH.map(m=>`<div class="aim ${m.r==='u'?'aiu':'aia'}">${m.r==='u'?esc(m.t):aiMd(m.t)}</div>`).join('')+(aiBusy?'<div class="aim aia aiw"><i></i><i></i><i></i></div>':'')
+  :`<div class="aie"><b>Opýtajte sa na čokoľvek o vašej firme.</b><span>Odpovedám z údajov v SUBBY – hodiny, partie, faktúry, stavby, autá, zmluvy…</span>${['Koľko hodín odrobila každá partia minulý mesiac?','Ktoré faktúry sú po splatnosti a koľko dlhujú?','Kto je teraz voľný a môže ísť na stavbu?','Aký je zisk na jednotlivých stavbách tento rok?','Ktorým zmluvám a A1 končí platnosť?'].map(q=>`<button type="button" class="aiq">${esc(q)}</button>`).join('')}</div>`;
+  box.scrollTop=box.scrollHeight}
+function aiOpen(){let p=document.getElementById('aiP');if(p){p.remove();return}
+  p=document.createElement('div');p.id='aiP';p.setAttribute('role','dialog');p.setAttribute('aria-label','AI asistent');
+  p.innerHTML=`<div class="aih"><b>✦ AI asistent</b><span class="pill">Professional</span><button type="button" id="aiNew" title="Nový rozhovor">Nový</button><button type="button" id="aiX" aria-label="Zavrieť">✕</button></div><div id="aiMsgs"></div><form id="aiF"><textarea id="aiT" rows="1" placeholder="Napíšte otázku…" aria-label="Otázka pre AI asistenta"></textarea><button class="pri" aria-label="Odoslať">➤</button></form>`;
+  document.body.appendChild(p);aiDraw();setTimeout(()=>{const t=document.getElementById('aiT');t&&t.focus()},50)}
+async function aiAsk(q){q=String(q||'').trim();if(!q||aiBusy)return;AIH.push({r:'u',t:q});aiBusy=true;aiDraw();let a;
+  try{const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;
+    if(!u)a='V ukážke AI asistent neodpovedá naživo. V ostrej verzii (balík Professional) dostanete odpoveď z údajov vašej firmy – napr. súčty hodín, otvorené faktúry, voľných ľudí či konce zmlúv.';
+    else{const r=await fetch('/api/ai-asistent',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify({otazka:q,historia:AIH.slice(0,-1).slice(-8),kontext:aiKontext()})});
+      const j=await r.json().catch(()=>({}));a=r.ok?j.odpoved:('⚠️ '+(j.chyba||('Chyba '+r.status)))}}
+  catch(e){a='⚠️ Nepodarilo sa spojiť s AI: '+(e.message||e)}
+  aiBusy=false;AIH.push({r:'a',t:a||'—'});aiDraw()}
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='aiX'){const p=document.getElementById('aiP');p&&p.remove()}else if(t.id==='aiNew'){AIH.length=0;aiDraw()}else if(t.classList&&t.classList.contains('aiq'))aiAsk(t.textContent)});
+document.addEventListener('submit',e=>{if(e.target.id!=='aiF')return;e.preventDefault();e.stopImmediatePropagation();const t=document.getElementById('aiT');const q=t.value;t.value='';t.style.height='';aiAsk(q)},true);
+document.addEventListener('keydown',e=>{if(e.target.id==='aiT'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('aiF').requestSubmit()}else if(e.key==='Escape'&&document.getElementById('aiP')&&!document.querySelector('#tjl')){document.getElementById('aiP').remove()}});
+document.addEventListener('input',e=>{if(e.target.id==='aiT'){e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'}});
 function hlasenia(){
   const t=today(),H=[],add=(ts,ikona,text,href,druh)=>{if(ts)H.push({ts:tsOf(ts),ikona,text,href,druh})};
   const back=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};
@@ -1190,6 +1246,7 @@ function hlasenia(){
    for(const [st,h] of Object.entries(H)){if(h<=0)continue;const ok=C.faktury.some(f=>f.typ==='vydaná'&&f.stavba===st&&(String(f.datum||'').slice(0,7)>=pm||String((f.doklad&&f.doklad.od)||f.obdobieOd||'').slice(0,7)===pm));
      if(!ok)add(back(0),'y',`${stName(st)||'Stavba'} – ${MNx[+pm.slice(5)-1]}: ${Math.round(h)} schválených hodín, faktúra zatiaľ nevystavená`,'#vysle','nevyfak')}}
   for(const f of C.faktury)if(!f.stavba&&(f.stavbaVybrat||[]).length)add(f.pridane?String(f.pridane).slice(0,10):back(0),'y',`Faktúra ${f.cislo||''} (${f.partner||''}) – vyberte stavbu, klient ich má viac`,f.typ==='vydaná'?'#vysle':'#dosle','faktura');
+  {const ai=C.nastavenia.find(x=>x.id==='ai');if(ai&&ai.upozornenie===t.slice(0,7))add(ai.kedy||t,'y','AI asistent: na tento mesiac zostáva už len 20 % otázok. Od 1. dňa ďalšieho mesiaca sa obnovia.','#prehlad','ai')}
   for(const c of C.naradie)if(c.zdroj==='vykaz'&&c.pridane&&c.pridane>=back(14)&&!(c.terminy||[]).length)add(c.pridane,'b',`${c.pridal||'Vedúci'} zapísal nové náradie: ${c.nazov}${c.cislo?' (č. '+c.cislo+')':''}`,'#naradie','naradie');
   for(const c of C.naradie){for(const t2 of (c.terminy||[]))if(t2&&t2.zdroj==='vykaz'&&!t2.hotovo)add(t2.vytvorene||t2.datum,t2.stoji?'r':'y',`Náradie ${c.nazov}: ${t2.nahlasil||'Vedúci'} nahlásil ${String(t2.typ||'servis').toLowerCase()}${t2.stoji?' – nedá sa používať':''}. ${String(t2.poznamka||'').replace(/^Nahlásil [^:]*: /,'')}`,'#naradie','naradie');
     const n=days(c.reviziaDo);if(n!==null&&n<=30)add(n<0?c.reviziaDo:back(30-n),'y',`Náradie ${c.nazov}: revízia ${n<0?'prepadla pred '+(-n)+' dňami':'končí o '+n+' dní ('+fd(c.reviziaDo)+')'}`,'#naradie','naradie')}
@@ -1599,7 +1656,7 @@ let pending=false;
 function busy(){const a=document.activeElement;return !!document.querySelector('#view form:not(.keep)')||!!(a&&a.closest&&(a.closest('#view .det')||a.closest('#view form.keep'))&&/TEXTAREA|INPUT|SELECT/.test(a.tagName))}
 function render(force){
   if(mode==='worker'){$('#tabs').style.display='none';$('#sub').style.display='none';document.querySelector('.top .sub').textContent='Zápis odrobených hodín'}
-  else if(mode==='admin'){$('#tabs').style.display='';stats();bell()}
+  else if(mode==='admin'){$('#tabs').style.display='';stats();bell();aiBtn()}
   if(!force&&busy()){pending=true;return}
   pending=false;
   const r=route();
