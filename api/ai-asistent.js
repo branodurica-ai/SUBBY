@@ -35,11 +35,12 @@ module.exports = async (req, res) => {
 
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
       headers: { 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
+      body: JSON.stringify({ model: MODEL, max_tokens: 8000, system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
         messages: hist.concat([{ role: 'user', content: otazka }]) }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error('AI: ' + ((j.error && j.error.message) || r.status));
-    const odpoved = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim() || 'Na toto neviem odpovedať.';
+    let odpoved = (j.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim() || 'Na toto neviem odpovedať.';
+    if (j.stop_reason === 'max_tokens') odpoved += '\n\n(Odpoveď bola príliš dlhá a skrátila sa – opýtajte sa konkrétnejšie.)';
 
     const nove = pocet + 1;
     await F.set({ aiAsistent: { mes, pocet: nove } }, { merge: true });
