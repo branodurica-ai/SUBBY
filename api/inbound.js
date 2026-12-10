@@ -13,7 +13,7 @@ const NASTROJ = {
   input_schema: {
     type: 'object',
     properties: {
-      typ: { type: 'string', enum: ['dopyt', 'uchadzac', 'ine'], description: 'dopyt = klient/objednávateľ hľadá ľudí alebo partiu na prácu; uchadzac = človek sa hlási do práce alebo posiela životopis; ine = všetko ostatné (reklama, faktúra, newsletter…)' },
+      typ: { type: 'string', enum: ['dopyt', 'uchadzac', 'faktura', 'ine'], description: 'dopyt = klient/objednávateľ hľadá ľudí alebo partiu na prácu; uchadzac = človek sa hlási do práce alebo posiela životopis; faktura = v e-maile alebo prílohe je faktúra (Rechnung, invoice); ine = všetko ostatné (reklama, newsletter…)' },
       dovod: { type: 'string', description: 'Jedna krátka veta po slovensky, prečo tento typ.' },
       dopyt: { type: 'object', properties: {
         miesto: { type: 'string', description: 'Mesto/miesto stavby' },
@@ -26,6 +26,14 @@ const NASTROJ = {
         poziadavky: { type: 'string', description: 'Jazyk, certifikáty, auto, náradie…' },
         poznamka: { type: 'string', description: 'Krátke zhrnutie dopytu po slovensky' },
         kontakt: { type: 'string', description: 'Kontaktná osoba a telefón' } } },
+      faktura: { type: 'object', properties: {
+        smer: { type: 'string', enum: ['vydana', 'prijata'], description: 'vydana = faktúru vystavila naša firma (dodávateľ je naša firma); prijata = faktúru niekto vystavil našej firme' },
+        cislo: { type: 'string', description: 'Číslo faktúry' }, dodavatel: { type: 'string' }, odberatel: { type: 'string' },
+        datum: { type: 'string', description: 'Dátum vystavenia YYYY-MM-DD' }, splatnost: { type: 'string', description: 'Dátum splatnosti YYYY-MM-DD' },
+        obdobieOd: { type: 'string', description: 'Obdobie plnenia od YYYY-MM-DD' }, obdobieDo: { type: 'string', description: 'Obdobie plnenia do YYYY-MM-DD' },
+        suma: { type: 'number', description: 'Suma na úhradu (celková, vrátane DPH ak je)' }, mena: { type: 'string', description: 'EUR, CZK…' },
+        vs: { type: 'string', description: 'Variabilný symbol / Verwendungszweck' }, miesto: { type: 'string', description: 'Stavba alebo miesto plnenia, ak je uvedené' },
+        predmet: { type: 'string', description: 'Predmet faktúry krátko' } } },
       uchadzac: { type: 'object', properties: {
         meno: { type: 'string' }, kontakt: { type: 'string', description: 'Telefón a/alebo e-mail' },
         profesia: { type: 'string' },
@@ -39,9 +47,9 @@ const NASTROJ = {
   }
 };
 
-async function precitajAI(m, prilohy) {
+async function precitajAI(m, prilohy, firma) {
   const text = [`Od: ${m.from && m.from.text || ''}`, `Predmet: ${m.subject || ''}`, `Dátum: ${m.date ? m.date.toISOString().slice(0, 10) : dnes()}`, '', String(m.text || '').slice(0, 30000)].join('\n');
-  const content = [{ type: 'text', text: 'Prečítaj tento e-mail, ktorý prišiel stavebnej / montážnej firme, a zapíš ho nástrojom „zapis“. Vypĺňaj len to, čo v e-maile naozaj je – nič si nevymýšľaj. Texty píš po slovensky.\n\n' + text }];
+  const content = [{ type: 'text', text: 'Prečítaj tento e-mail, ktorý prišiel stavebnej / montážnej firme „' + (firma || '') + '“ (naša firma), a zapíš ho nástrojom „zapis“. Ak je v ňom faktúra, urč, či ju vystavila naša firma (vydana) alebo niekto nám (prijata). Vypĺňaj len to, čo v e-maile naozaj je – nič si nevymýšľaj. Texty píš po slovensky.\n\n' + text }];
   for (const p of prilohy) content.push(p);
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
@@ -135,7 +143,7 @@ module.exports = async (req, res) => {
     await F.set({ mailStat: { den, pocet: pocet + 1 } }, { merge: true });
 
     const { out, subory } = await prilohyPreAI(m.attachments);
-    const { vysl, tokeny } = await precitajAI(m, out);
+    const { vysl, tokeny } = await precitajAI(m, out, fd.nazov);
     log.vysledok = vysl.typ; log.dovod = vysl.dovod || ''; log.tokeny = { in: tokeny.input_tokens || 0, out: tokeny.output_tokens || 0 };
     const clean = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 
@@ -144,6 +152,22 @@ module.exports = async (req, res) => {
       const doc = Object.assign({ miesto: d.miesto || d.klient || (m.subject || 'Dopyt z e-mailu') }, d, { od: d.klient || from, email: from, prijate: den, stav: 'Nové', zdroj: 'e-mail', predmet: log.predmet, mailId: id });
       if (doc.ludia !== undefined) doc.ludia = String(doc.ludia);
       const ref = F.collection('dopyty').doc('m-' + id); await ref.set(doc); log.zaznam = 'dopyty/m-' + id;
+    } else if (vysl.typ === 'faktura') {
+      const fa = clean(vysl.faktura), typ = fa.smer === 'prijata' ? 'prijatá' : 'vydaná';
+      const partner = String((typ === 'vydaná' ? fa.odberatel : fa.dodavatel) || from).trim();
+      const cislo = String(fa.cislo || '').trim();
+      const dup = cislo ? (await F.collection('faktury').where('cislo', '==', cislo).get()).docs.some(x => (x.data().typ || '') === typ) : false;
+      if (dup) { log.vysledok = 'faktúra už je v SUBBY'; }
+      else {
+        const S = (await F.collection('stavby').get()).docs.map(x => Object.assign({ id: x.id }, x.data()));
+        const nz = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const kand = S.filter(s => s.klient && (nz(partner).includes(nz(s.klient).slice(0, 8)) || nz(s.klient).includes(nz(partner).slice(0, 8))));
+        const st = kand.find(s => fa.miesto && (nz(fa.miesto).includes(nz(s.nazov).slice(0, 6)) || nz(s.adresa).includes(nz(fa.miesto).slice(0, 6)))) || (kand.length === 1 ? kand[0] : null);
+        const doc = { typ, cislo: cislo || ('bez čísla ' + den), partner, datum: fa.datum || den, splatnost: fa.splatnost || '', suma: +fa.suma || 0, hodiny: null, uhradene: false,
+          stavba: st ? st.id : '', poznamka: [fa.predmet, fa.mena && fa.mena !== 'EUR' ? fa.mena : '', fa.vs ? 'VS ' + fa.vs : ''].filter(Boolean).join(' · '),
+          vs: fa.vs || '', obdobieOd: fa.obdobieOd || '', obdobieDo: fa.obdobieDo || '', pridane: new Date().toISOString().slice(0, 16), zdroj: 'e-mail', mailId: id };
+        await F.collection('faktury').doc('m-' + id).set(doc); log.zaznam = 'faktury/m-' + id; log.vysledok = typ === 'vydaná' ? 'faktura_vydana' : 'faktura_prijata';
+      }
     } else if (vysl.typ === 'uchadzac') {
       const u = clean(vysl.uchadzac);
       const doc = Object.assign({ meno: u.meno || (m.from && m.from.value && m.from.value[0] && m.from.value[0].name) || from }, u, { kontakt: u.kontakt || from, stav: 'Nový', prijate: den, zdroj: 'e-mail', predmet: log.predmet, mailId: id });
