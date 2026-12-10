@@ -71,6 +71,16 @@
         T.push({typ:s.typ||'Servis',datum:s.datum||now().slice(0,10),cas:'',miesto:'',poznamka:'Nahlásil '+(x.meno||'vedúci')+': '+(s.popis||'')+(s.km?' · '+s.km+' km':'')+(s.stoji?' · AUTO STOJÍ':''),hotovo:false,hid,nahlasil:x.meno||'',stoji:!!s.stoji,vytvorene:s.vytvorene||now(),zdroj:'vykaz'});AT2[s.auto]._new=true}
        for(const [aid,T] of Object.entries(AT2))if(T._new)put(d('auta').doc(aid),{terminy:T.slice()},true)}
       // 4d – servis náradia nahlásený vedúcim
+      // 4d0 – náradie, ktoré zapísal vedúci, a hlásenia bez vybraného náradia → nové náradie partie
+      {const pOf=uid=>{const e=Object.entries(D.partie||{}).find(([,p])=>p&&p.veduci===uid);return e?e[0]:''};
+       for(const [uid,x] of Object.entries(V)){
+        for(const [nid,n] of Object.entries(x.naradieNove||{})){const id='w-'+nid;if((D.naradie||{})[id]||!n||!n.nazov)continue;
+          const doc={nazov:String(n.nazov).slice(0,120),cislo:n.cislo||'',partia:pOf(uid),stav:'V poriadku',poznamka:'Zapísal vedúci '+(x.meno||'')+(n.pozn?' · '+n.pozn:''),pridal:x.meno||'',pridane:n.vytvorene||now(),zdroj:'vykaz',terminy:[]};
+          put(d('naradie').doc(id),doc);(D.naradie=D.naradie||{})[id]=doc}
+        for(const [hid,s] of Object.entries(x.servisyN||{})){if(!s||(s.nar&&(D.naradie||{})[s.nar]))continue;const id='w-'+hid;
+          if(!(D.naradie||{})[id]){const doc={nazov:String(s.nazov||'Náradie (nešpecifikované)').slice(0,120),cislo:'',partia:pOf(uid),stav:s.typ==='Stratené / ukradnuté'?'Stratené':s.stoji?'Poškodené':'V poriadku',poznamka:'Nahlásil vedúci '+(x.meno||'')+' – nebolo v zozname náradia',pridal:x.meno||'',pridane:s.vytvorene||now(),zdroj:'vykaz',terminy:[]};
+            put(d('naradie').doc(id),doc);(D.naradie=D.naradie||{})[id]=doc}
+          s.nar=id}}}
       {const NT={};for(const x of Object.values(V))for(const [hid,s] of Object.entries(x.servisyN||{})){const a=(D.naradie||{})[s.nar];if(!a)continue;
         const T=NT[s.nar]||(NT[s.nar]=(a.terminy||[]).slice());if(T.some(q=>q&&q.hid===hid))continue;
         T.push({typ:s.typ||'Servis',datum:s.datum||now().slice(0,10),poznamka:'Nahlásil '+(x.meno||'vedúci')+': '+(s.popis||'')+(s.stoji?' · NEDÁ SA POUŽÍVAŤ':''),hotovo:false,hid,nahlasil:x.meno||'',stoji:!!s.stoji,vytvorene:s.vytvorene||now(),zdroj:'vykaz'});NT[s.nar]._new=true}
