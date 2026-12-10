@@ -3,7 +3,9 @@ const admin = require('firebase-admin');
 
 function db() {
   if (!admin.apps.length) {
-    const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
+    // Kľúč môže byť vo Verceli omylom vložený dvakrát za sebou – prečítame len prvý JSON objekt.
+    const raw = String(process.env.FIREBASE_SERVICE_ACCOUNT || '{}').trim();
+    let sa; try { sa = JSON.parse(raw); } catch (e) { const m = /position (\d+)/.exec(e.message); if (!m) throw e; sa = JSON.parse(raw.slice(0, +m[1])); }
     if (!sa.project_id) throw new Error('Chýba FIREBASE_SERVICE_ACCOUNT');
     admin.initializeApp({ credential: admin.credential.cert(sa) });
   }
