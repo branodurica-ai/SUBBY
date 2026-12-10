@@ -1197,9 +1197,7 @@ function formZ(z={}){
   <div><label>Stavba</label><select name="stavba"><option value="">— bez stavby —</option>${C.stavby.map(s=>`<option value="${esc(s.id)}"${s.id===z.stavba?' selected':''}>${esc(s.nazov)}</option>`).join('')}</select></div>
   <div><label>Platná od</label><input type="date" name="od" value="${esc(z.od)}"></div>
   <div><label>Platná do</label><input type="date" name="do" value="${esc(z.do)}"></div>
-  <div><label>Stav</label><select name="stav">${ZSTAV.map(t=>`<option${t===(z.stav||'Podpísaná')?' selected':''}>${t}</option>`).join('')}</select></div>
-  <div><label>Dátum podpisu</label><input type="date" name="podpis" value="${esc(z.podpis)}"></div>
-  <div><label>Suma / sadzba</label><input name="suma" value="${esc(z.suma)}" placeholder="napr. 32 €/h alebo 48 000 € paušál"></div>
+  <input type="hidden" name="stav" value="${esc(z.stav||'Podpísaná')}">${z.podpis?`<input type="hidden" name="podpis" value="${esc(z.podpis)}">`:''}${z.suma?`<input type="hidden" name="suma" value="${esc(z.suma)}">`:''}
   <div><label>Výpovedná lehota / predĺženie</label><input name="vypoved" value="${esc(z.vypoved)}" placeholder="napr. 3 mesiace, automaticky o rok"></div>${z.odkaz?`<input type="hidden" name="odkaz" value="${esc(z.odkaz)}">`:''}</div>
   <div style="margin-top:10px"><label>Poznámka</label><input name="poznamka" value="${esc(z.poznamka)}" placeholder="zádržné, pokuty, poistenie…"></div>
   <div class="acts"><button class="pri">Uložiť</button><button type="button" id="cancel">Zrušiť</button></div><input type="hidden" name="id" value="${esc(z.id)}"></form>`;
