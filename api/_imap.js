@@ -4,7 +4,8 @@ const dns = require('dns').promises;
 const { db } = require('./_lib');
 
 function kluc() {
-  const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
+  const raw = String(process.env.FIREBASE_SERVICE_ACCOUNT || '{}').trim();
+  let sa; try { sa = JSON.parse(raw); } catch (e) { const m = /position (\d+)/.exec(e.message); if (!m) throw e; sa = JSON.parse(raw.slice(0, +m[1])); }
   if (!sa.private_key) throw new Error('Chýba FIREBASE_SERVICE_ACCOUNT');
   return crypto.createHash('sha256').update(sa.private_key + '|subby-imap-v1').digest();
 }
