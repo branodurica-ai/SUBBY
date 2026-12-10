@@ -24,7 +24,7 @@ s=R(s,"sz:'C 395321, Městský soud v Praze'};","sz:'C 395321, Městský soud v 
 s=R(s,"return {firma:'Equlibri Invest s.r.o',stnr:'214/624/08967',rows}}","return {firma:ODB.nazov,stnr:ODB.stnr,rows}}")
 s=R(s,"Baustellenübersicht ${fy} – Equlibri Invest s.r.o","Baustellenübersicht ${fy} – ${ODB.nazov}")
 s=R(s,'<small id="sbFirma">Equlibri Invest s.r.o</small>','<small id="sbFirma">${esc((window.SUBBY&&SUBBY.firma&&SUBBY.firma.nazov)||"")}</small>')
-s=R(s,"const GROUPS=[['Dopyty'","const GROUPS_ALL=[['Dopyty'")
+s=R(s,"const GROUPS=[['Partneri'","const GROUPS_ALL=[['Partneri'")
 s=R(s,"const lastTab={};","Object.defineProperty(window,'GROUPS',{configurable:true,get(){const v=(window.SUBBY&&SUBBY.firma&&SUBBY.firma.vypnute)||[];const su=!!(window.SUBBY&&SUBBY.sup),ow=!!(window.SUBBY&&(SUBBY.role==='owner'||SUBBY.sup));return GROUPS_ALL.map(([g,L])=>[g,L.filter(x=>!v.includes(x[0])&&(x[0]!=='superadmin'||su)&&(x[0]!=='predplatne'||ow))]).filter(([g,L])=>L.length)}});\nconst lastTab={};")
 s=R(s,'</body>','<script src="/plans.js"></script><script src="/pristupy.js"></script><script src="/billing.js"></script><script src="/sync.js"></script></body>')
 import re as _re2
